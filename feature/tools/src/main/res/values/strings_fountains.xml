@@ -2,11 +2,11 @@
 <resources>
     <!-- Drinking fountains tool (MAP-001). Data: OpenStreetMap via Overpass (ODbL). -->
     <string name="tools_fountains_title">Drinking fountains</string>
-    <string name="tools_fountains_summary">Public drinking water nearby, on an OpenStreetMap map</string>
+    <string name="tools_fountains_summary">Drinking water near you</string>
 
     <string name="fountains_osm_attribution">© OpenStreetMap contributors</string>
     <string name="fountains_locate_me">Show my position</string>
-    <string name="fountains_refresh">Reload fountains in this area</string>
+    <string name="fountains_refresh">Refresh fountains</string>
     <string name="fountains_zoom_in">Zoom in</string>
     <string name="fountains_zoom_out">Zoom out</string>
     <string name="fountains_map_cd">Map of drinking fountains. %1$d shown. Tap a drop for details.</string>
@@ -19,10 +19,10 @@
         <item quantity="other">%d fountains in this area</item>
     </plurals>
     <string name="fountains_fetched_at">OpenStreetMap data loaded %1$s</string>
-    <string name="fountains_fetched_cached">OpenStreetMap data loaded %1$s (saved copy)</string>
+    <string name="fountains_data_from">saved data from %1$s</string>
 
     <string name="fountains_filter_bottle">Bottle refill</string>
-    <string name="fountains_filter_wheelchair">Wheelchair accessible</string>
+    <string name="fountains_filter_wheelchair">Wheelchair</string>
     <string name="fountains_filters_clear">Clear filters</string>
 
     <string name="fountains_status_loading">Looking for fountains in this area…</string>
@@ -34,9 +34,9 @@
     <string name="fountains_empty_filtered_title">No fountain matches the filters</string>
     <string name="fountains_empty_filtered_text">Many fountains in OpenStreetMap do not say whether they suit bottles or wheelchairs.</string>
     <string name="fountains_offline_title">You seem to be offline</string>
-    <string name="fountains_offline_text">Fountains could not be loaded. Check the connection and retry. The map keeps the areas already loaded.</string>
+    <string name="fountains_offline_text">Fountains could not be loaded. Check the connection and retry. Areas loaded in the last 30 days stay on the map.</string>
     <string name="fountains_busy_title">The OpenStreetMap search server is busy</string>
-    <string name="fountains_busy_text">The free Overpass server is overloaded or is limiting requests. Wait a minute and retry.</string>
+    <string name="fountains_busy_text">The free Overpass servers are overloaded or are limiting requests. Able tries again by itself in a minute, or you can retry now.</string>
     <string name="fountains_failed_title">Could not load fountains</string>
     <string name="fountains_failed_text">The server sent an unexpected answer. Try again later.</string>
     <string name="fountains_retry">Retry</string>
@@ -96,11 +96,10 @@
     <string name="fountains_share_chooser">Share fountain</string>
     <string name="fountains_share_text">%1$s\n%2$s\nhttps://www.openstreetmap.org/%3$s</string>
 
-    <string name="fountains_help_title">About the fountains map</string>
-    <string name="fountains_help_text">Fountains, taps and drinkable springs come from OpenStreetMap, a map made by volunteers (© OpenStreetMap contributors, ODbL licence). Data may be missing, outdated or wrong: a fountain can be broken, turned off in winter or removed. Check the “last checked” date when shown.\n\nWhen you move the map, Able sends only the visible map area to a public Overpass server (overpass-api.de, or overpass.kumi.systems as a fallback) and downloads map images from the OpenStreetMap tile servers. Your position is never sent; there is no account and nothing else leaves the phone. Results are kept on this phone for up to 24 hours.\n\nAble does not edit OpenStreetMap. To add or fix a fountain, use “Open in OpenStreetMap”.</string>
+    <string name="fountains_help_title">Drinking fountains map</string>
+    <string name="fountains_help_text">Fountains, taps and drinkable springs come from OpenStreetMap, a map made by volunteers (© OpenStreetMap contributors, ODbL licence). Data may be missing, outdated or wrong: a fountain can be broken, turned off in winter or removed. Check the “last checked” date when shown.\n\nWhen you move the map, Able sends only the boundaries of the map area to load to a public Overpass server (overpass-api.de, overpass.private.coffee or maps.mail.ru, one at a time) and downloads map images from the OpenStreetMap tile servers. Your position is never sent; there is no account and nothing else leaves the phone. Areas are kept on this phone: they are reloaded after 24 hours, and older copies, up to 30 days, are shown with their date when the servers cannot be reached.\n\nAble does not edit OpenStreetMap. To add or fix a fountain, use “Open in OpenStreetMap”.</string>
 
     <string name="fountains_msg_permission_denied">Location not allowed. You can still pan the map to find fountains.</string>
     <string name="fountains_msg_location_off">Location is turned off in system settings.</string>
     <string name="fountains_msg_location_failed">Could not get your position. Try again outdoors.</string>
-    <string name="fountains_msg_retry_later">Please wait a few seconds between reloads.</string>
 </resources>

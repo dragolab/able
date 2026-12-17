@@ -38,7 +38,7 @@ fun FountainsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             FountainsViewModel(
                 appContext = ctx,
                 repository = FountainsRepository.get(ctx),
-                location = container.location,
+                locator = FountainsLocator(ctx),
             )
         },
     )
@@ -146,5 +146,4 @@ private fun FountainsMessage.labelRes(): Int = when (this) {
     FountainsMessage.PERMISSION_DENIED -> R.string.fountains_msg_permission_denied
     FountainsMessage.LOCATION_OFF -> R.string.fountains_msg_location_off
     FountainsMessage.LOCATION_FAILED -> R.string.fountains_msg_location_failed
-    FountainsMessage.RETRY_LATER -> R.string.fountains_msg_retry_later
 }

@@ -78,10 +78,15 @@
     <string name="lock_home_tap_status_no_launcher">Nessuna app Home predefinita: scegline una nelle impostazioni di Android.</string>
     <string name="lock_home_tap_status_failed">Android ha rifiutato l\'osservatore invisibile su questo dispositivo. Usa il widget.</string>
     <string name="lock_help_home_tap_title">Doppio tocco sulla Home senza widget</string>
-    <string name="lock_help_home_tap_text">Able non trattiene, ritarda né ripete mai i tuoi tocchi, quindi lo scorrimento tra le pagine Home e l\'apertura delle app funzionano esattamente come sempre. Un osservatore invisibile di 1×1 pixel sa solo quando inizia un tocco, non dove. Quando un secondo tocco inizia entro il tempo impostato qui sotto e in primo piano c\'è l\'app Home con le sue pagine (non l\'elenco app, una cartella, la tendina delle notifiche o la tastiera), lo schermo si spegne subito.\n\nLimiti: Android non dice ad Able dove hai toccato, quindi anche due tocchi rapidi su un\'icona spengono lo schermo, come nelle altre app di doppio tocco. Sotto l\'opzione vedi l\'esito dell\'ultimo tentativo e la distanza tra i due tocchi.\n\nNulla di ciò che tocchi viene salvato o inviato. Per disattivarlo: spegni questa opzione.</string>
+    <string name="lock_help_home_tap_text">Able non trattiene, ritarda né ripete mai i tuoi tocchi, quindi lo scorrimento tra le pagine Home e l\'apertura delle app funzionano esattamente come sempre. Un osservatore invisibile di 1×1 pixel sa solo quando inizia un tocco, non dove. Quando un secondo tocco inizia entro il tempo della Sensibilità (Normale: 200 ms) e l\'app Home mostra le sue pagine (non l\'elenco app, una cartella, la tendina delle notifiche o la tastiera), lo schermo si spegne subito.\n\nPer evitare blocchi involontari, per un istante dopo un tocco su un\'icona o un widget, dopo uno scorrimento e dopo il ritorno alla Home i doppi tocchi vengono ignorati. È la stessa logica delle app di doppio tocco più diffuse. Sotto l\'opzione vedi l\'esito dell\'ultimo tentativo.\n\nNulla di ciò che tocchi viene salvato o inviato. Per disattivarlo: spegni questa opzione.</string>
     <string name="lock_home_attempt_locked">Ultimo doppio tocco: schermo spento (tocchi a %1$d ms).</string>
     <string name="lock_home_attempt_too_slow">Ultimo doppio tocco: troppo lento (tocchi a %1$d ms). Aumenta il tempo massimo qui sotto.</string>
     <string name="lock_home_attempt_icon">Ultimo doppio tocco: ignorato, l\'app Home ha segnalato un tocco su un\'icona o uno scorrimento (tocchi a %1$d ms).</string>
     <string name="lock_home_attempt_not_home">Ultimo doppio tocco: ignorato, in primo piano non c\'erano le pagine Home (elenco app o un pannello aperto).</string>
     <string name="lock_home_attempt_shade">Ultimo doppio tocco: ignorato, la tendina delle notifiche era aperta.</string>
+    <string name="lock_home_sensitivity_title">Sensibilità</string>
+    <string name="lock_home_sensitivity_low">Bassa</string>
+    <string name="lock_home_sensitivity_normal">Normale</string>
+    <string name="lock_home_sensitivity_high">Alta</string>
+    <string name="lock_home_sensitivity_summary">Il secondo tocco deve iniziare entro %1$d ms dal primo. I tocchi su icone e widget, gli scorrimenti e il momento in cui torni alla Home non contano mai.</string>
 </resources>

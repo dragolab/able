@@ -2,11 +2,11 @@
 <resources>
     <!-- Strumento Fontanelle (MAP-001). Dati: OpenStreetMap tramite Overpass (ODbL). -->
     <string name="tools_fountains_title">Fontanelle</string>
-    <string name="tools_fountains_summary">Acqua potabile pubblica vicino a te, su mappa OpenStreetMap</string>
+    <string name="tools_fountains_summary">Acqua potabile vicino a te</string>
 
     <string name="fountains_osm_attribution">© OpenStreetMap contributors</string>
     <string name="fountains_locate_me">Mostra la mia posizione</string>
-    <string name="fountains_refresh">Ricarica le fontanelle di quest\'area</string>
+    <string name="fountains_refresh">Aggiorna fontanelle</string>
     <string name="fountains_zoom_in">Aumenta zoom</string>
     <string name="fountains_zoom_out">Riduci zoom</string>
     <string name="fountains_map_cd">Mappa delle fontanelle. %1$d visibili. Tocca una goccia per i dettagli.</string>
@@ -19,10 +19,10 @@
         <item quantity="other">%d fontanelle in quest\'area</item>
     </plurals>
     <string name="fountains_fetched_at">Dati OpenStreetMap caricati %1$s</string>
-    <string name="fountains_fetched_cached">Dati OpenStreetMap caricati %1$s (copia salvata)</string>
+    <string name="fountains_data_from">dati salvati del %1$s</string>
 
-    <string name="fountains_filter_bottle">Riempi borraccia</string>
-    <string name="fountains_filter_wheelchair">Accessibile in sedia a rotelle</string>
+    <string name="fountains_filter_bottle">Borraccia</string>
+    <string name="fountains_filter_wheelchair">Sedia a rotelle</string>
     <string name="fountains_filters_clear">Rimuovi filtri</string>
 
     <string name="fountains_status_loading">Cerco fontanelle in quest\'area…</string>
@@ -34,9 +34,9 @@
     <string name="fountains_empty_filtered_title">Nessuna fontanella corrisponde ai filtri</string>
     <string name="fountains_empty_filtered_text">Molte fontanelle su OpenStreetMap non indicano se sono adatte a borracce o sedie a rotelle.</string>
     <string name="fountains_offline_title">Sembra che tu sia offline</string>
-    <string name="fountains_offline_text">Impossibile caricare le fontanelle. Controlla la connessione e riprova. La mappa mantiene le aree già caricate.</string>
+    <string name="fountains_offline_text">Impossibile caricare le fontanelle. Controlla la connessione e riprova. Le aree caricate negli ultimi 30 giorni restano sulla mappa.</string>
     <string name="fountains_busy_title">Il server di ricerca OpenStreetMap è occupato</string>
-    <string name="fountains_busy_text">Il server gratuito Overpass è sovraccarico o sta limitando le richieste. Attendi un minuto e riprova.</string>
+    <string name="fountains_busy_text">I server gratuiti Overpass sono sovraccarichi o stanno limitando le richieste. Able riprova da solo tra un minuto, oppure puoi riprovare ora.</string>
     <string name="fountains_failed_title">Impossibile caricare le fontanelle</string>
     <string name="fountains_failed_text">Il server ha inviato una risposta inattesa. Riprova più tardi.</string>
     <string name="fountains_retry">Riprova</string>
@@ -96,11 +96,10 @@
     <string name="fountains_share_chooser">Condividi fontanella</string>
     <string name="fountains_share_text">%1$s\n%2$s\nhttps://www.openstreetmap.org/%3$s</string>
 
-    <string name="fountains_help_title">Informazioni sulla mappa delle fontanelle</string>
-    <string name="fountains_help_text">Fontanelle, rubinetti e sorgenti potabili provengono da OpenStreetMap, una mappa realizzata da volontari (© OpenStreetMap contributors, licenza ODbL). I dati possono essere incompleti, superati o errati: una fontanella può essere guasta, chiusa d\'inverno o rimossa. Controlla la data di “ultima verifica” quando è presente.\n\nQuando sposti la mappa, Able invia solo l\'area visibile della mappa a un server Overpass pubblico (overpass-api.de, oppure overpass.kumi.systems come riserva) e scarica le immagini della mappa dai server OpenStreetMap. La tua posizione non viene mai inviata; non serve un account e nient\'altro lascia il telefono. I risultati restano salvati sul telefono per massimo 24 ore.\n\nAble non modifica OpenStreetMap. Per aggiungere o correggere una fontanella usa “Apri in OpenStreetMap”.</string>
+    <string name="fountains_help_title">Mappa delle fontanelle</string>
+    <string name="fountains_help_text">Fontanelle, rubinetti e sorgenti potabili provengono da OpenStreetMap, una mappa realizzata da volontari (© OpenStreetMap contributors, licenza ODbL). I dati possono essere incompleti, superati o errati: una fontanella può essere guasta, chiusa d\'inverno o rimossa. Controlla la data di “ultima verifica” quando è presente.\n\nQuando sposti la mappa, Able invia solo i confini dell\'area da caricare a un server Overpass pubblico (overpass-api.de, overpass.private.coffee o maps.mail.ru, uno alla volta) e scarica le immagini della mappa dai server OpenStreetMap. La tua posizione non viene mai inviata; non serve un account e nient\'altro lascia il telefono. Le aree restano salvate sul telefono: vengono ricaricate dopo 24 ore e, se i server non rispondono, le copie più vecchie (fino a 30 giorni) vengono mostrate con la loro data.\n\nAble non modifica OpenStreetMap. Per aggiungere o correggere una fontanella usa “Apri in OpenStreetMap”.</string>
 
     <string name="fountains_msg_permission_denied">Posizione non consentita. Puoi comunque spostare la mappa per cercare fontanelle.</string>
     <string name="fountains_msg_location_off">La localizzazione è disattivata nelle impostazioni di sistema.</string>
     <string name="fountains_msg_location_failed">Impossibile ottenere la tua posizione. Riprova all\'aperto.</string>
-    <string name="fountains_msg_retry_later">Attendi qualche secondo tra un aggiornamento e l\'altro.</string>
 </resources>

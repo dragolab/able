@@ -208,6 +208,7 @@
     <string name="apps_help_levels_title">Battery profile rules</string>
     <string name="apps_help_levels_text">Osserva only shows information. Limita in background applies a supported Android restriction while the profile is active. Arresta quando esco force-stops the app after you leave it.\n\nRisk: notifications, sync and alarms can be delayed or missed.\n\nUndo: set the rule back to Osserva at any time. Protected apps are always excluded.</string>
     <string name="apps_help_shizuku_title">Why Shizuku?</string>
+    <string name="apps_help_shizuku_subject">Shizuku for %1$s</string>
     <string name="apps_help_shizuku_text">Android lets only system tools disable, uninstall or force-stop other apps. Shizuku is a separate app that gives Able that access after you start it with wireless debugging or root.\n\nWithout Shizuku, open Android App info for the same app: it offers Force stop and, for many apps, Disable or Uninstall.</string>
 
     <!-- Action history entries (stored in the action log) -->

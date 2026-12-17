@@ -25,6 +25,22 @@ enum class HomeDoubleTapStatus {
     FAILED,
 }
 
+/**
+ * Home double-tap sensitivity (LOCK-003, 2026-12-17): the double-tap window (touch-down to
+ * touch-down) and how long a click, a scroll or arriving on the home screen blocks the gesture.
+ * NORMAL matches the reference app "Double Tap Screen Off" exactly (200 ms / 300 ms).
+ */
+enum class HomeTapSensitivity(val key: String, val windowMs: Int, val busyMs: Long) {
+    LOW("low", windowMs = 150, busyMs = 400),
+    NORMAL("normal", windowMs = 200, busyMs = 300),
+    HIGH("high", windowMs = 300, busyMs = 250),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): HomeTapSensitivity = entries.firstOrNull { it.key == key } ?: NORMAL
+    }
+}
+
 /** Outcome of the last home-screen double-tap attempt seen by the service (LOCK-003 diagnostics). */
 enum class HomeTapAttempt {
     LOCKED,
@@ -51,6 +67,7 @@ data class LockGestureConfig(
     val hapticOnLock: Boolean = true,
     val lockScreenRecognition: LockScreenRecognition = LockScreenRecognition.UNKNOWN,
     val homeStatus: HomeDoubleTapStatus = HomeDoubleTapStatus.UNKNOWN,
+    val homeSensitivity: HomeTapSensitivity = HomeTapSensitivity.NORMAL,
     val homeLastAttempt: HomeTapAttempt? = null,
     val homeLastGapMs: Int = 0,
 )
@@ -94,6 +111,7 @@ class LockGestureSettings(context: Context) {
         homeStatus = prefs.getString(KEY_HOME_STATUS, null)
             ?.let { stored -> HomeDoubleTapStatus.entries.firstOrNull { it.name == stored } }
             ?: HomeDoubleTapStatus.UNKNOWN,
+        homeSensitivity = HomeTapSensitivity.fromKey(prefs.getString(KEY_HOME_SENSITIVITY, null)),
         homeLastAttempt = prefs.getString(KEY_HOME_ATTEMPT, null)
             ?.let { stored -> HomeTapAttempt.entries.firstOrNull { it.name == stored } },
         homeLastGapMs = prefs.getInt(KEY_HOME_ATTEMPT_GAP, 0),
@@ -111,6 +129,8 @@ class LockGestureSettings(context: Context) {
             prefs.edit().putString(KEY_HOME_STATUS, value.name).apply()
         }
     }
+
+    fun setHomeSensitivity(value: HomeTapSensitivity) = prefs.edit().putString(KEY_HOME_SENSITIVITY, value.key).apply()
 
     /** Written by the Accessibility service: the last home double-tap attempt and its gap. */
     fun reportHomeAttempt(attempt: HomeTapAttempt, gapMs: Int) {
@@ -150,6 +170,7 @@ class LockGestureSettings(context: Context) {
         const val KEY_STATUS_BAR = "status_bar_enabled"
         const val KEY_HOME = "home_double_tap_enabled"
         const val KEY_HOME_STATUS = "home_double_tap_status"
+        const val KEY_HOME_SENSITIVITY = "home_double_tap_sensitivity"
         const val KEY_HOME_ATTEMPT = "home_double_tap_last_attempt"
         const val KEY_HOME_ATTEMPT_GAP = "home_double_tap_last_gap_ms"
         const val KEY_TIMEOUT_MS = "double_tap_timeout_ms"

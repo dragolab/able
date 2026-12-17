@@ -36,7 +36,7 @@
     <string name="action_shortcuts_title">Crea scorciatoie</string>
     <string name="action_shortcuts_desc">Apre lo strumento per creare scorciatoie.</string>
     <string name="action_toggles_title">Interruttori di sistema</string>
-    <string name="action_toggles_desc">Apre i controlli di NFC, luminosità, debug e DNS.</string>
+    <string name="action_toggles_desc">Apre i controlli di NFC, luminosità e debug.</string>
     <string name="action_level_title">Livella</string>
     <string name="action_level_desc">Apre la livella a bolla.</string>
     <string name="action_ruler_title">Righello</string>

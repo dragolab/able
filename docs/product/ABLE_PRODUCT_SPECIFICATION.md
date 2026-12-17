@@ -1,7 +1,7 @@
 # Able Android Toolbox Product Specification
 
 **Owner:** Drago Labs  
-**Version:** 0.24  
+**Version:** 0.25  
 **Status:** Working draft; product interview in progress  
 **Last updated:** 23 November 2026
 
@@ -59,6 +59,10 @@ Able is an Android toolbox for quick device actions, app and background manageme
   - **App-wide options search** (SEARCH-001, ADR-032) from the top bar of every primary destination.
   - **Motion and haptics revisions** (UX-003, UX-004), **readable card headers and human-formatted system values** (NFR-ACC-002).
   - **APK backup before uninstalling a user app** (APP-004 revised, ADR-033) after a verified restore failure on the Android 16 emulator.
+- Action plan of 17 December 2026 (spec v0.25, app 0.9.5-beta; `docs/project/action-plan-2026-12.md`):
+  - **Home double tap identical to the reference app** (LOCK-003, ADR-053 rev. 2026-12-17): 200 ms touch-down window (Sensitivity Low 150 / Normal 200 / High 300 ms), 300 ms busy time after any click/scroll and after returning home, Pixel Launcher workspace required, lock after 10 ms.
+  - **Drinking fountains phase A** (MAP-001 rev.): one request at a time, 0.1° cell cache (24 h fresh, 30-day fallback with "saved data" note), Overpass endpoints overpass-api.de / private.coffee / mail.ru with 30 s read timeout, opens on the user (last known fix) or Rome at zoom 15.5, status and errors in the sheet's peek area as a live region, drop markers up to 300 visible points, dots above.
+  - **UI/UX quick wins** from `docs/ux/ui-ux-audit-2026-12.md`: Torch modes without truncation, DNS strings and search index, accessible names and headings, search autofocus, localized recent-actions log, neutral pills and flat progress bars for static values, consistent icons and terms, shorter Tools subtitle, Downdetector order Service → Country → Open, equal-height tiles.
 - Owner requests of 24 November 2026 (spec v0.24, app 0.9.4-beta):
   - **Home double tap less sensitive** (LOCK-003, ADR-053 revised): a pair is ignored when the launcher reported an icon/widget tap, long press or page swipe for the first touch (checked at the second touch-down, so recognition stays immediate); tap allowance 100 ms, minimum gap 90 ms.
   - **NoMoreBackground parity** (APP-007 revised): Restricted / Optimized / Unrestricted (battery-optimization allowlist), background mobile data block, soft stop, reviewed snapshots with change detection and restore.

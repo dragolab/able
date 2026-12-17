@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- RAM tool (memory). Owned by the RAM tool; prefix memory_. No "clean RAM" or "boost" promises. -->
 <resources>
-    <string name="memory_title">RAM</string>
+    <string name="memory_title">RAM and processes</string>
     <string name="memory_refresh">Refresh</string>
 
     <!-- Hero -->
@@ -18,7 +18,7 @@
     <string name="memory_swap_unknown">Swap usage is not readable on this device</string>
     <string name="memory_low_memory">Android reports low memory</string>
     <string name="memory_summary_unavailable">Android did not report memory usage.</string>
-    <string name="memory_hero_help_title">About memory use</string>
+    <string name="memory_hero_help_title">RAM use</string>
     <string name="memory_hero_help_text">Android keeps recently used apps in memory so they open faster; unused RAM is wasted RAM. \"In use\" is total minus what Android reports as available, which already counts caches it can reclaim instantly. Swap is compressed memory (zram) that holds pages Android moved out of RAM.</string>
 
     <!-- Honest copy -->
@@ -32,7 +32,7 @@
 
     <!-- List -->
     <string name="memory_section_apps">Running apps</string>
-    <string name="memory_apps_help_title">About running apps</string>
+    <string name="memory_apps_help_title">Running apps</string>
     <string name="memory_apps_help_text">The list comes from the Android process table (ps) through Shizuku. Memory is resident memory (RSS) summed over the app\'s processes; pages shared with other apps are counted for each of them, so the total can exceed the RAM in use.\n\nForce stop ends every process of the app and keeps it stopped until you or another app opens it: notifications, alarms and background work stop too.\n\nStop background processes asks Android to end only the processes it can safely end; foreground and visible ones keep running.\n\nAble, Shizuku, System UI, the launcher, phone, the current keyboard and persistent system apps are protected and never stopped. Every stop is recorded in the action history.</string>
     <string name="memory_search">Search running apps</string>
     <string name="memory_filter_user">User apps</string>

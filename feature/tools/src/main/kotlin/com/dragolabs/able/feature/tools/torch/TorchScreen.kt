@@ -29,12 +29,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.data.ableViewModelFactory
@@ -183,28 +187,45 @@ private fun TorchStatusCard(state: TorchUiState) {
 
 @Composable
 private fun TorchModeSelector(selected: TorchMode, onSelect: (TorchMode) -> Unit) {
-    val modes = TorchMode.entries
+    // 2x2 connected grid: four labels in one row truncated ("Lampe", "Mors") at larger font
+    // scales. Each label also shrinks down to 12 sp and ellipsizes only as a last resort.
+    val labelStyle = MaterialTheme.typography.labelLarge
     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
         Text(stringResource(R.string.tools_torch_mode), style = MaterialTheme.typography.titleSmall)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            modes.forEachIndexed { index, mode ->
-                AbleToggleButton(
-                    checked = mode == selected,
-                    onCheckedChange = { onSelect(mode) },
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRing()
-                        .semantics { role = Role.RadioButton },
-                ) {
-                    Text(stringResource(mode.labelRes()), maxLines = 1)
+        TorchMode.entries.chunked(2).forEach { rowModes ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                rowModes.forEachIndexed { index, mode ->
+                    val label = stringResource(mode.labelRes())
+                    AbleToggleButton(
+                        checked = mode == selected,
+                        onCheckedChange = { onSelect(mode) },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            rowModes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRing()
+                            .semantics {
+                                role = Role.RadioButton
+                                contentDescription = label
+                            },
+                    ) {
+                        Text(
+                            label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = labelStyle,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 12.sp,
+                                maxFontSize = labelStyle.fontSize,
+                            ),
+                        )
+                    }
                 }
             }
         }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strumento RAM (memory). Prefisso memory_. Nessuna promessa di "pulizia RAM" o "boost". -->
 <resources>
-    <string name="memory_title">RAM</string>
+    <string name="memory_title">RAM e processi</string>
     <string name="memory_refresh">Aggiorna</string>
 
     <!-- Hero -->
@@ -18,7 +18,7 @@
     <string name="memory_swap_unknown">L\'uso dello swap non è leggibile su questo dispositivo</string>
     <string name="memory_low_memory">Android segnala memoria scarsa</string>
     <string name="memory_summary_unavailable">Android non ha fornito l\'uso della memoria.</string>
-    <string name="memory_hero_help_title">Informazioni sull\'uso della memoria</string>
+    <string name="memory_hero_help_title">Uso della RAM</string>
     <string name="memory_hero_help_text">Android tiene in memoria le app usate di recente perché si aprano più velocemente: la RAM inutilizzata è RAM sprecata. \"In uso\" è il totale meno ciò che Android indica come disponibile, che include già le cache che può recuperare subito. Lo swap è memoria compressa (zram) che contiene le pagine spostate fuori dalla RAM.</string>
 
     <!-- Testi onesti -->
@@ -32,7 +32,7 @@
 
     <!-- Elenco -->
     <string name="memory_section_apps">App in esecuzione</string>
-    <string name="memory_apps_help_title">Informazioni sulle app in esecuzione</string>
+    <string name="memory_apps_help_title">App in esecuzione</string>
     <string name="memory_apps_help_text">L\'elenco proviene dalla tabella dei processi di Android (ps) tramite Shizuku. La memoria è la memoria residente (RSS) sommata sui processi dell\'app; le pagine condivise con altre app sono contate per ciascuna, quindi il totale può superare la RAM in uso.\n\nForza arresto termina tutti i processi dell\'app e la mantiene arrestata finché tu o un\'altra app non la aprite: si fermano anche notifiche, sveglie e attività in background.\n\nArresta processi in background chiede ad Android di terminare solo i processi che può chiudere in sicurezza; quelli in primo piano e visibili continuano.\n\nAble, Shizuku, l\'interfaccia di sistema, il launcher, il telefono, la tastiera attuale e le app di sistema persistenti sono protetti e non vengono mai arrestati. Ogni arresto è registrato nella cronologia delle azioni.</string>
     <string name="memory_search">Cerca app in esecuzione</string>
     <string name="memory_filter_user">App utente</string>

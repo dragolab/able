@@ -24,7 +24,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -160,7 +160,7 @@ private fun BatteryHeroCard(state: BatteryUiState, onEvent: (BatteryEvent) -> Un
             )
         }
         if (level != null) {
-            LinearWavyProgressIndicator(progress = { level / 100f }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { level / 100f }, modifier = Modifier.fillMaxWidth())
         }
         Text(stringResource(R.string.battery_active_now), style = MaterialTheme.typography.titleMedium)
         when {
@@ -295,7 +295,8 @@ private fun ProfileCard(profile: BatteryProfile, active: ActiveProfile?, onEvent
     }
     val statusLevel = when {
         active != null -> StatusLevel.SUCCESS
-        profile.enabled && profile.hasEnabledTrigger -> StatusLevel.INFO
+        // "Starts only manually" is a normal state, not a risk: neutral pill (UI/UX audit 2026-12).
+        profile.enabled -> StatusLevel.INFO
         else -> StatusLevel.WARNING
     }
     val rules = profile.restrictiveRules.size

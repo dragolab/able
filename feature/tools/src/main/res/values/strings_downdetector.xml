@@ -2,7 +2,7 @@
 <resources>
     <!-- Hub -->
     <string name="tools_downdetector_title">Downdetector</string>
-    <string name="tools_downdetector_summary">Check if a service is down for others, on Downdetector</string>
+    <string name="tools_downdetector_summary">See if a service is down for others too</string>
 
     <string name="downdetector_hero_title">Is it down for everyone?</string>
     <string name="downdetector_hero_subtitle">Opens Downdetector in your browser. Able does not fetch outage data itself.</string>
@@ -36,6 +36,6 @@
     <string name="downdetector_privacy_note">Links open in your browser. Downdetector sees your visit like any website; Able sends nothing to it.</string>
 
     <!-- Help -->
-    <string name="downdetector_help_title">About Downdetector</string>
+    <string name="downdetector_help_title">Downdetector</string>
     <string name="downdetector_help_text">Downdetector collects user reports of problems with apps, websites and network providers, per country.\n\nAble only opens Downdetector\'s pages in your browser. It does not download or show outage data itself because Downdetector offers no public API and its rules do not allow automated access: its robots.txt blocks generic crawlers and its pages are protected against non-browser clients.\n\nCountry: Able picks it from your SIM or mobile network, then your language, and you can change it. Only countries whose Downdetector site was checked are listed; others use downdetector.com.\n\nYour country choice and favourites are saved only on this device.</string>
 </resources>

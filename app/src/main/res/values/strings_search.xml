@@ -21,7 +21,6 @@
 
     <string name="search_entry_apps_search">Search installed apps</string>
     <string name="search_entry_apps_disable">Disable or uninstall apps</string>
-    <string name="search_entry_private_dns">Private DNS</string>
 
     <string name="search_kw_home_customize">customize, personalize, reorder, hide, cards, layout, personalizza, riordina, nascondi, schede, disposizione</string>
     <string name="search_kw_home_quick_actions">quick actions, shortcuts, buttons, azioni rapide, scorciatoie, pulsanti</string>
@@ -74,7 +73,6 @@
     <string name="search_kw_tool_compass">compass, north, direction, heading, bussola, nord, direzione</string>
     <string name="search_kw_tool_lock_double_tap">double tap, tap to lock, gesture, doppio tocco, tocca per bloccare, gesto</string>
     <string name="search_kw_tool_hotspot_qr">QR code, share wifi, password, codice QR, condividi wifi</string>
-    <string name="search_kw_tool_private_dns">private DNS, DNS over TLS, ad blocking, DNS privato, blocco pubblicità</string>
 
     <string name="search_kw_settings_theme">theme, dark mode, light mode, night mode, appearance, tema, tema scuro, tema chiaro, modalità scura, aspetto</string>
     <string name="search_kw_settings_language">language, English, Italian, locale, lingua, inglese, italiano</string>

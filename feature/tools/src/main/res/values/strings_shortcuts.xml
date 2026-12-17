@@ -112,7 +112,7 @@
     <string name="shortcuts_background_original">Original</string>
     <string name="shortcuts_background_color">Color %1$d</string>
     <string name="shortcuts_shape">Shape</string>
-    <string name="shortcuts_shape_help_title">About icon shapes</string>
+    <string name="shortcuts_shape_help_title">Icon shapes</string>
     <string name="shortcuts_shape_help">\"Launcher shape\" fills the whole icon, so your launcher\'s own shape (circle, squircle…) is used. Other shapes are drawn inside it on a transparent background; launchers with a smaller mask may still trim the corners. Some launchers redraw or resize shortcut icons.</string>
     <string name="shortcuts_shape_launcher">Launcher shape</string>
     <string name="shortcuts_shape_circle">Circle</string>

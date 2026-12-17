@@ -1,5 +1,7 @@
 package com.dragolabs.able.feature.tools.lock
 
+import com.dragolabs.able.core.designsystem.component.AbleSingleChoiceToggleGroup
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
@@ -150,6 +152,8 @@ class ScreenLockViewModel(
 
     fun setHomeEnabled(enabled: Boolean) = settings.setHomeEnabled(enabled)
 
+    fun setHomeSensitivity(value: HomeTapSensitivity) = settings.setHomeSensitivity(value)
+
     fun setTimeoutMs(value: Int) = settings.setTimeoutMs(value)
 
     fun setHapticOnLock(enabled: Boolean) = settings.setHapticOnLock(enabled)
@@ -222,6 +226,7 @@ fun ScreenLockRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onLockScreenChange = viewModel::setLockScreenEnabled,
             onStatusBarChange = viewModel::setStatusBarEnabled,
             onHomeChange = viewModel::setHomeEnabled,
+            onHomeSensitivityChange = viewModel::setHomeSensitivity,
             onTimeoutChange = viewModel::setTimeoutMs,
             onHapticChange = viewModel::setHapticOnLock,
             onAddWidget = viewModel::requestWidget,
@@ -239,6 +244,7 @@ class ScreenLockActions(
     val onLockScreenChange: (Boolean) -> Unit,
     val onStatusBarChange: (Boolean) -> Unit,
     val onHomeChange: (Boolean) -> Unit,
+    val onHomeSensitivityChange: (HomeTapSensitivity) -> Unit = {},
     val onTimeoutChange: (Int) -> Unit,
     val onHapticChange: (Boolean) -> Unit,
     val onAddWidget: () -> Unit,
@@ -460,6 +466,43 @@ private fun PlacesCard(state: ScreenLockUiState, actions: ScreenLockActions) {
                     helpText = stringResource(R.string.lock_help_home_tap_text),
                     shape = shape,
                 )
+            }
+            if (state.config.homeEnabled) {
+                item { shape ->
+                    // Sensitivity (2026-12-17): Normal = the reference app's 200 ms window.
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .padding(horizontal = AbleSpacing.lg, vertical = AbleSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+                    ) {
+                        Text(stringResource(R.string.lock_home_sensitivity_title), style = MaterialTheme.typography.titleSmall)
+                        AbleSingleChoiceToggleGroup(
+                            options = HomeTapSensitivity.entries,
+                            selected = state.config.homeSensitivity,
+                            onSelect = actions.onHomeSensitivityChange,
+                        ) { option ->
+                            Text(
+                                stringResource(
+                                    when (option) {
+                                        HomeTapSensitivity.LOW -> R.string.lock_home_sensitivity_low
+                                        HomeTapSensitivity.NORMAL -> R.string.lock_home_sensitivity_normal
+                                        HomeTapSensitivity.HIGH -> R.string.lock_home_sensitivity_high
+                                    },
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.lock_home_sensitivity_summary, state.config.homeSensitivity.windowMs),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
             item { shape ->
                 GestureToggleRow(

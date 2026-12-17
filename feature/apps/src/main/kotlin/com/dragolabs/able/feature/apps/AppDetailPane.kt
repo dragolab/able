@@ -814,7 +814,11 @@ private fun ShizukuActionRow(
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AbleTextButton(onClick = onRequestShizukuPermission) { Text(stringResource(R.string.apps_shizuku_grant)) }
-                    HelpButton(title = stringResource(R.string.apps_help_shizuku_title), text = stringResource(R.string.apps_help_shizuku_text))
+                    HelpButton(
+                    title = stringResource(R.string.apps_help_shizuku_title),
+                    text = stringResource(R.string.apps_help_shizuku_text),
+                    subject = stringResource(R.string.apps_help_shizuku_subject, title),
+                )
                 }
             },
         )
@@ -825,7 +829,11 @@ private fun ShizukuActionRow(
             enabled = false,
             shape = shape,
             trailing = {
-                HelpButton(title = stringResource(R.string.apps_help_shizuku_title), text = stringResource(R.string.apps_help_shizuku_text))
+                HelpButton(
+                    title = stringResource(R.string.apps_help_shizuku_title),
+                    text = stringResource(R.string.apps_help_shizuku_text),
+                    subject = stringResource(R.string.apps_help_shizuku_subject, title),
+                )
             },
         )
     }

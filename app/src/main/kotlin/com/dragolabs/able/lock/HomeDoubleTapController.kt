@@ -7,6 +7,7 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
@@ -19,6 +20,7 @@ import android.view.inputmethod.InputMethodManager
 import com.dragolabs.able.applock.ForegroundPackages
 import com.dragolabs.able.feature.tools.lock.HomeDoubleTapStatus
 import com.dragolabs.able.feature.tools.lock.HomeTapAttempt
+import com.dragolabs.able.feature.tools.lock.HomeTapSensitivity
 import com.dragolabs.able.feature.tools.lock.LockGestureSettings
 
 /**
@@ -52,18 +54,18 @@ internal class HomeDoubleTapController(
     private val classifier = HomeTapClassifier()
 
     private var enabled = false
-    private var timeoutMs = LockGestureSettings.DEFAULT_TIMEOUT_MS
+    private var sensitivity = HomeTapSensitivity.NORMAL
     private var view: View? = null
 
     /**
-     * Launcher click, long-click and scroll events (requested only while the feature is on) let
-     * Able ignore a pair whose first touch opened an icon or swiped a page: checked at the second
-     * touch-down, so recognition stays immediate (owner report 2026-11-24: "too sensitive").
+     * Click and scroll events from any app (requested only while the feature is on, as the
+     * reference app does) make the gesture "busy" for a moment, so taps that open icons or
+     * widgets, or follow a swipe, never count. Window changes tell when the launcher comes back.
      */
     val wantsInteractionEvents: Boolean get() = enabled
 
-    @Volatile
-    private var lastLauncherInteractionMs = 0L
+    /** Package of the focused window at the last window change (reference app: field `I`). */
+    private var focusedPackage: String? = null
 
     val attachedView: View? get() = view
 
@@ -72,7 +74,7 @@ internal class HomeDoubleTapController(
         val wasEnabled = enabled
         enabled = config.homeEnabled
         if (enabled && !wasEnabled) settings.reportHomeStatus(HomeDoubleTapStatus.UNKNOWN)
-        timeoutMs = config.timeoutMs
+        sensitivity = config.homeSensitivity
         if (enabled) packages.refresh()
         if (enabled && packages.launcherPackage == null) settings.reportHomeStatus(HomeDoubleTapStatus.NO_LAUNCHER)
         update()
@@ -81,16 +83,37 @@ internal class HomeDoubleTapController(
     @Suppress("UNUSED_PARAMETER")
     fun onForeground(pkg: String) = Unit
 
-    /** Launcher click, long click or scroll: the touch that caused it was not on empty space. */
+    /**
+     * Reference app behaviour: a click or scroll in **any** app (widgets report their provider's
+     * package, not the launcher's) makes the gesture busy for [HomeTapSensitivity.busyMs].
+     */
     fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!enabled) return
-        if (event.packageName?.toString() != packages.launcherPackage) return
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_CLICKED,
-            AccessibilityEvent.TYPE_VIEW_LONG_CLICKED,
             AccessibilityEvent.TYPE_VIEW_SCROLLED,
-            -> if (event.eventTime > lastLauncherInteractionMs) lastLauncherInteractionMs = event.eventTime
+            -> classifier.markBusy(SystemClock.uptimeMillis() + sensitivity.busyMs)
         }
+    }
+
+    /** Window list changed: when the launcher becomes focused, ignore taps for a moment. */
+    fun onWindowsChanged() {
+        if (!enabled) return
+        val pkg = focusedPackage()
+        if (pkg != null && pkg != focusedPackage) {
+            focusedPackage = pkg
+            if (packages.isLauncher(pkg)) classifier.markBusy(SystemClock.uptimeMillis() + sensitivity.busyMs)
+        }
+    }
+
+    private fun focusedPackage(): String? {
+        val windows = runCatching { service.windows }.getOrNull().orEmpty()
+        for (window in windows) {
+            if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION && window.type != AccessibilityWindowInfo.TYPE_SYSTEM) continue
+            if (!window.isFocused) continue
+            return runCatching { window.root?.packageName?.toString() }.getOrNull()
+        }
+        return null
     }
 
     fun onScreenStateChanged() {
@@ -150,21 +173,16 @@ internal class HomeDoubleTapController(
             classifier.reset()
             return
         }
-        when (val result = classifier.onTouchDown(eventTimeMs, timeoutMs)) {
+        when (val result = classifier.onTouchDown(eventTimeMs, sensitivity.windowMs)) {
             HomeTapClassifier.Result.None -> Unit
             is HomeTapClassifier.Result.TooSlow -> {
                 if (focusedLauncherRoot() != null) report(HomeTapAttempt.TOO_SLOW, result.gapMs)
             }
-            is HomeTapClassifier.Result.DoubleTap -> {
-                val firstDownMs = eventTimeMs - result.gapMs
-                if (lastLauncherInteractionMs >= firstDownMs - HomeTapClassifier.INTERACTION_MARGIN_MS) {
-                    // The first touch tapped an icon/widget, long-pressed or swiped a page.
-                    classifier.cancelTrigger()
-                    report(HomeTapAttempt.ICON_OR_SWIPE, result.gapMs)
-                } else {
-                    onDoubleTapCandidate(result.gapMs)
-                }
+            is HomeTapClassifier.Result.Busy -> {
+                // An icon/widget tap, a scroll or the arrival on the home screen just happened.
+                if (focusedLauncherRoot() != null) report(HomeTapAttempt.ICON_OR_SWIPE, result.gapMs)
             }
+            is HomeTapClassifier.Result.DoubleTap -> onDoubleTapCandidate(result.gapMs)
         }
     }
 
@@ -205,13 +223,17 @@ internal class HomeDoubleTapController(
         return active.takeIf { it.packageName?.toString() == launcher }
     }
 
-    /** The reference app's check: the launcher's `id/workspace` is visible to the user. */
+    /**
+     * The reference app's check: on Pixel Launcher its `id/workspace` must be visible (an empty
+     * result, e.g. during a transition, is rejected); other launchers pass on the package check.
+     */
     private fun homePagesVisible(root: AccessibilityNodeInfo): Boolean {
         val launcher = packages.launcherPackage ?: return false
+        if (launcher != PIXEL_LAUNCHER) return true
         runCatching { root.refresh() }
         val workspace = runCatching { root.findAccessibilityNodeInfosByViewId("$launcher:id/workspace") }
             .getOrNull().orEmpty()
-        return workspace.isEmpty() || workspace.any(AccessibilityNodeInfo::isVisibleToUser)
+        return workspace.any(AccessibilityNodeInfo::isVisibleToUser)
     }
 
     /** As in the reference app: no double tap while a keyboard window is on screen. */
@@ -226,11 +248,12 @@ internal class HomeDoubleTapController(
     }
 
     private fun report(attempt: HomeTapAttempt, gapMs: Long) {
-        Log.i(TAG, "home double tap: $attempt gap=${gapMs}ms timeout=${timeoutMs}ms")
+        Log.i(TAG, "home double tap: $attempt gap=${gapMs}ms window=${sensitivity.windowMs}ms")
         settings.reportHomeAttempt(attempt, gapMs.toInt())
     }
 
     private companion object {
         const val TAG = "AbleHomeTap"
+        const val PIXEL_LAUNCHER = "com.google.android.apps.nexuslauncher"
     }
 }

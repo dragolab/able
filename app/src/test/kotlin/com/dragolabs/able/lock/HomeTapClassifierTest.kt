@@ -5,66 +5,70 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeTapClassifierTest {
-    private val timeout = 300
+    private val window = 200
 
     @Test
     fun twoQuickTouches_areADoubleTapAtTheSecondTouch() {
         val c = HomeTapClassifier()
-        assertEquals(Result.None, c.onTouchDown(1_000, timeout))
-        assertEquals(Result.DoubleTap(200), c.onTouchDown(1_200, timeout))
+        assertEquals(Result.None, c.onTouchDown(1_000, window))
+        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_150, window))
     }
 
     @Test
-    fun firstTapDuration_isAllowedOnTopOfTheTimeout() {
+    fun windowIsStrictAndHasNoAllowance() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        assertEquals(Result.DoubleTap(380), c.onTouchDown(1_380, timeout))
+        c.onTouchDown(1_000, window)
+        assertEquals(Result.TooSlow(200), c.onTouchDown(1_200, window))
     }
 
     @Test
-    fun slowTouches_areReportedTooSlow() {
+    fun bounceAtOrBelow80ms_isIgnored() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        assertEquals(Result.TooSlow(500), c.onTouchDown(1_500, timeout))
+        c.onTouchDown(1_000, window)
+        assertEquals(Result.None, c.onTouchDown(1_080, window))
     }
 
     @Test
-    fun verySlowTouches_areNothing() {
+    fun previousTouchIsAlwaysTheLatest_soTouches2And3CanPair() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        assertEquals(Result.None, c.onTouchDown(3_000, timeout))
+        c.onTouchDown(1_000, window)
+        assertEquals(Result.None, c.onTouchDown(1_050, window)) // bounce, but becomes the previous
+        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_200, window))
     }
 
     @Test
-    fun bounce_isIgnored() {
+    fun busy_rejectsThePairButKeepsTheTouch() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        assertEquals(Result.None, c.onTouchDown(1_050, timeout))
+        c.markBusy(1_300)
+        c.onTouchDown(1_000, window)
+        assertEquals(Result.Busy(150), c.onTouchDown(1_150, window))
+        // After the busy time a new pair is accepted.
+        c.onTouchDown(1_400, window)
+        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_550, window))
     }
 
     @Test
-    fun thirdQuickTouch_doesNotTriggerAgain() {
+    fun rearm_ignoresPairsRightAfterADoubleTap() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_150, timeout))
-        assertEquals(Result.None, c.onTouchDown(1_300, timeout))
+        c.onTouchDown(1_000, window)
+        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_150, window))
+        assertEquals(Result.None, c.onTouchDown(1_300, window))
     }
 
     @Test
     fun cancelledTrigger_allowsAnImmediateRetry() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
-        c.onTouchDown(1_150, timeout)
+        c.onTouchDown(1_000, window)
+        c.onTouchDown(1_150, window)
         c.cancelTrigger()
-        c.onTouchDown(1_300, timeout)
-        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_450, timeout))
+        assertEquals(Result.DoubleTap(150), c.onTouchDown(1_300, window))
     }
 
     @Test
-    fun reset_forgetsFirstTouch() {
+    fun reset_forgetsThePreviousTouch() {
         val c = HomeTapClassifier()
-        c.onTouchDown(1_000, timeout)
+        c.onTouchDown(1_000, window)
         c.reset()
-        assertEquals(Result.None, c.onTouchDown(1_200, timeout))
+        assertEquals(Result.None, c.onTouchDown(1_150, window))
     }
 }

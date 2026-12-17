@@ -2,6 +2,8 @@ package com.dragolabs.able.feature.tools.fountains
 
 import android.content.Context
 import android.graphics.ColorMatrix
+import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.graphics.ColorMatrixColorFilter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.dragolabs.able.feature.tools.R
+import org.osmdroid.api.IGeoPoint
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
@@ -28,6 +31,10 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.FolderOverlay
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.simplefastpoint.LabelledGeoPoint
+import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlay
+import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlayOptions
+import org.osmdroid.views.overlay.simplefastpoint.SimplePointTheme
 import java.io.File
 
 /** Imperative zoom handle for the toolbar (keyboard / D-pad alternative to pinch). */
@@ -51,6 +58,8 @@ internal fun FountainsMap(
     user: GeoPos?,
     camera: FountainsCamera?,
     darkTiles: Boolean,
+    pointColor: Int,
+    selectedPointColor: Int,
     handle: FountainsMapHandle,
     onViewport: (BoundingBox, Double) -> Unit,
     onSelect: (Fountain) -> Unit,
@@ -104,13 +113,25 @@ internal fun FountainsMap(
                     zoomLevelDouble,
                 )
             }
+            // When the view stops moving, re-decide drop markers vs dots from the points on screen.
+            val settle = Runnable { holder.onViewportSettled(this) }
+            fun moved() {
+                report()
+                removeCallbacks(settle)
+                postDelayed(settle, SETTLE_MS)
+            }
             addMapListener(
                 object : MapListener {
-                    override fun onScroll(event: ScrollEvent?): Boolean { report(); return false }
-                    override fun onZoom(event: ZoomEvent?): Boolean { report(); return false }
+                    override fun onScroll(event: ScrollEvent?): Boolean { moved(); return false }
+                    override fun onZoom(event: ZoomEvent?): Boolean { moved(); return false }
                 },
             )
-            addOnFirstLayoutListener { _, _, _, _, _ -> report() }
+            // The first layout can run before the projection has the final size: report again once
+            // laid out, and on later size changes, so loading starts without waiting for a gesture.
+            addOnFirstLayoutListener { _, _, _, _, _ -> post { report() } }
+            addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+                if (r - l != or - ol || b - t != ob - ot) post { report() }
+            }
         }
     }
 
@@ -138,7 +159,7 @@ internal fun FountainsMap(
         modifier = modifier,
         update = { map ->
             map.overlayManager.tilesOverlay.setColorFilter(if (darkTiles) DarkTilesFilter else null)
-            holder.sync(map, context, fountains, selectedKey, user) { currentOnSelect(it) }
+            holder.sync(map, context, fountains, selectedKey, user, pointColor, selectedPointColor) { currentOnSelect(it) }
             if (camera != null && camera.id != holder.lastCameraId) {
                 holder.lastCameraId = camera.id
                 val point = GeoPoint(camera.target.latitude, camera.target.longitude)
@@ -152,14 +173,42 @@ internal fun FountainsMap(
     )
 }
 
-/** Keeps the markers so updates only rebuild what changed. */
+/**
+ * Keeps the overlays between recompositions. When at most [FountainRendering.MARKER_LIMIT] points
+ * are inside the visible bounds, points near the view are drop markers, diffed by OSM key (only
+ * added/removed points touch the overlay); otherwise all points are drawn by one osmdroid
+ * [SimpleFastPointOverlay] (grid-thinned dots, still tappable) and only the selected point gets a
+ * marker on top. The choice is re-evaluated on every data change and when the viewport settles.
+ */
 private class FountainOverlays {
     val folder = FolderOverlay()
     var lastCameraId: Long = -1
     private var lastFountains: List<Fountain>? = null
     private var lastSelected: String? = null
+    private var lastColors: Pair<Int, Int>? = null
+    private var lastDots: Boolean? = null
+    private var lastMarkerBox: BoundingBox? = null
     private val markers = HashMap<String, Marker>()
+    private var fastOverlay: SimpleFastPointOverlay? = null
+    private var selectedMarker: Marker? = null
     private var userMarker: Marker? = null
+    private var lastArgs: SyncArgs? = null
+
+    private class SyncArgs(
+        val context: Context,
+        val fountains: List<Fountain>,
+        val selectedKey: String?,
+        val user: GeoPos?,
+        val pointColor: Int,
+        val selectedPointColor: Int,
+        val onSelect: (Fountain) -> Unit,
+    )
+
+    /** Map stopped moving: switch mode if the number of on-screen points crossed the limit. */
+    fun onViewportSettled(map: MapView) {
+        val args = lastArgs ?: return
+        sync(map, args.context, args.fountains, args.selectedKey, args.user, args.pointColor, args.selectedPointColor, args.onSelect)
+    }
 
     fun sync(
         map: MapView,
@@ -167,33 +216,48 @@ private class FountainOverlays {
         fountains: List<Fountain>,
         selectedKey: String?,
         user: GeoPos?,
+        pointColor: Int,
+        selectedPointColor: Int,
         onSelect: (Fountain) -> Unit,
     ) {
+        lastArgs = SyncArgs(context, fountains, selectedKey, user, pointColor, selectedPointColor, onSelect)
         val normal = ContextCompat.getDrawable(context, R.drawable.fountains_marker)
         val selectedIcon = ContextCompat.getDrawable(context, R.drawable.fountains_marker_selected)
-        if (fountains != lastFountains) {
+        val colors = pointColor to selectedPointColor
+        val visible = visibleBox(map)
+        val dots = FountainRendering.useDots(fountains, visible)
+        val dataChanged = fountains !== lastFountains || colors != lastColors || dots != lastDots
+        // In marker mode, markers cover the view plus a margin: refresh them once the view leaves it.
+        val markerBoxStale = !dots && visible != null && lastMarkerBox?.let { !it.contains(visible) } != false
+        if (dataChanged || markerBoxStale) {
             lastFountains = fountains
-            folder.items.clear()
-            markers.clear()
-            fountains.forEach { f ->
-                val marker = Marker(map).apply {
-                    position = GeoPoint(f.position.latitude, f.position.longitude)
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                    icon = if (f.key == selectedKey) selectedIcon else normal
-                    title = f.name
-                    setInfoWindow(null)
-                    setOnMarkerClickListener { _, _ -> onSelect(f); true }
+            lastColors = colors
+            lastDots = dots
+            if (dots) {
+                clearMarkers()
+                installFast(map, context, fountains, pointColor, selectedPointColor, onSelect)
+                lastMarkerBox = null
+            } else {
+                removeFast(map)
+                diffMarkers(map, FountainRendering.markerSubset(fountains, visible, selectedKey), selectedKey, normal, selectedIcon, onSelect)
+                lastMarkerBox = visible?.let { v ->
+                    val dLat = v.latSpan * FountainRendering.MARGIN
+                    val dLon = v.lonSpan * FountainRendering.MARGIN
+                    BoundingBox(v.south - dLat, v.west - dLon, v.north + dLat, v.east + dLon)
                 }
-                markers[f.key] = marker
-                folder.add(marker)
+            }
+            lastSelected = null
+        }
+
+        if (selectedKey != lastSelected) {
+            if (dots) {
+                updateSelectedMarker(map, fountains, selectedKey, selectedIcon, onSelect)
+            } else {
+                lastSelected?.let { markers[it]?.icon = normal }
+                selectedKey?.let { markers[it]?.icon = selectedIcon }
+                bringToFront(selectedKey)
             }
             lastSelected = selectedKey
-            bringToFront(selectedKey)
-        } else if (selectedKey != lastSelected) {
-            lastSelected?.let { markers[it]?.icon = normal }
-            selectedKey?.let { markers[it]?.icon = selectedIcon }
-            lastSelected = selectedKey
-            bringToFront(selectedKey)
         }
 
         if (user != null) {
@@ -212,10 +276,126 @@ private class FountainOverlays {
         map.invalidate()
     }
 
+    /** Visible map bounds, or null before the first layout. */
+    private fun visibleBox(map: MapView): BoundingBox? {
+        if (map.width == 0 || map.height == 0) return null
+        val b = map.boundingBox ?: return null
+        return BoundingBox(b.latSouth, b.lonWest, b.latNorth, b.lonEast)
+    }
+
+    private fun diffMarkers(
+        map: MapView,
+        fountains: List<Fountain>,
+        selectedKey: String?,
+        normal: Drawable?,
+        selectedIcon: Drawable?,
+        onSelect: (Fountain) -> Unit,
+    ) {
+        val wanted = fountains.associateBy { it.key }
+        val iterator = markers.entries.iterator()
+        while (iterator.hasNext()) {
+            val (key, marker) = iterator.next()
+            if (key !in wanted) {
+                folder.remove(marker)
+                iterator.remove()
+            }
+        }
+        wanted.forEach { (key, f) ->
+            val existing = markers[key]
+            if (existing != null) {
+                // Same point, maybe re-downloaded: keep the marker, refresh what it shows.
+                existing.relatedObject = f
+                if (existing.position.latitude != f.position.latitude || existing.position.longitude != f.position.longitude) {
+                    existing.position = GeoPoint(f.position.latitude, f.position.longitude)
+                }
+                existing.title = f.name
+            } else {
+                val marker = Marker(map).apply {
+                    position = GeoPoint(f.position.latitude, f.position.longitude)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    icon = if (key == selectedKey) selectedIcon else normal
+                    title = f.name
+                    relatedObject = f
+                    setInfoWindow(null)
+                    setOnMarkerClickListener { m, _ -> (m.relatedObject as? Fountain)?.let(onSelect); true }
+                }
+                markers[key] = marker
+                folder.add(marker)
+            }
+        }
+        markers.forEach { (key, marker) -> marker.icon = if (key == selectedKey) selectedIcon else normal }
+        bringToFront(selectedKey)
+    }
+
+    private fun clearMarkers() {
+        markers.values.forEach(folder::remove)
+        markers.clear()
+    }
+
+    private fun installFast(
+        map: MapView,
+        context: Context,
+        fountains: List<Fountain>,
+        pointColor: Int,
+        selectedPointColor: Int,
+        onSelect: (Fountain) -> Unit,
+    ) {
+        removeFast(map)
+        val density = context.resources.displayMetrics.density
+        val points: List<IGeoPoint> = fountains.map { LabelledGeoPoint(it.position.latitude, it.position.longitude, it.name) }
+        val options = SimpleFastPointOverlayOptions.getDefaultStyle()
+            .setAlgorithm(SimpleFastPointOverlayOptions.RenderingAlgorithm.MAXIMUM_OPTIMIZATION)
+            .setSymbol(SimpleFastPointOverlayOptions.Shape.CIRCLE)
+            .setRadius(FAST_RADIUS_DP * density)
+            .setSelectedRadius(FAST_RADIUS_DP * 1.6f * density)
+            .setCellSize((FAST_CELL_DP * density).toInt())
+            .setIsClickable(true)
+            .setPointStyle(Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = pointColor })
+            .setSelectedPointStyle(Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = selectedPointColor })
+        val overlay = SimpleFastPointOverlay(SimplePointTheme(points, false), options).apply {
+            setOnClickListener { _, index -> fountains.getOrNull(index)?.let(onSelect) }
+        }
+        fastOverlay = overlay
+        // Below the folder (selected marker) and the user dot, above the tap-to-clear overlay.
+        map.overlays.add(map.overlays.indexOf(folder).coerceAtLeast(0), overlay)
+    }
+
+    private fun removeFast(map: MapView) {
+        fastOverlay?.let { map.overlays.remove(it) }
+        fastOverlay = null
+        selectedMarker?.let { folder.remove(it) }
+        selectedMarker = null
+    }
+
+    private fun updateSelectedMarker(
+        map: MapView,
+        fountains: List<Fountain>,
+        selectedKey: String?,
+        selectedIcon: Drawable?,
+        onSelect: (Fountain) -> Unit,
+    ) {
+        selectedMarker?.let { folder.remove(it) }
+        selectedMarker = null
+        val f = selectedKey?.let { key -> fountains.firstOrNull { it.key == key } } ?: return
+        selectedMarker = Marker(map).apply {
+            position = GeoPoint(f.position.latitude, f.position.longitude)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            icon = selectedIcon
+            title = f.name
+            setInfoWindow(null)
+            setOnMarkerClickListener { _, _ -> onSelect(f); true }
+        }.also(folder::add)
+    }
+
     private fun bringToFront(key: String?) {
         val marker = key?.let { markers[it] } ?: return
         folder.remove(marker)
         folder.add(marker)
+    }
+
+    companion object {
+        private const val FAST_RADIUS_DP = 5f
+        private const val FAST_CELL_DP = 12f
     }
 }
 
@@ -244,3 +424,6 @@ private val DarkTilesFilter = ColorMatrixColorFilter(
 
 private const val OSMDROID_PREFS = "able_osmdroid"
 private const val CAMERA_ANIMATION_MS = 600L
+
+/** Pause after the last scroll/zoom event before the marker mode is re-evaluated. */
+private const val SETTLE_MS = 250L

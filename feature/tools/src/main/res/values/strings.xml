@@ -2,7 +2,7 @@
 <resources>
     <!-- Tools hub -->
     <string name="tools_title">Tools</string>
-    <string name="tools_subtitle">Device utilities that work with what this device supports</string>
+    <string name="tools_subtitle">Utilities for this device</string>
     <string name="tools_section_device">Device</string>
     <string name="tools_section_files_apps">Files &amp; apps</string>
     <string name="tools_section_measure">Measure &amp; location</string>
@@ -201,7 +201,9 @@
     <string name="tools_toggles_access_direct_shizuku">Shizuku is connected: Able changes these settings directly and checks the result.</string>
     <string name="tools_toggles_access_direct_wss">\"Write secure settings\" is granted: Able changes these settings directly and checks the result.</string>
     <string name="tools_toggles_access_settings_title">Changes open Android settings</string>
-    <string name="tools_toggles_access_settings_message">Connect Shizuku to switch NFC, debugging and Private DNS directly from Able.</string>
+    <string name="tools_toggles_access_settings_message">Connect Shizuku to switch NFC and debugging directly from Able.</string>
+    <string name="tools_toggles_connectivity_help_subject">connectivity advanced mode</string>
+    <string name="tools_dns_access_settings_message">Connect Shizuku to change Private DNS directly from Able.</string>
     <string name="tools_toggles_verifying">Checking the new value…</string>
     <string name="tools_toggles_direct">Changed directly by Able</string>
     <string name="tools_toggles_section_connectivity">Connectivity</string>
@@ -256,7 +258,7 @@
     <string name="tools_hint_buttons">Volume key gestures for actions and apps</string>
     <string name="tools_hint_applock">Ask fingerprint, face or PIN to open apps</string>
     <string name="tools_hint_shell">Run shell commands via Shizuku</string>
-    <string name="tools_memory_title">Memory and processes</string>
+    <string name="tools_memory_title">RAM and processes</string>
     <string name="tools_hint_memory">RAM use and running apps</string>
     <string name="tools_fakegps_title">Fake GPS</string>
     <string name="tools_hint_fakegps">Simulate a location on a map</string>

@@ -49,7 +49,7 @@ import com.dragolabs.able.core.designsystem.component.AbleButtonFlow
 import com.dragolabs.able.core.designsystem.component.AbleCard
 import com.dragolabs.able.core.designsystem.component.AbleCardStyle
 import com.dragolabs.able.core.designsystem.component.AbleDetailScaffold
-import com.dragolabs.able.core.designsystem.component.AbleFilledTonalButton
+import com.dragolabs.able.core.designsystem.component.AbleOutlinedButton
 import com.dragolabs.able.core.designsystem.component.AbleFilterChip
 import com.dragolabs.able.core.designsystem.component.AbleHaptic
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
@@ -132,37 +132,15 @@ fun DowndetectorScreen(
                     .padding(screenContentPadding(padding)),
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
             ) {
+                // Task order (UI/UX audit 2026-12): service -> country -> open its status page. The
+                // Downdetector home page is a secondary action at the end of the group.
                 AbleCard(
                     style = AbleCardStyle.Hero,
                     title = stringResource(R.string.downdetector_hero_title),
                     subtitle = stringResource(R.string.downdetector_hero_subtitle),
                     icon = Icons.Rounded.Public,
                     iconShape = MaterialShapes.Cookie9Sided,
-                ) {
-                    AbleButton(onClick = { open(state.site.homeUrl) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
-                        Text(
-                            stringResource(R.string.downdetector_open_home, state.site.displayHost),
-                            modifier = Modifier.padding(start = AbleSpacing.sm),
-                        )
-                    }
-                }
-
-                SectionHeader(stringResource(R.string.downdetector_country))
-                ListGroup {
-                    item { shape ->
-                        ActionRow(
-                            title = countryName(state.site.countryIso),
-                            supportingText = stringResource(
-                                if (state.countryChosen) R.string.downdetector_country_chosen else R.string.downdetector_country_detected,
-                                state.site.displayHost,
-                            ),
-                            icon = Icons.Rounded.Public,
-                            shape = shape,
-                            onClick = { pickCountry = true },
-                        )
-                    }
-                }
+                )
 
                 SectionHeader(stringResource(R.string.downdetector_search))
                 OutlinedTextField(
@@ -185,10 +163,33 @@ fun DowndetectorScreen(
                     keyboardActions = KeyboardActions(onGo = { openQuery() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                SectionHeader(stringResource(R.string.downdetector_country))
+                ListGroup {
+                    item { shape ->
+                        ActionRow(
+                            title = countryName(state.site.countryIso),
+                            supportingText = stringResource(
+                                if (state.countryChosen) R.string.downdetector_country_chosen else R.string.downdetector_country_detected,
+                                state.site.displayHost,
+                            ),
+                            icon = Icons.Rounded.Public,
+                            shape = shape,
+                            onClick = { pickCountry = true },
+                        )
+                    }
+                }
+                AbleButton(onClick = openQuery, enabled = canOpenQuery, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                    Text(stringResource(R.string.downdetector_open_status), modifier = Modifier.padding(start = AbleSpacing.sm), maxLines = 1)
+                }
                 AbleButtonFlow {
-                    AbleFilledTonalButton(onClick = openQuery, enabled = canOpenQuery) {
+                    AbleOutlinedButton(onClick = { open(state.site.homeUrl) }) {
                         Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
-                        Text(stringResource(R.string.downdetector_open_status), modifier = Modifier.padding(start = AbleSpacing.sm), maxLines = 1)
+                        Text(
+                            stringResource(R.string.downdetector_open_home, state.site.displayHost),
+                            modifier = Modifier.padding(start = AbleSpacing.sm),
+                            maxLines = 1,
+                        )
                     }
                     AbleTextButton(onClick = { onAddFavourite(state.query) }, enabled = canOpenQuery, haptic = AbleHaptic.Confirm) {
                         Icon(Icons.Rounded.StarOutline, contentDescription = null)

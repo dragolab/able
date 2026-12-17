@@ -63,6 +63,6 @@
 
     <!-- Honest copy and help -->
     <string name="speedtest_honest_note">Results depend on the Cloudflare server, your network and the moment you test. Cloudflare sees your IP address, as any website does.</string>
-    <string name="speedtest_help_title">About the speed test</string>
+    <string name="speedtest_help_title">Speed test</string>
     <string name="speedtest_help_text">How it works: Able measures against Cloudflare\'s public speed test (speed.cloudflare.com), the same service its website uses.\n\nPing and jitter: 10 tiny requests after one warm-up request. Ping is the median round trip, without Cloudflare\'s own processing time; jitter is the average change between consecutive pings.\n\nDownload and upload: 4 parallel transfers that grow from 100 kB to 1 MB, 10 MB and 25 MB as the connection allows. Each phase stops after 10 seconds, earlier once the speed is stable, or when its data budget is reached (100 MB on metered connections). The first second is excluded so connection set-up does not lower the result. Speeds are in megabits per second (1 Mbps = 1,000,000 bits per second).\n\nData used: shown during and after the test. On mobile data Able asks before starting.\n\nPrivacy: Able contacts speed.cloudflare.com only. Cloudflare sees your IP address like any website. Results are saved only on this device (last 20) and never uploaded.</string>
 </resources>

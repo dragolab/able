@@ -62,7 +62,7 @@
 
     <!-- Quick actions / sensors -->
     <string name="home_tool_torch">Torch</string>
-    <string name="home_tool_lock">Lock screen</string>
+    <string name="home_tool_lock">Screen lock</string>
     <string name="home_tool_gps">Save position</string>
     <string name="home_tool_storage">Storage</string>
     <string name="home_tool_toggles">System toggles</string>

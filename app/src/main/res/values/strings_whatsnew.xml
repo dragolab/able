@@ -5,11 +5,10 @@
     <string name="whats_new_ok">Got it</string>
     <string name="whats_new_full_notes">Full notes</string>
     <string-array name="whats_new_items">
-        <item>New Network section in Tools: Speed test, Hotspot, Private DNS (now its own tool) and Downdetector.</item>
-        <item>Speed test: ping, jitter, download and upload with a live gauge and local history.</item>
-        <item>Downdetector: opens the outage page of a service for your country, with favourites.</item>
-        <item>Drinking fountains: a map of public drinking-water points from OpenStreetMap, the last tool in Measure &amp; location.</item>
-        <item>Apps → Background: Restricted / Optimized / Unrestricted, block background mobile data, soft stop and reviewed apps with restore, like NoMoreBackground.</item>
-        <item>Home double tap is less sensitive: taps on icons and page swipes no longer count.</item>
+        <item>Home-screen double tap now works exactly like the popular double-tap apps, with a new Sensitivity setting (Screen lock tool).</item>
+        <item>Drinking fountains: the map loads reliably, opens where you are, keeps saved data offline and shows errors clearly.</item>
+        <item>Torch modes are never cut off, even with large text.</item>
+        <item>Search opens with the keyboard ready; Downdetector asks for the service first.</item>
+        <item>Clearer labels, icons and accessibility names across the app.</item>
     </string-array>
 </resources>

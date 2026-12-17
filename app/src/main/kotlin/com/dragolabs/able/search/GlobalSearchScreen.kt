@@ -1,5 +1,6 @@
 package com.dragolabs.able.search
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -43,6 +44,8 @@ import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -140,9 +144,20 @@ fun GlobalSearchScreen(
     }
 
     val focusRequester = remember { FocusRequester() }
+    val windowInfo = LocalWindowInfo.current
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        keyboard?.show()
+        // Opening Search should put the caret in the field with the keyboard up (UI/UX audit
+        // 2026-12). A request made in the first composition can be dropped while the screen is
+        // still entering (node not placed yet, window not focused), so wait for window focus and
+        // a laid-out frame, then retry for a few frames until the field actually takes focus.
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
+        repeat(FocusAttempts) {
+            withFrameNanos { }
+            if (runCatching { focusRequester.requestFocus() }.getOrDefault(false)) {
+                keyboard?.show()
+                return@LaunchedEffect
+            }
+        }
     }
     val listState = rememberLazyListState()
     LaunchedEffect(listState.isScrollInProgress) {
@@ -458,3 +473,6 @@ private fun ResultRow(
 
 @Composable
 private fun rowColors() = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+
+/** Frames to retry the initial search-field focus request while the screen enters. */
+private const val FocusAttempts = 10

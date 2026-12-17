@@ -390,3 +390,7 @@ This log separates decisions confirmed by the owner from implementation proposal
 
 The owner found the reference-app logic too sensitive. A pair is now ignored when the launcher reported a click, long click or scroll from shortly before the first touch until the second touch-down (events requested with no notification delay while the feature is on), so recognition stays immediate; the tap allowance drops to 100 ms and the minimum gap rises to 90 ms.
 
+### ADR-053 revision (2026-12-17) — Home double tap identical to the reference app
+
+The `onAccessibilityEvent` of "Double Tap Screen Off" v1.22, lost in the first decompilation, was recovered with jadx (`showInconsistentCode`). Able now matches it: double tap when the touch-down gap is more than 80 ms and **less than** the window (Sensitivity Normal = 200 ms, Low = 150 ms, High = 300 ms; no extra allowance, measured down to down); the previous touch-down is always the latest one; re-arm 200 ms; a click or scroll in **any** app and the launcher becoming the focused window make the gesture busy for 300 ms (Low 400, High 250); on Pixel Launcher `id/workspace` must be visible; no gesture with a keyboard window; events requested while on: windows changed, clicked, scrolled, notification timeout 50 ms; lock 10 ms after the gesture. The sensitivity replaces the shared double-tap time for the home screen (the lock-screen and status-bar gestures keep their own time). Owner device verification pending (T-LOCK-06).
+

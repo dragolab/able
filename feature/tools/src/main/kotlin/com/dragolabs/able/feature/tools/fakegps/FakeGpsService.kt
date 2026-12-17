@@ -1,5 +1,6 @@
 package com.dragolabs.able.feature.tools.fakegps
 
+import com.dragolabs.able.core.data.ActionLogDetail
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -119,8 +120,8 @@ class FakeGpsService : Service() {
         log(
             ACTION_ID_START,
             ActionExecutionStatus.SUCCESS,
-            getString(
-                R.string.fakegps_log_started,
+            ActionLogDetail.encode(
+                this@FakeGpsService, R.string.fakegps_log_started,
                 config.target?.format() ?: "-",
                 providers.joinToString(", "),
             ),
@@ -345,7 +346,7 @@ class FakeGpsService : Service() {
             val removed = cleanup()
             FakeGpsStore.get(this).saveConfig(FakeGpsSession.config.value)
             FakeGpsSession.updateEngine { EngineState(status = EngineStatus.Idle) }
-            log(ACTION_ID_STOP, ActionExecutionStatus.SUCCESS, getString(R.string.fakegps_log_stopped, removed))
+            log(ACTION_ID_STOP, ActionExecutionStatus.SUCCESS, ActionLogDetail.encode(this@FakeGpsService, R.string.fakegps_log_stopped, removed))
         } else {
             cleanup()
             if (FakeGpsSession.engine.value.status !is EngineStatus.Failed) {
@@ -364,7 +365,7 @@ class FakeGpsService : Service() {
         log(
             if (wasRunning) ACTION_ID_STOP else ACTION_ID_START,
             ActionExecutionStatus.FAILED,
-            getString(R.string.fakegps_log_failed, failure.name + (detail?.let { ": $it" } ?: "")),
+            ActionLogDetail.encode(this@FakeGpsService, R.string.fakegps_log_failed, failure.name + (detail?.let { ": $it" } ?: "")),
         )
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         stopSelf()
@@ -376,7 +377,7 @@ class FakeGpsService : Service() {
             val removed = cleanup()
             FakeGpsStore.get(this).saveConfig(FakeGpsSession.config.value)
             FakeGpsSession.updateEngine { EngineState(status = EngineStatus.Idle) }
-            log(ACTION_ID_STOP, ActionExecutionStatus.SUCCESS, getString(R.string.fakegps_log_stopped, removed))
+            log(ACTION_ID_STOP, ActionExecutionStatus.SUCCESS, ActionLogDetail.encode(this@FakeGpsService, R.string.fakegps_log_stopped, removed))
         } else {
             cleanup()
         }

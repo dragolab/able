@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +46,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +62,7 @@ import com.dragolabs.able.core.designsystem.component.AbleButtonFlow
 import com.dragolabs.able.core.designsystem.component.AbleFilterChip
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
 import com.dragolabs.able.core.designsystem.component.AbleOutlinedButton
+import com.dragolabs.able.core.designsystem.component.AbleTextButton
 import com.dragolabs.able.core.designsystem.component.ActionRow
 import com.dragolabs.able.core.designsystem.component.AbleFilledTonalButton
 import com.dragolabs.able.core.designsystem.component.AbleHaptic
@@ -86,7 +95,8 @@ internal class FountainsEvents(
     val onOpenOsm: (Fountain) -> Unit,
 )
 
-private val SheetPeekHeight = 196.dp
+/** Peek content: drag handle, title row, status line (with Retry) and the filter row. */
+private val SheetPeekContentHeight = 200.dp
 
 /** Full-bleed OSM map with water-drop markers, a floating toolbar and a "Nearest fountains" sheet. */
 @Composable
@@ -102,12 +112,18 @@ internal fun FountainsScreen(
     val darkTiles = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val haptics = rememberAbleHaptics()
     val visible = state.visible
+    // The persistent floating bar stays on screen (SHELL-001) over the sheet's bottom edge: the
+    // peek grows by the bar's height and the sheet pads its content, so the status line and its
+    // Retry action are always above the bar.
+    val bottomInset = maxOf(
+        LocalAbleBottomBarPadding.current,
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+    )
 
     BottomSheetScaffold(
-        // The persistent floating bar stays on screen (SHELL-001): the sheet rests above it.
-        modifier = modifier.padding(bottom = LocalAbleBottomBarPadding.current),
+        modifier = modifier,
         scaffoldState = sheetState,
-        sheetPeekHeight = SheetPeekHeight,
+        sheetPeekHeight = SheetPeekContentHeight + bottomInset,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -126,7 +142,7 @@ internal fun FountainsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             )
         },
-        sheetContent = { FountainsSheet(state, events) },
+        sheetContent = { FountainsSheet(state, events, bottomInset) },
     ) { padding ->
         Box(
             Modifier
@@ -142,6 +158,8 @@ internal fun FountainsScreen(
                 user = state.user,
                 camera = state.camera,
                 darkTiles = darkTiles,
+                pointColor = MaterialTheme.colorScheme.primary.toArgb(),
+                selectedPointColor = MaterialTheme.colorScheme.tertiary.toArgb(),
                 handle = mapHandle,
                 onViewport = events.onViewport,
                 onSelect = { haptics.tick(); events.onSelect(it) },
@@ -183,16 +201,13 @@ internal fun FountainsScreen(
                         Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.fountains_locate_me))
                     }
                 }
+                // Fixed control: progress is shown in the sheet, so the button never changes shape.
                 AbleIconButton(
                     onClick = events.onRefresh,
-                    enabled = state.status != AreaStatus.LOADING && state.status != AreaStatus.ZOOM_IN,
+                    enabled = state.status != AreaStatus.ZOOM_IN,
                     modifier = Modifier.focusRing(),
                 ) {
-                    if (state.status == AreaStatus.LOADING) {
-                        InlineLoading(Modifier.size(24.dp))
-                    } else {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.fountains_refresh))
-                    }
+                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.fountains_refresh))
                 }
                 AbleIconButton(onClick = mapHandle::zoomIn, modifier = Modifier.focusRing()) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.fountains_zoom_in))
@@ -208,22 +223,22 @@ internal fun FountainsScreen(
 // region Sheet
 
 @Composable
-private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents) {
+private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bottomInset: Dp) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AbleSpacing.screenGutter)
-            .padding(bottom = AbleSpacing.xl)
-            .navigationBarsPadding(),
+            .padding(bottom = AbleSpacing.xl + bottomInset),
         verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
     ) {
         val selected = state.selected
         if (selected != null) {
             FountainDetail(selected, state.originIsUser, events)
         } else {
-            SheetHeader(state)
+            SheetHeader(state, events)
             Filters(state.filters, events)
+            FetchedAt(state)
             AreaBanner(state, events)
             if (!state.locationPermission) {
                 StatusBanner(
@@ -240,7 +255,7 @@ private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents) {
 }
 
 @Composable
-private fun SheetHeader(state: FountainsUiState) {
+private fun SheetHeader(state: FountainsUiState, events: FountainsEvents) {
     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
             Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -251,29 +266,61 @@ private fun SheetHeader(state: FountainsUiState) {
             )
             if (state.status == AreaStatus.LOADING) InlineLoading(Modifier.size(24.dp))
         }
-        val line = when (state.status) {
+        val error = state.status in ErrorStates
+        val statusText = when (state.status) {
             AreaStatus.LOADING -> stringResource(R.string.fountains_status_loading)
             AreaStatus.WAITING -> stringResource(R.string.fountains_status_waiting)
-            else -> if (state.fetchedAtMs != null && state.status == AreaStatus.LOADED) {
+            AreaStatus.ZOOM_IN -> stringResource(R.string.fountains_zoom_title)
+            AreaStatus.OFFLINE -> stringResource(R.string.fountains_offline_title)
+            AreaStatus.BUSY -> stringResource(R.string.fountains_busy_title)
+            AreaStatus.FAILED -> stringResource(R.string.fountains_failed_title)
+            AreaStatus.LOADED ->
                 pluralStringResource(R.plurals.fountains_count, state.fountains.size, state.fountains.size) +
                     " · " + stringResource(if (state.originIsUser) R.string.fountains_from_you else R.string.fountains_from_center)
-            } else {
-                null
-            }
         }
-        if (line != null) {
-            Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        state.fetchedAtMs?.takeIf { state.status == AreaStatus.LOADED }?.let { at ->
-            val relative = DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
-            Text(
-                stringResource(if (state.fromCache) R.string.fountains_fetched_cached else R.string.fountains_fetched_at, relative),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // Older saved copies shown because the network failed: say so in the same announced line.
+        val staleNote = state.fetchedAtMs?.takeIf { state.stale && state.fountains.isNotEmpty() }?.let { at ->
+            stringResource(
+                R.string.fountains_data_from,
+                DateUtils.formatDateTime(LocalContext.current, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH),
             )
+        }
+        val line = if (staleNote != null) "$statusText · $staleNote" else statusText
+        // Status line inside the peek area, above the floating bar; announced politely by TalkBack.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(
+                line,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            if (error) {
+                AbleTextButton(onClick = events.onRefresh, modifier = Modifier.focusRing()) {
+                    Text(stringResource(R.string.fountains_retry), maxLines = 1)
+                }
+            }
         }
     }
 }
+
+/** Download time of fresh data, below the peek area (the stale case is in the status line). */
+@Composable
+private fun FetchedAt(state: FountainsUiState) {
+    val at = state.fetchedAtMs ?: return
+    if (state.stale || state.fountains.isEmpty()) return
+    val relative = DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    Text(
+        stringResource(R.string.fountains_fetched_at, relative),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private val ErrorStates = setOf(AreaStatus.OFFLINE, AreaStatus.BUSY, AreaStatus.FAILED)
 
 @Composable
 private fun Filters(filters: FountainFilters, events: FountainsEvents) {
@@ -305,22 +352,16 @@ private fun AreaBanner(state: FountainsUiState, events: FountainsEvents) {
             level = StatusLevel.WARNING,
             title = stringResource(R.string.fountains_offline_title),
             message = stringResource(R.string.fountains_offline_text),
-            actionLabel = stringResource(R.string.fountains_retry),
-            onAction = events.onRefresh,
         )
         AreaStatus.BUSY -> StatusBanner(
             level = StatusLevel.WARNING,
             title = stringResource(R.string.fountains_busy_title),
             message = stringResource(R.string.fountains_busy_text),
-            actionLabel = stringResource(R.string.fountains_retry),
-            onAction = events.onRefresh,
         )
         AreaStatus.FAILED -> StatusBanner(
             level = StatusLevel.CRITICAL,
             title = stringResource(R.string.fountains_failed_title),
             message = stringResource(R.string.fountains_failed_text),
-            actionLabel = stringResource(R.string.fountains_retry),
-            onAction = events.onRefresh,
         )
         AreaStatus.LOADED -> when {
             state.fountains.isEmpty() -> StatusBanner(

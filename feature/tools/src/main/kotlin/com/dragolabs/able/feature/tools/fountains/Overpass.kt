@@ -12,30 +12,35 @@ import java.util.Locale
 
 /** Builds the Overpass QL request for drinking-water points in a box (pure, unit-tested). */
 object OverpassQuery {
-    /** Upper bound on returned elements, so a dense city centre cannot produce a huge response. */
-    const val MAX_ELEMENTS = 1000
+    /** Server-side time limit, below the client read timeout so the server answers first. */
+    const val SERVER_TIMEOUT_S = 20
 
-    /** Tag filters for drinking-water points; each is queried on nodes and ways. */
-    val FILTERS: List<String> = listOf(
-        """["amenity"="drinking_water"]""",
+    /** Upper bound on returned elements (a 0.3° box in central Rome stays well below it). */
+    const val MAX_ELEMENTS = 5000
+
+    /** `amenity=drinking_water` on any element type (some are mapped as small areas). */
+    const val ANY_TYPE_FILTER = """["amenity"="drinking_water"]["drinking_water"!="no"]"""
+
+    /** Taps, springs and drinking fountains: nodes only (cheap, and how they are mapped). */
+    val NODE_FILTERS: List<String> = listOf(
         """["man_made"="water_tap"]["drinking_water"="yes"]""",
         """["natural"="spring"]["drinking_water"="yes"]""",
         """["amenity"="fountain"]["drinking_water"="yes"]""",
-        """["fountain"="drinking"]""",
+        """["fountain"="drinking"]["drinking_water"!="no"]""",
     )
 
     fun build(box: BoundingBox): String {
         val bbox = listOf(box.south, box.west, box.north, box.east)
             .joinToString(",") { String.format(Locale.ROOT, "%.6f", it) }
-        val statements = FILTERS.flatMap { filter -> listOf("node$filter($bbox);", "way$filter($bbox);") }
         return buildString {
-            append("[out:json][timeout:25];\n(\n")
-            statements.forEach { append("  ").append(it).append('\n') }
+            append("[out:json][timeout:").append(SERVER_TIMEOUT_S).append("][bbox:").append(bbox).append("];\n(\n")
+            append("  nwr").append(ANY_TYPE_FILTER).append(";\n")
+            NODE_FILTERS.forEach { append("  node").append(it).append(";\n") }
             append(");\nout center tags ").append(MAX_ELEMENTS).append(';')
         }
     }
 
-    /** `application/x-www-form-urlencoded` body for the POST. */
+/** `application/x-www-form-urlencoded` body for the POST. */
     fun formBody(query: String): String = "data=" + URLEncoder.encode(query, Charsets.UTF_8.name())
 }
 
@@ -44,18 +49,25 @@ object OverpassParser {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** @throws IllegalArgumentException when the text is not an Overpass JSON document. */
-    fun parse(text: String): List<Fountain> {
+    fun parse(text: String): List<Fountain> = parseWithRaw(text).map { it.second }
+
+    /** Fountains with their raw element, so the cache can store per-cell Overpass documents. */
+    fun parseWithRaw(text: String): List<Pair<JsonObject, Fountain>> {
         val root = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject
             ?: throw IllegalArgumentException("Not an Overpass JSON response")
         val elements = root["elements"] as? JsonArray ?: throw IllegalArgumentException("Missing elements")
-        return elements.mapNotNull { (it as? JsonObject)?.let(::parseElement) }
-            .distinctBy { it.key }
+        return elements.mapNotNull { e -> (e as? JsonObject)?.let { raw -> parseElement(raw)?.let { raw to it } } }
+            .distinctBy { it.second.key }
     }
+
+    /** A minimal Overpass-shaped document holding [elements] (read back with [parse]). */
+    fun document(elements: List<JsonObject>): String = JsonObject(mapOf("elements" to JsonArray(elements))).toString()
 
     internal fun parseElement(element: JsonObject): Fountain? {
         val type = when (element.string("type")) {
             "node" -> OsmType.NODE
             "way" -> OsmType.WAY
+            "relation" -> OsmType.RELATION
             else -> return null
         }
         val id = (element["id"] as? JsonPrimitive)?.longOrNull ?: return null

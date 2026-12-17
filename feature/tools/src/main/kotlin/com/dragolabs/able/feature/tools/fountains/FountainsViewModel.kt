@@ -7,8 +7,6 @@ import android.location.LocationManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dragolabs.able.core.capability.LocationAdapter
-import com.dragolabs.able.core.common.AbleResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,11 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Where the area lookup stands. */
-enum class AreaStatus { WAITING, LOADING, LOADED, ZOOM_IN, OFFLINE, BUSY, FAILED }
-
 /** One-shot snackbar messages. */
-enum class FountainsMessage { PERMISSION_DENIED, LOCATION_OFF, LOCATION_FAILED, RETRY_LATER }
+enum class FountainsMessage { PERMISSION_DENIED, LOCATION_OFF, LOCATION_FAILED }
 
 data class FountainsCamera(val target: GeoPos, val zoom: Double?, val id: Long)
 
@@ -30,7 +25,7 @@ data class FountainsUiState(
     val startCenter: GeoPos,
     val startZoom: Double,
     val status: AreaStatus = AreaStatus.WAITING,
-    /** All drinking-water points of the loaded area (unfiltered). */
+    /** Drinking-water points of the visible cells and one ring around them (unfiltered). */
     val fountains: List<Fountain> = emptyList(),
     val filters: FountainFilters = FountainFilters(),
     /** Filtered points, nearest to [origin] first. */
@@ -42,8 +37,10 @@ data class FountainsUiState(
     val locating: Boolean = false,
     val locationPermission: Boolean = false,
     val selectedKey: String? = null,
+    /** Oldest download time among the shown cells. */
     val fetchedAtMs: Long? = null,
-    val fromCache: Boolean = false,
+    /** Some shown cells are older saved copies (network failed). */
+    val stale: Boolean = false,
     val camera: FountainsCamera? = null,
     val message: FountainsMessage? = null,
 ) {
@@ -57,27 +54,43 @@ data class FountainsUiState(
 }
 
 /**
- * Fountains tool (MAP-001). Debounces map movements, throttles Overpass requests (at most one
- * every [MIN_REQUEST_INTERVAL_MS], longer back-off after a busy answer) and reuses cached areas.
+ * Fountains tool (MAP-001). Settles map movements (short debounce, which only decides *when* to
+ * look at the viewport) and hands them to [FountainsLoader], which owns the single in-flight
+ * Overpass request; a movement never cancels a download.
  */
 internal class FountainsViewModel(
     private val appContext: Context,
-    private val repository: FountainsRepository,
-    private val location: LocationAdapter,
-    private val clock: () -> Long = System::currentTimeMillis,
+    repository: CellStore,
+    private val locator: FountainsLocator,
 ) : ViewModel() {
 
     private val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(initialState())
     val uiState: StateFlow<FountainsUiState> = _state.asStateFlow()
 
+    private val loader = FountainsLoader(viewModelScope, repository)
     private var viewport: BoundingBox? = null
-    private var loadedArea: BoundingBox? = null
     private var debounceJob: Job? = null
-    private var lastRequestAtMs = 0L
-    private var busyUntilMs = 0L
+    private var locateJob: Job? = null
     private var cameraId = 0L
     private var autoLocated = false
+
+    init {
+        viewModelScope.launch {
+            loader.state.collect { snap ->
+                _state.update { s ->
+                    s.copy(
+                        status = snap.status,
+                        fountains = snap.fountains,
+                        fetchedAtMs = snap.oldestFetchMs,
+                        stale = snap.stale,
+                        selectedKey = s.selectedKey?.takeIf { key -> snap.fountains.any { it.key == key } },
+                    )
+                }
+                recomputeNearest()
+            }
+        }
+    }
 
     private fun initialState(): FountainsUiState {
         val lat = prefs.getFloat(KEY_LAT, Float.NaN)
@@ -85,8 +98,8 @@ internal class FountainsViewModel(
         val zoom = prefs.getFloat(KEY_ZOOM, Float.NaN)
         val saved = if (!lat.isNaN() && !lon.isNaN()) GeoPos(lat.toDouble(), lon.toDouble()) else null
         return FountainsUiState(
-            startCenter = saved ?: ITALY_CENTER,
-            startZoom = if (saved != null && !zoom.isNaN()) zoom.toDouble() else ITALY_ZOOM,
+            startCenter = saved ?: ROME,
+            startZoom = if (saved != null && !zoom.isNaN()) zoom.toDouble() else START_ZOOM,
             locationPermission = hasPermission(),
         )
     }
@@ -113,6 +126,7 @@ internal class FountainsViewModel(
 
     fun locateMe() = locate(showErrors = true)
 
+    /** Last known fix first (instant camera move), then a fresh fix; no address lookup. */
     private fun locate(showErrors: Boolean) {
         if (!hasPermission()) {
             if (showErrors) _state.update { it.copy(message = FountainsMessage.PERMISSION_DENIED) }
@@ -123,28 +137,40 @@ internal class FountainsViewModel(
             if (showErrors) _state.update { it.copy(message = FountainsMessage.LOCATION_OFF) }
             return
         }
-        // Already have a fix: centre immediately, refresh in the background.
-        _state.value.user?.let { requestCamera(it, USER_ZOOM) }
-        if (_state.value.locating) return
-        viewModelScope.launch {
+        _state.value.user?.let { requestCamera(it, START_ZOOM) }
+        if (locateJob?.isActive == true) return
+        locateJob = viewModelScope.launch {
             _state.update { it.copy(locating = true) }
-            val result = withTimeoutOrNull(LOCATE_TIMEOUT_MS) { location.getCurrentGpsPoint(label = "") }
-            if (result is AbleResult.Success) {
-                val user = GeoPos(result.data.latitude, result.data.longitude)
-                _state.update { it.copy(locating = false, user = user) }
-                recomputeNearest()
-                requestCamera(user, USER_ZOOM)
-            } else {
-                _state.update { it.copy(locating = false) }
-                if (showErrors) _state.update { it.copy(message = FountainsMessage.LOCATION_FAILED) }
+            var centredOn: GeoPos? = _state.value.user
+            if (centredOn == null) {
+                locator.lastKnown()?.let { last ->
+                    setUser(last)
+                    requestCamera(last, START_ZOOM)
+                    centredOn = last
+                }
+            }
+            val fresh = withTimeoutOrNull(LOCATE_TIMEOUT_MS) { locator.current() }
+            _state.update { it.copy(locating = false) }
+            if (fresh != null) {
+                setUser(fresh)
+                val previous = centredOn
+                if (previous == null || FountainGeo.distanceMeters(previous, fresh) > RECENTRE_DISTANCE_M) {
+                    requestCamera(fresh, START_ZOOM)
+                }
+            } else if (centredOn == null && showErrors) {
+                _state.update { it.copy(message = FountainsMessage.LOCATION_FAILED) }
             }
         }
     }
 
-    /** Map moved or zoomed (every frame of a gesture); the lookup is debounced. */
+    private fun setUser(user: GeoPos) {
+        _state.update { it.copy(user = user) }
+        recomputeNearest()
+    }
+
+    /** Map moved or zoomed (every frame of a gesture). Only the settled viewport reaches the loader. */
     fun onViewport(box: BoundingBox, zoom: Double) {
         viewport = box
-        recomputeNearest()
         debounceJob?.cancel()
         debounceJob = viewModelScope.launch {
             delay(DEBOUNCE_MS)
@@ -153,65 +179,14 @@ internal class FountainsViewModel(
                 .putFloat(KEY_LON, box.center.longitude.toFloat())
                 .putFloat(KEY_ZOOM, zoom.toFloat())
                 .apply()
-            loadArea(force = false, manual = false)
+            loader.setViewport(box)
+            recomputeNearest()
         }
     }
 
     fun refresh() {
-        debounceJob?.cancel()
-        debounceJob = viewModelScope.launch { loadArea(force = true, manual = true) }
-    }
-
-    private suspend fun loadArea(force: Boolean, manual: Boolean) {
-        val box = viewport ?: return
-        if (FountainArea.isTooLarge(box)) {
-            _state.update { it.copy(status = AreaStatus.ZOOM_IN) }
-            return
-        }
-        val snapped = FountainArea.snap(box)
-        val current = loadedArea
-        if (!force && current != null && current.contains(snapped) && _state.value.status == AreaStatus.LOADED) return
-
-        if (!force) {
-            repository.cached(snapped)?.let { applySuccess(snapped, it); return }
-        }
-        val now = clock()
-        if (!manual && now < busyUntilMs) {
-            _state.update { it.copy(status = AreaStatus.BUSY) }
-            return
-        }
-        val wait = lastRequestAtMs + MIN_REQUEST_INTERVAL_MS - now
-        if (wait > 0) {
-            if (manual) {
-                _state.update { it.copy(message = FountainsMessage.RETRY_LATER) }
-            }
-            delay(wait)
-        }
-        _state.update { it.copy(status = AreaStatus.LOADING) }
-        lastRequestAtMs = clock()
-        when (val result = repository.load(snapped, force = force)) {
-            is FountainsResult.Success -> applySuccess(snapped, result)
-            FountainsResult.Busy -> {
-                busyUntilMs = clock() + BUSY_BACKOFF_MS
-                _state.update { it.copy(status = AreaStatus.BUSY) }
-            }
-            FountainsResult.Offline -> _state.update { it.copy(status = AreaStatus.OFFLINE) }
-            FountainsResult.Failed -> _state.update { it.copy(status = AreaStatus.FAILED) }
-        }
-    }
-
-    private fun applySuccess(area: BoundingBox, result: FountainsResult.Success) {
-        loadedArea = area
-        _state.update { s ->
-            s.copy(
-                status = AreaStatus.LOADED,
-                fountains = result.fountains,
-                fetchedAtMs = result.fetchedAtMs,
-                fromCache = result.fromCache,
-                selectedKey = s.selectedKey?.takeIf { key -> result.fountains.any { it.key == key } },
-            )
-        }
-        recomputeNearest()
+        viewport?.let(loader::setViewport)
+        loader.refresh()
     }
 
     fun setBottleOnly(on: Boolean) {
@@ -255,16 +230,16 @@ internal class FountainsViewModel(
             PackageManager.PERMISSION_GRANTED
 
     companion object {
-        val ITALY_CENTER = GeoPos(42.5, 12.5)
-        const val ITALY_ZOOM = 6.0
-        const val USER_ZOOM = 16.0
+        /** Without any saved or current position the map opens on Rome, as Fontanelle.org does. */
+        val ROME = GeoPos(41.9028, 12.4964)
 
-        /** Zoom from which the area is usually small enough to query. */
-        const val MIN_QUERY_ZOOM = 12.0
-        const val DEBOUNCE_MS = 900L
-        const val MIN_REQUEST_INTERVAL_MS = 4_000L
-        const val BUSY_BACKOFF_MS = 60_000L
+        /** Street level: a few hundred metres around the user, like Fontanelle.org. */
+        const val START_ZOOM = 15.5
+        const val DEBOUNCE_MS = 400L
         private const val LOCATE_TIMEOUT_MS = 20_000L
+
+        /** Move the camera again for a fresh fix only when it is this far from the first guess. */
+        private const val RECENTRE_DISTANCE_M = 300.0
         private const val NEAREST_LIMIT = 50
         private const val PREFS = "able_fountains"
         private const val KEY_LAT = "last_lat"

@@ -52,6 +52,12 @@ fun HelpButton(
     title: String,
     text: String,
     modifier: Modifier = Modifier,
+    /**
+     * What the button is about, used for its accessible name ("About %s"). Defaults to [title];
+     * pass a noun phrase when the dialog title is a question or when several buttons on one
+     * screen share a title, so each name stays unique. Never include the "About" prefix.
+     */
+    subject: String = title,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val haptics = rememberAbleHaptics()
@@ -61,7 +67,7 @@ fun HelpButton(
     ) {
         Icon(
             Icons.AutoMirrored.Rounded.HelpOutline,
-            contentDescription = stringResource(R.string.ds_help_about, title),
+            contentDescription = stringResource(R.string.ds_help_about, subject),
             tint = MaterialTheme.colorScheme.primary,
         )
     }

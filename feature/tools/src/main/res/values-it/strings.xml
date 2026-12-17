@@ -2,7 +2,7 @@
 <resources>
     <!-- Tools hub -->
     <string name="tools_title">Strumenti</string>
-    <string name="tools_subtitle">Utilità che usano solo ciò che questo dispositivo supporta</string>
+    <string name="tools_subtitle">Utilità per questo dispositivo</string>
     <string name="tools_section_device">Dispositivo</string>
     <string name="tools_section_files_apps">File e app</string>
     <string name="tools_section_measure">Misure e posizione</string>
@@ -202,7 +202,9 @@
     <string name="tools_toggles_access_direct_shizuku">Shizuku è collegato: Able modifica direttamente queste impostazioni e verifica il risultato.</string>
     <string name="tools_toggles_access_direct_wss">\"Scrittura impostazioni sicure\" è concesso: Able modifica direttamente queste impostazioni e verifica il risultato.</string>
     <string name="tools_toggles_access_settings_title">Le modifiche aprono le impostazioni di Android</string>
-    <string name="tools_toggles_access_settings_message">Collega Shizuku per cambiare NFC, debug e DNS privato direttamente da Able.</string>
+    <string name="tools_toggles_access_settings_message">Collega Shizuku per cambiare NFC e debug direttamente da Able.</string>
+    <string name="tools_toggles_connectivity_help_subject">modalità avanzata di Connettività</string>
+    <string name="tools_dns_access_settings_message">Collega Shizuku per cambiare il DNS privato direttamente da Able.</string>
     <string name="tools_toggles_verifying">Verifica del nuovo valore…</string>
     <string name="tools_toggles_direct">Modificato direttamente da Able</string>
     <string name="tools_toggles_section_connectivity">Connettività</string>
@@ -257,7 +259,7 @@
     <string name="tools_hint_buttons">Gesti dei tasti volume per azioni e app</string>
     <string name="tools_hint_applock">Chiedi impronta, volto o PIN per aprire app</string>
     <string name="tools_hint_shell">Esegui comandi shell tramite Shizuku</string>
-    <string name="tools_memory_title">Memoria RAM e processi</string>
+    <string name="tools_memory_title">RAM e processi</string>
     <string name="tools_hint_memory">Uso della RAM e app in esecuzione</string>
     <string name="tools_fakegps_title">Fake GPS</string>
     <string name="tools_hint_fakegps">Simula una posizione sulla mappa</string>

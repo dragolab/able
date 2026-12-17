@@ -4,11 +4,10 @@
     <string name="whats_new_ok">Ho capito</string>
     <string name="whats_new_full_notes">Note complete</string>
     <string-array name="whats_new_items">
-        <item>Nuova sezione Rete negli Strumenti: Speedtest, Hotspot, DNS privato (ora uno strumento a sé) e Downdetector.</item>
-        <item>Speedtest: ping, jitter, download e upload con indicatore in tempo reale e cronologia locale.</item>
-        <item>Downdetector: apre la pagina dei disservizi di un servizio per il tuo paese, con i preferiti.</item>
-        <item>Fontanelle: mappa dei punti di acqua potabile da OpenStreetMap, ultimo strumento di Misure e posizione.</item>
-        <item>App → Background: Con limitazioni / Ottimizzata / Senza limitazioni, blocco dei dati mobili in background, stop leggero e app revisionate con ripristino, come NoMoreBackground.</item>
-        <item>Doppio tocco sulla Home meno sensibile: i tocchi sulle icone e gli scorrimenti delle pagine non contano più.</item>
+        <item>Il doppio tocco sulla Home ora funziona esattamente come le app di doppio tocco più diffuse, con la nuova opzione Sensibilità (strumento Blocco schermo).</item>
+        <item>Fontanelle: la mappa si carica in modo affidabile, si apre dove sei, conserva i dati offline e mostra gli errori in modo chiaro.</item>
+        <item>Le modalità della Torcia non vengono più tagliate, anche con testo grande.</item>
+        <item>La Ricerca si apre con la tastiera pronta; Downdetector chiede prima il servizio.</item>
+        <item>Etichette, icone e nomi per l\'accessibilità più chiari in tutta l\'app.</item>
     </string-array>
 </resources>

@@ -58,7 +58,7 @@
     <string name="home_battery_emergency_active">Emergenza attiva</string>
 
     <string name="home_tool_torch">Torcia</string>
-    <string name="home_tool_lock">Blocca schermo</string>
+    <string name="home_tool_lock">Blocco schermo</string>
     <string name="home_tool_gps">Salva posizione</string>
     <string name="home_tool_storage">Memoria</string>
     <string name="home_tool_toggles">Interruttori di sistema</string>

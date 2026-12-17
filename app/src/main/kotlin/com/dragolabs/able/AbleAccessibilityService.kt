@@ -122,9 +122,9 @@ class AbleAccessibilityService : AccessibilityService() {
         if (buttons?.wantsKeyEvents == true) flags = flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
         if (home?.wantsInteractionEvents == true) {
             types = types or AccessibilityEvent.TYPE_VIEW_CLICKED or
-                AccessibilityEvent.TYPE_VIEW_LONG_CLICKED or AccessibilityEvent.TYPE_VIEW_SCROLLED
+                AccessibilityEvent.TYPE_VIEW_SCROLLED
             // The double tap waits for the first tap's click event: deliver events without delay.
-            timeout = 0L
+            timeout = HOME_TAP_NOTIFICATION_TIMEOUT_MS
         }
         if (info.flags == flags && info.eventTypes == types && info.notificationTimeout == timeout) return
         info.flags = flags
@@ -142,6 +142,7 @@ class AbleAccessibilityService : AccessibilityService() {
                 if (pkg == SystemUiLockState.SYSTEM_UI_PACKAGE) overlay?.scheduleRefresh()
             }
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
+                home?.onWindowsChanged()
                 overlay?.refresh()
                 overlay?.scheduleRefresh()
             }
@@ -224,7 +225,11 @@ class AbleAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private const val HAPTIC_LEAD_MS = 80L
+        /** Reference app: lock 10 ms after the gesture; the haptic plays at the same moment. */
+        private const val HAPTIC_LEAD_MS = 10L
+
+        /** Reference app: 50 ms notification timeout while the gesture is on. */
+        private const val HOME_TAP_NOTIFICATION_TIMEOUT_MS = 50L
         private const val SCREEN_SETTLE_MS = 400L
         private val SERVICE_WRITTEN_KEYS = setOf(
             LockGestureSettings.KEY_RECOGNITION,

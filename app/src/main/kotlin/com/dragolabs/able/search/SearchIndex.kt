@@ -18,7 +18,6 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Speed
@@ -246,7 +245,6 @@ object SearchIndex {
         }
         add(SearchEntry("tool.lock.double_tap", ToolsR.string.tools_lock_double_tap_title, tools, Icons.Rounded.TouchApp, deepLink = toolDeepLink(ToolId.SCREEN_LOCK), keywordsRes = R.string.search_kw_tool_lock_double_tap, areaRes = ToolsR.string.tools_lock_title, anchor = "double_tap"))
         add(SearchEntry("tool.hotspot.qr", ToolsR.string.tools_hotspot_qr_title, tools, Icons.Rounded.QrCode2, deepLink = toolDeepLink(ToolId.HOTSPOT), keywordsRes = R.string.search_kw_tool_hotspot_qr, areaRes = ToolsR.string.tools_hotspot_title, anchor = "qr"))
-        add(SearchEntry("tool.toggles.dns", R.string.search_entry_private_dns, tools, Icons.Rounded.Dns, deepLink = toolDeepLink(ToolId.SYSTEM_TOGGLES), keywordsRes = R.string.search_kw_tool_private_dns, areaRes = ToolsR.string.tools_toggles_title, anchor = "private_dns"))
 
         val settings = SearchSection.SETTINGS
         val appearance = SettingsR.string.settings_section_appearance

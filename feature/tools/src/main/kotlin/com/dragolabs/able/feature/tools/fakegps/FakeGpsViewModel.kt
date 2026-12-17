@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dragolabs.able.core.capability.LocationAdapter
 import com.dragolabs.able.core.common.AbleResult
+import com.dragolabs.able.core.data.ActionLogDetail
 import com.dragolabs.able.core.data.ActionLogRepository
 import com.dragolabs.able.core.database.dao.GpsDao
 import com.dragolabs.able.core.database.entity.GpsPointEntity
@@ -341,7 +342,7 @@ internal class FakeGpsViewModel(
                         actionLog.log(
                             FakeGpsService.ACTION_ID_MOCK_APP,
                             status,
-                            appContext.getString(R.string.fakegps_log_mock_app, result.name),
+                            ActionLogDetail.encode(appContext, R.string.fakegps_log_mock_app, result.name),
                             reversible = true,
                         )
                     }

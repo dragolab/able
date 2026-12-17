@@ -1,5 +1,9 @@
 package com.dragolabs.able.feature.home
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import com.dragolabs.able.core.data.ActionLogDetail
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Lock
@@ -23,7 +27,7 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.PaddingValues
@@ -108,7 +112,7 @@ internal fun FailedActionsBanner(
         modifier = modifier,
         level = StatusLevel.CRITICAL,
         title = pluralStringResource(R.plurals.home_alert_failures_title, notice.failures.size, notice.failures.size),
-        message = latest.detailMessage.ifBlank { null },
+        message = ActionLogDetail.format(LocalContext.current, latest.detailMessage).ifBlank { null },
         actionLabel = stringResource(R.string.home_alert_failures_details),
         onAction = onShowDetails,
         secondaryActionLabel = stringResource(R.string.home_alert_failures_hide),
@@ -188,7 +192,7 @@ internal fun BatteryProfileCard(state: HomeUiState, onOpenBattery: () -> Unit) {
                     )
                 }
                 if (level != null) {
-                    LinearWavyProgressIndicator(
+                    LinearProgressIndicator(
                         progress = { level / 100f },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -229,7 +233,7 @@ internal fun QuickActionsCard(onOpenTool: (ToolId) -> Unit, onOpenTools: () -> U
                     label = stringResource(tool.labelRes),
                     sharedKey = AbleSharedKeys.tool(HomeOrigins.QUICK, tool.id.key),
                 ) { onOpenTool(tool.id) }
-            } + TileSpec(Icons.Rounded.Apps, stringResource(R.string.home_tool_all), onClick = onOpenTools),
+            } + TileSpec(Icons.Rounded.Handyman, stringResource(R.string.home_tool_all), onClick = onOpenTools),
         )
     }
 }
@@ -251,11 +255,16 @@ internal fun TileGrid(tiles: List<TileSpec>) {
         val columns = if (maxWidth >= 420.dp) 3 else 2
         Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
             tiles.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
+                // Equal-height tiles per row: a label wrapping to two lines no longer makes one
+                // tile taller than its neighbour (UI/UX audit 2026-12).
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+                ) {
                     row.forEach { tile ->
                         AbleSharedBounds(
                             key = tile.sharedKey.takeIf { tile.enabled },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, // ActionTile color
                         ) {
                             ActionTile(
@@ -264,6 +273,7 @@ internal fun TileGrid(tiles: List<TileSpec>) {
                                 supportingText = tile.supportingText,
                                 enabled = tile.enabled,
                                 onClick = tile.onClick,
+                                modifier = Modifier.fillMaxHeight(),
                             )
                         }
                     }
@@ -421,7 +431,7 @@ private fun ActionRecordRow(record: ActionAuditRecord, absoluteTime: Boolean = f
         verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs),
     ) {
         Text(
-            record.detailMessage.ifBlank { record.actionId },
+            ActionLogDetail.format(LocalContext.current, record.detailMessage).ifBlank { record.actionId },
             style = MaterialTheme.typography.bodyMedium,
             maxLines = if (absoluteTime) 6 else 3,
             overflow = TextOverflow.Ellipsis,
@@ -469,7 +479,7 @@ internal fun StorageSummaryCard(storage: StorageCardState, onOpenStorage: () -> 
                     val used = Formatter.formatShortFileSize(context, s.usedBytes)
                     val description = stringResource(R.string.home_storage_free_of_total, free, total)
                     Text(description, style = MaterialTheme.typography.titleLarge)
-                    LinearWavyProgressIndicator(
+                    LinearProgressIndicator(
                         progress = { s.usedFraction },
                         modifier = Modifier
                             .fillMaxWidth()

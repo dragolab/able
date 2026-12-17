@@ -205,6 +205,7 @@
     <string name="apps_help_levels_title">Regole dei profili batteria</string>
     <string name="apps_help_levels_text">Osserva mostra solo informazioni. Limita in background applica una restrizione Android supportata mentre il profilo è attivo. Arresta quando esco forza l\'arresto dell\'app quando la lasci.\n\nRischio: notifiche, sincronizzazione e sveglie possono essere ritardate o perse.\n\nPer annullare: riporta la regola a Osserva in qualsiasi momento. Le app protette sono sempre escluse.</string>
     <string name="apps_help_shizuku_title">Perché Shizuku?</string>
+    <string name="apps_help_shizuku_subject">Shizuku per %1$s</string>
     <string name="apps_help_shizuku_text">Android permette solo agli strumenti di sistema di disattivare, disinstallare o arrestare altre app. Shizuku è un\'app separata che dà ad Able questo accesso dopo averla avviata con il debug wireless o il root.\n\nSenza Shizuku, apri Info app di Android per la stessa app: offre Forza arresto e, per molte app, Disattiva o Disinstalla.</string>
 
     <!-- Voci della cronologia azioni -->

@@ -36,7 +36,7 @@
     <string name="action_shortcuts_title">Shortcut maker</string>
     <string name="action_shortcuts_desc">Opens the shortcut maker.</string>
     <string name="action_toggles_title">System toggles</string>
-    <string name="action_toggles_desc">Opens NFC, brightness, debugging and DNS controls.</string>
+    <string name="action_toggles_desc">Opens NFC, brightness and debugging controls.</string>
     <string name="action_level_title">Level</string>
     <string name="action_level_desc">Opens the bubble level.</string>
     <string name="action_ruler_title">Ruler</string>

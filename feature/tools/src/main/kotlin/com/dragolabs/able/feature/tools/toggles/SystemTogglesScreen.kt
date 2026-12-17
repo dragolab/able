@@ -198,7 +198,7 @@ fun SystemTogglesScreen(
                     .padding(screenContentPadding(padding)),
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
             ) {
-                AccessBanner(state, adbRevokeCommand)
+                AccessBanner(state, adbRevokeCommand, privateDnsOnly)
                 if (state.busy.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AbleSpacing.md)) {
                         LoadingIndicator()
@@ -212,6 +212,7 @@ fun SystemTogglesScreen(
                     HelpButton(
                         title = stringResource(R.string.tools_toggles_nfc_help_title),
                         text = stringResource(R.string.tools_toggles_nfc_help_text, adbGrantCommand),
+                        subject = stringResource(R.string.tools_toggles_connectivity_help_subject),
                     )
                 }
                 ListGroup {
@@ -367,7 +368,7 @@ private fun transitionRes(target: Boolean): Int =
     if (target) R.string.tools_toggles_turning_on else R.string.tools_toggles_turning_off
 
 @Composable
-private fun AccessBanner(state: SystemTogglesUiState, revokeCommand: String) {
+private fun AccessBanner(state: SystemTogglesUiState, revokeCommand: String, privateDnsOnly: Boolean) {
     val snapshot = state.snapshot
     when {
         snapshot?.writeSecureSettings == true && snapshot.selfGranted -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -395,7 +396,9 @@ private fun AccessBanner(state: SystemTogglesUiState, revokeCommand: String) {
         else -> StatusBanner(
             level = StatusLevel.INFO,
             title = stringResource(R.string.tools_toggles_access_settings_title),
-            message = stringResource(R.string.tools_toggles_access_settings_message),
+            message = stringResource(
+                if (privateDnsOnly) R.string.tools_dns_access_settings_message else R.string.tools_toggles_access_settings_message,
+            ),
         )
     }
 }

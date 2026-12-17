@@ -78,10 +78,15 @@
     <string name="lock_home_tap_status_no_launcher">No default home app found: choose one in Android settings.</string>
     <string name="lock_home_tap_status_failed">Android refused the invisible watcher on this device. Use the widget.</string>
     <string name="lock_help_home_tap_title">Double tap on the home screen without a widget</string>
-    <string name="lock_help_home_tap_text">Able never holds, delays or replays your touches, so scrolling between home pages and opening apps work exactly as usual. An invisible 1×1 pixel watcher only learns when a touch starts, not where. When a second touch starts within the time set below and your home app is in front showing its home pages (not the app list, a folder, the notification shade or the keyboard), the screen turns off immediately.\n\nLimits: Android does not tell Able where you tapped, so two quick taps on an icon also turn the screen off, the same as in other double-tap apps. Below the option you can see the result of the last attempt and how far apart the two touches were.\n\nNothing you touch is stored or sent. To turn it off: switch this option off.</string>
+    <string name="lock_help_home_tap_text">Able never holds, delays or replays your touches, so scrolling between home pages and opening apps work exactly as usual. An invisible 1×1 pixel watcher only learns when a touch starts, not where. When a second touch starts within the Sensitivity time (Normal: 200 ms) and your home app shows its home pages (not the app list, a folder, the notification shade or the keyboard), the screen turns off immediately.\n\nTo avoid accidental locks, for a moment after a tap on an icon or widget, after a swipe and after you return to the home screen, double taps are ignored. This is the same logic as the popular double-tap apps. Below the option you can see the result of the last attempt.\n\nNothing you touch is stored or sent. To turn it off: switch this option off.</string>
     <string name="lock_home_attempt_locked">Last double tap: screen turned off (touches %1$d ms apart).</string>
     <string name="lock_home_attempt_too_slow">Last double tap: too slow (touches %1$d ms apart). Increase the maximum time below.</string>
     <string name="lock_home_attempt_icon">Last double tap: ignored, the home app reported a tap on an icon or a swipe (touches %1$d ms apart).</string>
     <string name="lock_home_attempt_not_home">Last double tap: ignored, the home pages were not in front (app list or a panel open).</string>
     <string name="lock_home_attempt_shade">Last double tap: ignored, the notification shade was open.</string>
+    <string name="lock_home_sensitivity_title">Sensitivity</string>
+    <string name="lock_home_sensitivity_low">Low</string>
+    <string name="lock_home_sensitivity_normal">Normal</string>
+    <string name="lock_home_sensitivity_high">High</string>
+    <string name="lock_home_sensitivity_summary">The second tap must start within %1$d ms of the first. Taps on icons and widgets, swipes and the moment you return to the home screen never count.</string>
 </resources>
