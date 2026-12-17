@@ -1,17 +1,17 @@
 [
   {
-    "tag_name": "able-0.9.4-beta",
-    "name": "able-0.9.4-beta",
-    "body": "Able 0.9.4 beta.\n\n- New Network section in Tools: Speed test, Hotspot, Private DNS (now its own tool) and Downdetector.\n- Speed test: ping, jitter, download and upload against Cloudflare, with a live gauge and local history.\n- Downdetector: opens the outage page of a service on your country's Downdetector site, with favourites.\n- Drinking fountains: map of public drinking-water points from OpenStreetMap (Overpass API), last tool in Measure & location. Public Overpass servers are sometimes overloaded: Able then says so and lets you retry.\n- Apps → Background: Restricted / Optimized / Unrestricted, block background mobile data, soft stop, and reviewed apps with change detection and restore (NoMoreBackground parity).\n- Home-screen double tap is less sensitive: taps on icons and page swipes no longer count.\n\nUpdate from Settings → Updates (0.9.3 or later), or install this APK over any earlier beta.",
+    "tag_name": "able-0.9.5-beta",
+    "name": "able-0.9.5-beta",
+    "body": "Able 0.9.5 beta.\n\n- Home-screen double tap now works exactly like the popular double-tap apps (200 ms window, ignored right after taps on icons/widgets, swipes and returning home), with a new Sensitivity setting in Screen lock.\n- Drinking fountains: the map loads reliably (one request at a time, cached by area, works offline with saved data), opens where you are and shows errors clearly.\n- Torch modes are never cut off; search opens with the keyboard ready; Downdetector asks for the service first; clearer labels, icons and accessibility names.\n\nUpdate from Settings → Updates, or install this APK over any earlier beta.",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-11-23T23:47:29Z",
-    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.9.4-beta",
+    "published_at": "2026-12-17T23:18:59Z",
+    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.9.5-beta",
     "assets": [
       {
-        "name": "able-0.9.4-beta.apk",
-        "size": 13206918,
-        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.9.4-beta/able-0.9.4-beta.apk",
+        "name": "able-0.9.5-beta.apk",
+        "size": 13272882,
+        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.9.5-beta/able-0.9.5-beta.apk",
         "content_type": "application/vnd.android.package-archive"
       }
     ]
