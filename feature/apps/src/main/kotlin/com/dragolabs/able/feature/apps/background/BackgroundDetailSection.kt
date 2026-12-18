@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.dragolabs.able.core.designsystem.component.AbleSingleChoiceToggleGroup
 import java.text.DateFormat
 import java.util.Date
@@ -365,7 +366,8 @@ private fun ModeChoice(snapshot: BackgroundSnapshot?, running: Boolean, shape: S
                     stringResource(option.labelRes()),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(

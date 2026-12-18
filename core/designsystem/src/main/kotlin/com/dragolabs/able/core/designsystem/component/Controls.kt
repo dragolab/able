@@ -1,6 +1,24 @@
 package com.dragolabs.able.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
@@ -421,9 +439,19 @@ fun AbleToggleButton(
     )
 }
 
+/** Horizontal content padding of each button in [AbleSingleChoiceToggleGroup] (narrower than the default 16 dp). */
+private val ToggleGroupHorizontalPadding = 8.dp
+
+private enum class ToggleGroupSlot { Probe, Buttons, List }
+
 /**
  * Connected single-choice toggle group (Material 3 Expressive button group). Each option is
  * exposed to TalkBack as a radio button; selecting the current option does nothing.
+ *
+ * Every option gets an equal share of the width. If any option's content does not fit on one
+ * line in its share (long translations, large font scale), the group is shown instead as a
+ * vertical list of full-width radio rows with the same selection behavior, so labels never
+ * wrap or break inside a word.
  */
 @Composable
 fun <T> AbleSingleChoiceToggleGroup(
@@ -435,19 +463,62 @@ fun <T> AbleSingleChoiceToggleGroup(
     content: @Composable RowScope.(T) -> Unit,
 ) {
     val haptics = rememberAbleHaptics()
+    val select: (T) -> Unit = { option ->
+        if (option != selected) {
+            haptics.tick()
+            onSelect(option)
+        }
+    }
+    val labelStyle = MaterialTheme.typography.labelLarge
+    SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
+        val fitsInRow = if (!constraints.hasBoundedWidth || options.size <= 1) {
+            true
+        } else {
+            val probes = subcompose(ToggleGroupSlot.Probe) {
+                ProvideTextStyle(labelStyle) {
+                    options.forEach { option ->
+                        Row(verticalAlignment = Alignment.CenterVertically) { content(option) }
+                    }
+                }
+            }
+            val gap = ButtonGroupDefaults.ConnectedSpaceBetween.roundToPx()
+            val padding = (ToggleGroupHorizontalPadding * 2).roundToPx()
+            val share = (constraints.maxWidth - gap * (options.size - 1)) / options.size - padding
+            probes.all { it.maxIntrinsicWidth(Constraints.Infinity) <= share }
+        }
+        val slot = if (fitsInRow) ToggleGroupSlot.Buttons else ToggleGroupSlot.List
+        val placeables = subcompose(slot) {
+            if (fitsInRow) {
+                ToggleButtonRow(options, selected, select, enabled, content)
+            } else {
+                ToggleChoiceList(options, selected, select, enabled, content)
+            }
+        }.map { it.measure(constraints.copy(minHeight = 0)) }
+        val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth
+        val height = placeables.sumOf { it.height }
+        layout(width.coerceIn(constraints.minWidth, constraints.maxWidth), height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            placeables.forEach { it.placeRelative(0, y); y += it.height }
+        }
+    }
+}
+
+@Composable
+private fun <T> ToggleButtonRow(
+    options: List<T>,
+    selected: T?,
+    select: (T) -> Unit,
+    enabled: (T) -> Boolean,
+    content: @Composable RowScope.(T) -> Unit,
+) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         options.forEachIndexed { index, option ->
             ToggleButton(
                 checked = option == selected,
-                onCheckedChange = {
-                    if (option != selected) {
-                        haptics.tick()
-                        onSelect(option)
-                    }
-                },
+                onCheckedChange = { select(option) },
                 enabled = enabled(option),
                 modifier = Modifier
                     .weight(1f)
@@ -459,7 +530,49 @@ fun <T> AbleSingleChoiceToggleGroup(
                     index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
+                contentPadding = PaddingValues(
+                    horizontal = ToggleGroupHorizontalPadding,
+                    vertical = ButtonDefaults.ContentPadding.calculateTopPadding(),
+                ),
             ) { content(option) }
+        }
+    }
+}
+
+/** Fallback layout of [AbleSingleChoiceToggleGroup] when the labels do not fit side by side. */
+@Composable
+private fun <T> ToggleChoiceList(
+    options: List<T>,
+    selected: T?,
+    select: (T) -> Unit,
+    enabled: (T) -> Boolean,
+    content: @Composable RowScope.(T) -> Unit,
+) {
+    val shape = MaterialTheme.shapes.medium
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            val isEnabled = enabled(option)
+            val contentColor = MaterialTheme.colorScheme.onSurface.let { if (isEnabled) it else it.copy(alpha = 0.38f) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(shape)
+                    .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton) { select(option) }
+                    .focusRing(shape)
+                    .padding(horizontal = AbleSpacing.sm, vertical = AbleSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = isSelected, onClick = null, enabled = isEnabled)
+                Spacer(Modifier.width(AbleSpacing.md))
+                CompositionLocalProvider(
+                    LocalContentColor provides if (isSelected && isEnabled) MaterialTheme.colorScheme.onSecondaryContainer else contentColor,
+                ) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyLarge) { content(option) }
+                }
+            }
         }
     }
 }

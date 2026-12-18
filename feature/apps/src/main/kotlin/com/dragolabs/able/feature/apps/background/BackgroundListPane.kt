@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.MobiledataOff
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -62,6 +63,7 @@ import com.dragolabs.able.core.designsystem.component.HelpButton
 import com.dragolabs.able.core.designsystem.component.LoadingState
 import com.dragolabs.able.core.designsystem.component.MessageState
 import com.dragolabs.able.core.designsystem.component.PermissionRequiredState
+import com.dragolabs.able.core.designsystem.component.SectionHeader
 import com.dragolabs.able.core.designsystem.component.StatusBanner
 import com.dragolabs.able.core.designsystem.component.StatusLevel
 import com.dragolabs.able.core.designsystem.component.focusRing
@@ -74,6 +76,9 @@ import com.dragolabs.able.feature.apps.AppIcon
 import com.dragolabs.able.feature.apps.MiniPill
 import com.dragolabs.able.feature.apps.AppTypeFilter
 import com.dragolabs.able.feature.apps.AppsSearchField
+import com.dragolabs.able.feature.apps.FiltersSheet
+import com.dragolabs.able.feature.apps.FiltersSheetChip
+import com.dragolabs.able.feature.apps.MenuFilterChip
 import com.dragolabs.able.feature.apps.ProtectedPill
 import com.dragolabs.able.feature.apps.R
 import com.dragolabs.able.feature.apps.RemovalPill
@@ -282,39 +287,76 @@ private fun IntroRow() {
     }
 }
 
+/**
+ * Same controls as the All apps view: "Type: All ▾" opens a menu, "Filters" opens a sheet with
+ * Restricted only, Background data blocked and Hide reviewed. Scrolls horizontally when the
+ * font scale makes it wider than the screen.
+ */
 @Composable
 private fun FilterRow(filters: BackgroundFilters, actions: BackgroundListActions) {
+    val haptics = rememberAbleHaptics()
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppTypeFilter.entries.forEach { filter ->
+        MenuFilterChip(
+            label = stringResource(R.string.apps_filter_type_chip, stringResource(filters.type.labelRes())),
+            selected = filters.type != AppTypeFilter.ALL,
+            options = AppTypeFilter.entries,
+            selectedOption = filters.type,
+            optionLabel = { stringResource(it.labelRes()) },
+            onSelect = { haptics.tick(); actions.onTypeChange(it) },
+        )
+        FiltersSheetChip(activeCount = filters.sheetFilterCount(), onClick = { showSheet = true })
+    }
+    if (showSheet) {
+        BackgroundFiltersSheet(filters, actions, onDismiss = { showSheet = false })
+    }
+}
+
+private fun BackgroundFilters.sheetFilterCount(): Int =
+    listOf(restrictedOnly, backgroundDataBlockedOnly, hideReviewed).count { it }
+
+@Composable
+private fun BackgroundFiltersSheet(filters: BackgroundFilters, actions: BackgroundListActions, onDismiss: () -> Unit) {
+    FiltersSheet(
+        title = stringResource(R.string.apps_bg_filters_sheet_title),
+        onDismiss = onDismiss,
+        onClear = if (filters.sheetFilterCount() > 0) {
+            {
+                if (filters.restrictedOnly) actions.onRestrictedOnlyChange(false)
+                if (filters.backgroundDataBlockedOnly) actions.onBackgroundDataBlockedOnlyChange(false)
+                if (filters.hideReviewed) actions.onHideReviewedChange(false)
+            }
+        } else {
+            null
+        },
+    ) {
+        SectionHeader(stringResource(R.string.apps_filters_show))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
             AbleFilterChip(
-                selected = filters.type == filter,
-                onClick = { actions.onTypeChange(filter) },
-                label = { Text(stringResource(filter.labelRes())) },
+                selected = filters.restrictedOnly,
+                onClick = { actions.onRestrictedOnlyChange(!filters.restrictedOnly) },
+                label = { Text(stringResource(R.string.apps_bg_filter_restricted)) },
+                leadingIcon = { Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+            AbleFilterChip(
+                selected = filters.backgroundDataBlockedOnly,
+                onClick = { actions.onBackgroundDataBlockedOnlyChange(!filters.backgroundDataBlockedOnly) },
+                label = { Text(stringResource(R.string.apps_bg_filter_data_blocked)) },
+                leadingIcon = { Icon(Icons.Rounded.MobiledataOff, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+            AbleFilterChip(
+                selected = filters.hideReviewed,
+                onClick = { actions.onHideReviewedChange(!filters.hideReviewed) },
+                label = { Text(stringResource(R.string.apps_bg_filter_hide_reviewed)) },
+                leadingIcon = { Icon(Icons.Rounded.Verified, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
             )
         }
-        AbleFilterChip(
-            selected = filters.restrictedOnly,
-            onClick = { actions.onRestrictedOnlyChange(!filters.restrictedOnly) },
-            label = { Text(stringResource(R.string.apps_bg_filter_restricted)) },
-            leadingIcon = { Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
-        AbleFilterChip(
-            selected = filters.backgroundDataBlockedOnly,
-            onClick = { actions.onBackgroundDataBlockedOnlyChange(!filters.backgroundDataBlockedOnly) },
-            label = { Text(stringResource(R.string.apps_bg_filter_data_blocked)) },
-            leadingIcon = { Icon(Icons.Rounded.MobiledataOff, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
-        AbleFilterChip(
-            selected = filters.hideReviewed,
-            onClick = { actions.onHideReviewedChange(!filters.hideReviewed) },
-            label = { Text(stringResource(R.string.apps_bg_filter_hide_reviewed)) },
-            leadingIcon = { Icon(Icons.Rounded.Verified, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
     }
 }
 
