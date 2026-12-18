@@ -25,6 +25,21 @@
 - **Power tools that feel risky.** Advanced actions are optional (Shizuku), explained with a "?" next to them, confirmed before running, verified afterwards and reversible where Android allows it.
 - **Privacy.** Everything stays on the device. No account, no cloud, no analytics. Crash reports are opt-in and sent only if you choose to email them.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/screenshots/home.jpg" width="200" alt="Home dashboard">
+  <img src="docs/assets/screenshots/battery-dark.jpg" width="200" alt="Battery status in dark theme">
+  <img src="docs/assets/screenshots/apps.jpg" width="200" alt="Apps list with safety labels">
+  <img src="docs/assets/screenshots/tools.jpg" width="200" alt="Tools list with search">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/car-diagnostics.jpg" width="200" alt="Car diagnostics connected to the demo car">
+  <img src="docs/assets/screenshots/fault-codes.jpg" width="200" alt="Fault codes with descriptions and freeze frame">
+  <img src="docs/assets/screenshots/fountains.jpg" width="200" alt="Drinking fountains map">
+  <img src="docs/assets/screenshots/torch.jpg" width="200" alt="Torch with modes and brightness">
+</p>
+
 ## Features
 
 **Home** · a modular dashboard: battery and active profiles, quick actions, access status, storage, favourite shortcuts and recent actions — reorder or hide any card.
@@ -39,7 +54,10 @@
 - Double tap to turn the screen off (home screen, lock screen, widget) · App lock with the system fingerprint/face/PIN prompt
 - Volume-key shortcuts · System toggles (NFC, auto-brightness, USB/wireless debugging, Private DNS)
 - Shortcut Maker · Activity Launcher · Command shell
+- Speed test · Downdetector shortcut · Drinking fountains map (offline for Italy, OpenStreetMap data)
 - GPS points catalog · Fake GPS on a map · Spirit level · Screen ruler · Compass
+
+**Car diagnostics** · OBD-II with an ELM327 adapter over Bluetooth, BLE or Wi-Fi: fault codes from every control unit with freeze frame, readiness monitors, live data and charts, dashboard and HUD, CSV recordings, performance tests, trip computer and custom PIDs. A demo car lets you try it without an adapter.
 
 **Everywhere** · custom Quick Settings tiles and widgets, app-wide search, in-app updates from GitHub, Material 3 Expressive design with dynamic colors, haptics, Italian and English, phone / tablet / Android TV layouts, local `.ablebackup` export and import.
 
