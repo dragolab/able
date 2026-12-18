@@ -361,15 +361,15 @@
     <string name="battery_trigger_charging_summary">While charging</string>
     <string name="battery_trigger_manual_summary">Manual</string>
     <string name="battery_notif_profile_none">none</string>
-    <string name="battery_help_profiles">What it does: a profile groups triggers and app rules. Several profiles can be active at the same time: the ones you start by hand and those whose enabled trigger is met. Every trigger is off until you turn it on.\n\nWhen active profiles give one app different actions, the most restrictive wins (Osserva, then Limita in background, then Arresta quando esco). Protected apps are always excluded.\n\nIn this version profiles do not change any app yet.\n\nUndo: stop the profile or switch it off.</string>
+    <string name="battery_help_profiles">What it does: a profile groups triggers and app rules. Several profiles can be active at the same time: the ones you start by hand and those whose enabled trigger is met. Every trigger is off until you turn it on.\n\nWhen active profiles give one app different actions, the most restrictive wins (Observe, then Limit in background, then Stop when I leave). Protected apps are always excluded.\n\nIn this version profiles do not change any app yet.\n\nUndo: stop the profile or switch it off.</string>
     <string name="battery_help_most_restrictive">Each row shows the action that would apply to the app and the profile that sets it. When several active profiles disagree, the most restrictive action wins. Protected apps never appear here.\n\nIn this version nothing is applied: this is a preview.</string>
 
     <!-- Profile levels (BAT-003); same terms as Apps -->
-    <string name="battery_level_osserva">Osserva</string>
+    <string name="battery_level_osserva">Observe</string>
     <string name="battery_level_osserva_desc">Only shows information. Nothing changes.</string>
-    <string name="battery_level_limita">Limita in background</string>
+    <string name="battery_level_limita">Limit in background</string>
     <string name="battery_level_limita_desc">Supported Android restriction while the profile is active. Sync and notifications may be delayed.</string>
-    <string name="battery_level_arresta">Arresta quando esco</string>
+    <string name="battery_level_arresta">Stop when I leave</string>
     <string name="battery_level_arresta_desc">Force-stops the app after you leave it (requires Shizuku). Notifications and alarms may stop until you open it again.</string>
 
     <!-- Profile icons and colors -->
@@ -436,7 +436,7 @@
     <string name="battery_editor_offer_saver_body">While active, Able suggests Android\'s saver. Able never turns it on.</string>
     <string name="battery_help_offer_saver">What it does: while this profile is active, the Status tab suggests opening Android Battery Saver. Android manages the saver; Able does not switch it on or off.\n\nUndo: turn the switch off.</string>
     <string name="battery_editor_apps">App rules</string>
-    <string name="battery_help_app_levels">Osserva only shows information. Limita in background applies a supported Android restriction while the profile is active. Arresta quando esco force-stops the app after you leave it.\n\nRisk: notifications, sync and alarms can be delayed or missed.\n\nWhen several active profiles disagree, the most restrictive level wins. Protected apps are always excluded.\n\nUndo: set the rule back to Osserva.</string>
+    <string name="battery_help_app_levels">Observe only shows information. Limit in background applies a supported Android restriction while the profile is active. Stop when I leave force-stops the app after you leave it.\n\nRisk: notifications, sync and alarms can be delayed or missed.\n\nWhen several active profiles disagree, the most restrictive level wins. Protected apps are always excluded.\n\nUndo: set the rule back to Observe.</string>
     <string name="battery_editor_search_apps">Search apps</string>
     <string name="battery_editor_only_rules">Only apps with a rule</string>
     <string name="battery_editor_apps_loading">Loading apps…</string>

@@ -55,7 +55,7 @@
     <string name="search_kw_apps_removal">removal levels, debloat, bloatware, UAD, recommended, expert, unsafe, livelli di rimozione, consigliato, esperto</string>
     <string name="search_kw_apps_disable">disable, uninstall, freeze, debloat, bloatware, Shizuku, disattiva, disinstalla, congela</string>
     <string name="search_kw_apps_force_stop">force stop, kill, close app, arresto forzato, termina, chiudi app</string>
-    <string name="search_kw_apps_profile_rules">rules, background, restrict, Osserva, Limita, Arresta, regole, in background, limita</string>
+    <string name="search_kw_apps_profile_rules">rules, background, restrict, observe, limit, stop when I leave, Osserva, Limita, Arresta, regole, in background, limita</string>
 
     <string name="search_kw_tool_torch">torch, flashlight, light, lamp, torcia, luce, lampada, flash</string>
     <string name="search_kw_tool_hotspot">hotspot, tethering, wifi sharing, router, condivisione, rete, punto di accesso</string>

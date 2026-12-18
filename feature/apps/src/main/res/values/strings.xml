@@ -49,16 +49,16 @@
     <string name="apps_profile_effective_title">Now: %1$s</string>
     <string name="apps_profile_effective_message">Set by %1$s. When active profiles disagree, the most restrictive rule wins. Nothing is applied in this version yet.</string>
     <string name="apps_level_picker_title">Rule in %1$s</string>
-    <string name="apps_level_osserva">Osserva</string>
+    <string name="apps_level_osserva">Observe</string>
     <string name="apps_level_osserva_desc">Only shows available usage and system information. Nothing changes.</string>
-    <string name="apps_level_limita">Limita in background</string>
+    <string name="apps_level_limita">Limit in background</string>
     <string name="apps_level_limita_desc">Uses a supported Android restriction or an advanced Shizuku operation.</string>
     <string name="apps_level_limita_consequence">Background work, sync and notifications may be delayed or missed while the profile is active.</string>
-    <string name="apps_level_arresta">Arresta quando esco</string>
+    <string name="apps_level_arresta">Stop when I leave</string>
     <string name="apps_level_arresta_desc">Force-stops the app after it leaves the foreground (requires Shizuku).</string>
     <string name="apps_level_arresta_consequence">Notifications, alarms, synchronization and push delivery may stop until you open the app again.</string>
     <string name="apps_level_confirm_title">Use \"%1$s\"?</string>
-    <string name="apps_level_confirm_message">Affected app: %1$s, in the %2$s profile.\n\n%3$s\n\nYou can switch back to Osserva at any time.</string>
+    <string name="apps_level_confirm_message">Affected app: %1$s, in the %2$s profile.\n\n%3$s\n\nYou can switch back to Observe at any time.</string>
     <string name="apps_level_confirm_action">Save rule</string>
 
     <string name="apps_section_usage">Usage evidence</string>
@@ -206,7 +206,7 @@
     <string name="apps_help_restore_title">Able archive and Restore</string>
     <string name="apps_help_restore_text">Able remembers every app it disabled or uninstalled, even if Android no longer shows its name.\n\nSystem apps: Restore reinstalls the copy kept on the device.\n\nApps you installed: Restore reinstalls the APK backup Able saved before uninstalling. The backup is deleted only after Android confirms the restore, or when you delete it to free space.\n\nWithout a backup (for example apps uninstalled before Able kept copies), Android has already deleted the APK: use Reinstall from store. The data was kept, so the app comes back with it.\n\nIn every case Able enables the app again if it was enabled before.</string>
     <string name="apps_help_levels_title">Battery profile rules</string>
-    <string name="apps_help_levels_text">Osserva only shows information. Limita in background applies a supported Android restriction while the profile is active. Arresta quando esco force-stops the app after you leave it.\n\nRisk: notifications, sync and alarms can be delayed or missed.\n\nUndo: set the rule back to Osserva at any time. Protected apps are always excluded.</string>
+    <string name="apps_help_levels_text">Observe only shows information. Limit in background applies a supported Android restriction while the profile is active. Stop when I leave force-stops the app after you leave it.\n\nRisk: notifications, sync and alarms can be delayed or missed.\n\nUndo: set the rule back to Observe at any time. Protected apps are always excluded.</string>
     <string name="apps_help_shizuku_title">Why Shizuku?</string>
     <string name="apps_help_shizuku_subject">Shizuku for %1$s</string>
     <string name="apps_help_shizuku_text">Android lets only system tools disable, uninstall or force-stop other apps. Shizuku is a separate app that gives Able that access after you start it with wireless debugging or root.\n\nWithout Shizuku, open Android App info for the same app: it offers Force stop and, for many apps, Disable or Uninstall.</string>
