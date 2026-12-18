@@ -68,4 +68,14 @@ class StorageFilesTest {
         // Custom equal to a preset is the same query.
         assertTrue(FileFilters(size = SizeThreshold.MB_100).sameScan(FileFilters(size = SizeThreshold.CUSTOM, customSizeMb = 100)))
     }
+
+    @Test
+    fun reviewListShowsOnePageAtATime() {
+        val files = (1..120).map { file("f$it", it.toLong()) }
+        val state = StorageUiState(visibleItems = files)
+        assertEquals(REVIEW_PAGE_SIZE, state.shownItems.size)
+        assertEquals(files.take(REVIEW_PAGE_SIZE), state.shownItems)
+        assertEquals(100, state.copy(shownLimit = 2 * REVIEW_PAGE_SIZE).shownItems.size)
+        assertEquals(120, state.copy(shownLimit = 3 * REVIEW_PAGE_SIZE).shownItems.size)
+    }
 }

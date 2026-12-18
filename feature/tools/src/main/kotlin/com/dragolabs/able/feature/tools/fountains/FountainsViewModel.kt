@@ -500,16 +500,6 @@ internal class FountainsViewModel(
 
     // endregion
 
-    fun setBottleOnly(on: Boolean) {
-        _state.update { it.copy(filters = it.filters.copy(bottleOnly = on)) }
-        recomputeNearest()
-    }
-
-    fun setWheelchairOnly(on: Boolean) {
-        _state.update { it.copy(filters = it.filters.copy(wheelchairOnly = on)) }
-        recomputeNearest()
-    }
-
     fun select(fountain: Fountain) {
         selectedFountain = fountain
         _state.update { it.copy(selectedKey = fountain.key) }

@@ -59,6 +59,8 @@ data class StorageUiState(
     val truncated: Boolean = false,
     /** [items] after the type and name filters and the sort; what the list shows. */
     val visibleItems: List<ReviewFile> = emptyList(),
+    /** How many of [visibleItems] the list shows; "Show more" adds [REVIEW_PAGE_SIZE] (0.11). */
+    val shownLimit: Int = REVIEW_PAGE_SIZE,
     val selected: Set<String> = emptySet(),
     val confirmFolderDelete: Boolean = false,
     /** Android's MediaStore delete confirmation, launched by the route. */
@@ -69,6 +71,8 @@ data class StorageUiState(
     val cleaningCache: Boolean = false,
     val message: UiMessage? = null,
 ) {
+    /** The rows the list renders: the first [shownLimit] of [visibleItems]. */
+    val shownItems: List<ReviewFile> get() = if (visibleItems.size <= shownLimit) visibleItems else visibleItems.subList(0, shownLimit)
     val canScan: Boolean get() = source is StorageSource.Folder || hasMediaPermission
     val selectedItems: List<ReviewFile> get() = items.filter { it.uriString in selected }
     val selectedBytes: Long get() = selectedItems.sumOf { it.sizeBytes }
@@ -306,15 +310,19 @@ class StorageViewModel(
         val before = _uiState.value.filters
         val after = transform(before)
         if (after == before) return
-        _uiState.update { it.copy(filters = after).withVisibleItems() }
+        // New filters start again from the first page of results.
+        _uiState.update { it.copy(filters = after, shownLimit = REVIEW_PAGE_SIZE).withVisibleItems() }
         if (!after.sameScan(before)) scan()
     }
 
     private fun StorageUiState.withVisibleItems(): StorageUiState {
         val visible = applyFileFilters(items, filters)
-        val shown = visible.mapTo(HashSet()) { it.uriString }
+        val shown = visible.take(shownLimit).mapTo(HashSet()) { it.uriString }
         return copy(visibleItems = visible, selected = selected intersect shown)
     }
+
+    /** Shows the next [REVIEW_PAGE_SIZE] results of the review list. */
+    fun showMoreFiles() = _uiState.update { it.copy(shownLimit = it.shownLimit + REVIEW_PAGE_SIZE) }
 
     fun scan() {
         val state = _uiState.value
@@ -348,7 +356,8 @@ class StorageViewModel(
         it.copy(selected = if (uri in it.selected) it.selected - uri else it.selected + uri)
     }
 
-    fun selectAll() = _uiState.update { it.copy(selected = it.visibleItems.map { item -> item.uriString }.toSet()) }
+    /** Selects the rows on screen only, so a delete never covers files the user has not seen. */
+    fun selectAll() = _uiState.update { it.copy(selected = it.shownItems.map { item -> item.uriString }.toSet()) }
 
     fun clearSelection() = _uiState.update { it.copy(selected = emptySet()) }
 
@@ -441,3 +450,6 @@ class StorageViewModel(
         logScope.launch { actionLog.log(actionId, status, detail) }
     }
 }
+
+/** Rows added to the file review list by each "Show more" (0.11). */
+internal const val REVIEW_PAGE_SIZE = 50

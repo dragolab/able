@@ -21,9 +21,6 @@
     <string name="fountains_fetched_at">Dati OpenStreetMap caricati %1$s</string>
     <string name="fountains_data_from">dati salvati del %1$s</string>
 
-    <string name="fountains_filter_bottle">Borraccia</string>
-    <string name="fountains_filter_wheelchair">Sedia a rotelle</string>
-    <string name="fountains_filters_clear">Rimuovi filtri</string>
 
     <string name="fountains_status_loading">Cerco fontanelle in quest\'area…</string>
     <string name="fountains_status_waiting">Sposta la mappa per cercare fontanelle.</string>
@@ -31,8 +28,6 @@
     <string name="fountains_zoom_text">L\'area visibile è troppo grande per la ricerca. Avvicinati a un paese o a un quartiere.</string>
     <string name="fountains_empty_title">Nessuna fontanella trovata qui</string>
     <string name="fountains_empty_text">In quest\'area OpenStreetMap non ha punti di acqua potabile. Sposta la mappa, oppure aggiungi una fontanella mancante su openstreetmap.org.</string>
-    <string name="fountains_empty_filtered_title">Nessuna fontanella corrisponde ai filtri</string>
-    <string name="fountains_empty_filtered_text">Molte fontanelle su OpenStreetMap non indicano se sono adatte a borracce o sedie a rotelle.</string>
     <string name="fountains_offline_title">Sembra che tu sia offline</string>
     <string name="fountains_offline_text">Impossibile caricare le fontanelle. Controlla la connessione e riprova. Le aree caricate negli ultimi 30 giorni restano sulla mappa.</string>
     <string name="fountains_busy_title">Il server di ricerca OpenStreetMap è occupato</string>

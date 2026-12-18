@@ -31,7 +31,8 @@
     <string name="lock_help_lock_screen_title">Doppio tocco sulla schermata di blocco</string>
     <string name="lock_help_lock_screen_text">Quando è visibile la schermata di blocco, due tocchi rapidi spengono lo schermo, con la stessa logica e la stessa Sensibilità della Home. Able non trattiene né ripete mai i tuoi tocchi: notifiche, scorciatoie e sblocco funzionano come sempre.\n\nI doppi tocchi vengono ignorati sul tastierino del PIN, della sequenza o della password, con le impostazioni rapide aperte e per un istante dopo un tocco su una notifica o un pulsante.\n\nNulla di ciò che tocchi viene salvato o inviato. Per disattivarlo: spegni questa opzione.</string>
 
-    <string name="lock_option_home_title">Widget della schermata Home (consigliato)</string>
+    <string name="lock_option_home_title">Widget della schermata Home</string>
+    <string name="lock_recommended">Consigliato</string>
     <string name="lock_home_none">Nessun widget posizionato.</string>
     <plurals name="lock_home_count">
         <item quantity="one">%1$d widget posizionato.</item>

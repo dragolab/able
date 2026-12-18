@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Folder
@@ -54,6 +55,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.data.ableViewModelFactory
+import com.dragolabs.able.core.designsystem.component.AbleFilledTonalButton
 import com.dragolabs.able.core.designsystem.component.AbleToggleButton
 import com.dragolabs.able.core.designsystem.component.AbleTextButton
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
@@ -157,6 +159,7 @@ fun StorageRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onLocationChange = viewModel::setLocation,
             onSortChange = viewModel::setSort,
             onQueryChange = viewModel::setQuery,
+            onShowMoreFiles = viewModel::showMoreFiles,
             onRefresh = viewModel::scan,
             onToggleItem = viewModel::toggleSelection,
             onSelectAll = viewModel::selectAll,
@@ -198,6 +201,7 @@ class StorageActions(
     val onLocationChange: (FileLocation) -> Unit,
     val onSortChange: (FileSort) -> Unit,
     val onQueryChange: (String) -> Unit,
+    val onShowMoreFiles: () -> Unit,
     val onRefresh: () -> Unit,
     val onToggleItem: (String) -> Unit,
     val onSelectAll: () -> Unit,
@@ -486,7 +490,7 @@ private fun LazyListScope.reviewItems(state: StorageUiState, actions: StorageAct
                 // Keep the current rows while a new scan runs, so the list does not jump.
                 item(key = "rescanning") { LinearWavyProgressIndicator(Modifier.fillMaxWidth()) }
             }
-            items(state.visibleItems, key = { it.uriString }, contentType = { "file" }) { item ->
+            items(state.shownItems, key = { it.uriString }, contentType = { "file" }) { item ->
                 ReviewFileRow(
                     item = item,
                     query = state.filters.query,
@@ -496,6 +500,39 @@ private fun LazyListScope.reviewItems(state: StorageUiState, actions: StorageAct
                     modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 )
             }
+            val hidden = state.visibleItems.size - state.shownItems.size
+            if (hidden > 0) {
+                item(key = "show-more", contentType = "show-more") {
+                    ShowMoreFiles(
+                        shown = state.shownItems.size,
+                        total = state.visibleItems.size,
+                        onShowMore = actions.onShowMoreFiles,
+                        modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** "Showing 50 of 312 files" with a full-width "Show more" button (adds the next page). */
+@Composable
+private fun ShowMoreFiles(shown: Int, total: Int, onShowMore: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = AbleSpacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs),
+    ) {
+        Text(
+            stringResource(R.string.storage_showing, shown, total),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AbleFilledTonalButton(onClick = onShowMore, modifier = Modifier.fillMaxWidth().focusRing()) {
+            Icon(Icons.Rounded.ExpandMore, contentDescription = null)
+            Text(stringResource(R.string.storage_show_more), modifier = Modifier.padding(start = AbleSpacing.sm))
         }
     }
 }

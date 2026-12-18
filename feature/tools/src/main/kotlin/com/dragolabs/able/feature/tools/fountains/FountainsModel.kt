@@ -55,7 +55,11 @@ data class BoundingBox(val south: Double, val west: Double, val north: Double, v
         other.south >= south && other.north <= north && other.west >= west && other.east <= east
 }
 
-/** User-selected list/map filters. */
+/**
+ * List/map filters. Since 0.11 the screen offers no filter chips (very few OSM fountains carry
+ * `bottle`/`wheelchair` tags, so the filters emptied the map); the model stays for the dataset
+ * view and always holds its default (no filter).
+ */
 data class FountainFilters(val bottleOnly: Boolean = false, val wheelchairOnly: Boolean = false) {
     fun matches(f: Fountain): Boolean =
         (!bottleOnly || f.bottle == TriState.YES) &&

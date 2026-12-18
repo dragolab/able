@@ -21,9 +21,6 @@
     <string name="fountains_fetched_at">OpenStreetMap data loaded %1$s</string>
     <string name="fountains_data_from">saved data from %1$s</string>
 
-    <string name="fountains_filter_bottle">Bottle refill</string>
-    <string name="fountains_filter_wheelchair">Wheelchair</string>
-    <string name="fountains_filters_clear">Clear filters</string>
 
     <string name="fountains_status_loading">Looking for fountains in this area…</string>
     <string name="fountains_status_waiting">Move the map to look for fountains.</string>
@@ -31,8 +28,6 @@
     <string name="fountains_zoom_text">The visible area is too large to search. Zoom in on a town or a neighbourhood.</string>
     <string name="fountains_empty_title">No fountains found here</string>
     <string name="fountains_empty_text">OpenStreetMap has no drinking water points in this area. Move the map, or add a missing fountain on openstreetmap.org.</string>
-    <string name="fountains_empty_filtered_title">No fountain matches the filters</string>
-    <string name="fountains_empty_filtered_text">Many fountains in OpenStreetMap do not say whether they suit bottles or wheelchairs.</string>
     <string name="fountains_offline_title">You seem to be offline</string>
     <string name="fountains_offline_text">Fountains could not be loaded. Check the connection and retry. Areas loaded in the last 30 days stay on the map.</string>
     <string name="fountains_busy_title">The OpenStreetMap search server is busy</string>

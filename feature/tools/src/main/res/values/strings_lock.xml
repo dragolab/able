@@ -31,7 +31,8 @@
     <string name="lock_help_lock_screen_title">Double tap on the lock screen</string>
     <string name="lock_help_lock_screen_text">While the lock screen is shown, two quick taps turn the screen off, with the same logic and Sensitivity as the home screen. Able never holds or replays your touches: notifications, shortcuts and unlocking work as usual.\n\nDouble taps are ignored over the PIN, pattern or password pad, with quick settings open, and for a moment after a tap on a notification or button.\n\nNothing you touch is stored or sent. To turn it off: switch this option off.</string>
 
-    <string name="lock_option_home_title">Home screen widget (recommended)</string>
+    <string name="lock_option_home_title">Home screen widget</string>
+    <string name="lock_recommended">Recommended</string>
     <string name="lock_home_none">No widget placed yet.</string>
     <plurals name="lock_home_count">
         <item quantity="one">%1$d widget placed.</item>
