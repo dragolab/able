@@ -112,7 +112,6 @@
     <string name="battery_charge_rate">Velocità di carica</string>
     <string name="battery_charged">Caricato</string>
     <string name="battery_deep_sleep">Deep sleep</string>
-    <string name="battery_deep_sleep_unavailable">Il tempo in deep sleep e da sveglio non è disponibile dalle fonti dati usate da Able, quindi non viene mostrato né stimato.</string>
     <string name="battery_stats_note">I consumi sono stime sull\'intervallo registrato e richiedono almeno 15 minuti e una variazione di un punto percentuale intero.</string>
     <string name="battery_current_session_charging">Sessione di carica in corso: %1$s, %2$d%% → %3$d%%</string>
     <string name="battery_current_session_discharging">Sessione a batteria in corso: %1$s, %2$d%% → %3$d%%</string>
@@ -544,4 +543,48 @@
     <string name="battery_advanced_short">Facoltativa, in sola lettura. Molti dispositivi non espongono questi campi.</string>
     <string name="battery_advanced_read_again">Leggi di nuovo</string>
     <string name="battery_advanced_done">Valori letti</string>
+    <!-- 0.11: monitor history, customisation, awake and deep sleep -->
+    <string name="battery_sessions_show_all">Mostra tutte le sessioni (%1$d)</string>
+    <string name="battery_sessions_recent">Ultime %1$d di %2$d sessioni salvate</string>
+    <string name="battery_history_screen_title">Storico sessioni</string>
+    <string name="battery_history_filter_empty">Nessuna sessione corrisponde a questo filtro.</string>
+    <string name="battery_customize_title">Personalizza monitor</string>
+    <string name="battery_customize_summary_default">Valori predefiniti nella scheda e nella notifica</string>
+    <string name="battery_customize_summary_custom">I tuoi valori nella scheda e nella notifica</string>
+    <string name="battery_customize_body">Scegli i valori e il loro ordine. Le modifiche vengono salvate subito.</string>
+    <string name="battery_customize_restore">Ripristina predefiniti</string>
+    <string name="battery_customize_tiles">Scheda live</string>
+    <string name="battery_customize_tiles_body">Riquadri nella scheda del monitor in questa sezione.</string>
+    <string name="battery_customize_title_line">Titolo della notifica</string>
+    <string name="battery_customize_title_body">Su una riga, separati da punti. I valori senza dati vengono omessi.</string>
+    <string name="battery_customize_lines">Dettagli della notifica</string>
+    <string name="battery_customize_lines_body">Una riga ciascuno. Il layout compatto mostra solo i primi due.</string>
+    <string name="battery_customize_move_up">Sposta su %1$s</string>
+    <string name="battery_customize_move_down">Sposta giù %1$s</string>
+    <string name="battery_customize_item_level">Livello batteria</string>
+    <string name="battery_customize_item_state">Stato di carica</string>
+    <string name="battery_customize_item_current">Corrente e potenza</string>
+    <string name="battery_customize_item_time_to_full">Tempo alla carica completa (in carica)</string>
+    <string name="battery_customize_item_screen_on" formatted="false">Schermo acceso dal reset (% usato)</string>
+    <string name="battery_customize_item_screen_off" formatted="false">Schermo spento dal reset (% usato)</string>
+    <string name="battery_customize_item_awake">Attivo (schermo spento)</string>
+    <string name="battery_customize_item_deep_sleep">Deep sleep (schermo spento)</string>
+    <string name="battery_customize_item_profile">Profili attivi</string>
+    <string name="battery_notif_customize_hint">Scegli quali valori mostra la notifica in Personalizza monitor.</string>
+    <string name="battery_tile_screen_on_reset">Schermo acceso dal reset</string>
+    <string name="battery_tile_screen_off_reset">Schermo spento dal reset</string>
+    <string name="battery_tile_drain_since_reset">Dal reset (stima)</string>
+    <string name="battery_percent_used">%1$d%% usato</string>
+    <string name="battery_awake">Attivo</string>
+    <string name="battery_sleep_share">%1$d%% del tempo a schermo spento</string>
+    <string name="battery_sleep_screen_off_only">Misurato a schermo spento, a batteria</string>
+    <string name="battery_deep_sleep_help">Il tempo attivo e in deep sleep viene misurato solo mentre il monitor è in funzione, a schermo spento e a batteria: il deep sleep è il tempo in cui l\'orologio del dispositivo è avanzato mentre il processore dormiva. Se un dispositivo riporta valori incoerenti, vengono nascosti.</string>
+    <string name="battery_notif_title_active">attivo %1$s</string>
+    <string name="battery_notif_title_idle">a riposo %1$s</string>
+    <string name="battery_notif_line_level">Livello %1$s</string>
+    <string name="battery_notif_line_state">Stato %1$s</string>
+    <string name="battery_notif_active_drain">Consumo attivo %1$s (stima)</string>
+    <string name="battery_notif_idle_drain">Consumo a riposo %1$s (stima)</string>
+    <string name="battery_notif_awake">Attivo %1$s · %2$d%% a schermo spento</string>
+    <string name="battery_notif_deep_sleep">Deep sleep %1$s · %2$d%% a schermo spento</string>
 </resources>

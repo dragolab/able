@@ -1,6 +1,10 @@
 package com.dragolabs.able.feature.battery.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.ui.unit.dp
+import com.dragolabs.able.core.designsystem.component.AppIcon
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
@@ -232,9 +236,10 @@ private fun AppUsageCard(diagnostics: DiagnosticsUiState, onEvent: (BatteryEvent
                 ListGroup(Modifier.fillMaxWidth()) {
                     rows.forEach { (pkg, label, detail) ->
                         item { shape ->
-                            ActionRow(
+                            AppUsageRow(
+                                packageName = pkg,
                                 title = label,
-                                supportingText = detail,
+                                detail = detail,
                                 shape = shape,
                                 onClick = { onEvent(BatteryEvent.OpenSettings(SettingsTarget.AppDetails(pkg))) },
                             )
@@ -245,6 +250,24 @@ private fun AppUsageCard(diagnostics: DiagnosticsUiState, onEvent: (BatteryEvent
             }
         }
     }
+}
+
+/** Like the design-system action row, with the app's icon as leading content. */
+@Composable
+private fun AppUsageRow(packageName: String, title: String, detail: String, shape: Shape, onClick: () -> Unit) {
+    val haptics = rememberAbleHaptics()
+    ListItem(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable { haptics.click(); onClick() }
+            .focusRing(shape),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        headlineContent = { Text(title) },
+        supportingContent = { Text(detail) },
+        leadingContent = { AppIcon(packageName, size = 40.dp) },
+        trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+    )
 }
 
 @Composable

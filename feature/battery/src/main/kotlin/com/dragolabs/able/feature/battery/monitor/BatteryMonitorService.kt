@@ -21,6 +21,7 @@ import com.dragolabs.able.core.model.BatteryStatus
 import com.dragolabs.able.core.model.ProfileTrigger
 import com.dragolabs.able.feature.battery.data.BatteryHistoryRepository
 import com.dragolabs.able.feature.battery.domain.BatteryFormat
+import com.dragolabs.able.feature.battery.domain.SleepMath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +46,7 @@ class BatteryMonitorService : Service() {
 
     private val container by lazy { applicationContext.ableContainer }
     private val store by lazy { MonitorStateStore.get(applicationContext) }
+    private val layoutStore by lazy { MonitorLayoutStore.get(applicationContext) }
     private val history by lazy { BatteryHistoryRepository(container.database.batteryDao(), container.preferences) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
@@ -58,6 +60,7 @@ class BatteryMonitorService : Service() {
     /** Elapsed-realtime when the screen last turned off; null while it is on (Notte screen-off trigger). */
     private var screenOffSinceElapsed: Long? = null
     private var lastElapsed = 0L
+    private var lastUptime = 0L
     private var session: SessionAccumulator? = null
     private var live: LiveStats? = null
     private var lastStatus: BatteryStatus? = null
@@ -150,7 +153,7 @@ class BatteryMonitorService : Service() {
 
         // A null intent means Android restarted the service after killing it (START_STICKY).
         val status = container.battery.current()
-        val (title, lines) = MonitorNotifications.ongoingContent(this, status, store.state.value.live, prefs, null)
+        val (title, lines) = MonitorNotifications.ongoingContent(this, status, store.state.value.live, prefs, currentLayout(), null)
         val started = runCatching {
             ServiceCompat.startForeground(
                 this,
@@ -177,6 +180,7 @@ class BatteryMonitorService : Service() {
             screenOffSinceElapsed = if (screenOn) null else SystemClock.elapsedRealtime()
             if (!screenOn) scheduleScreenOffCheck()
             lastElapsed = SystemClock.elapsedRealtime()
+            lastUptime = SystemClock.uptimeMillis()
             handleStatus(container.battery.current())
             registerEvents()
             initialized = true
@@ -191,6 +195,7 @@ class BatteryMonitorService : Service() {
                     updateNotification()
                 }
             }
+            launch { layoutStore.encoded.collect { updateNotification() } }
             container.preferences.userPreferencesFlow.collect {
                 prefs = it
                 updateNotification()
@@ -218,21 +223,34 @@ class BatteryMonitorService : Service() {
         receiverRegistered = true
     }
 
-    /** Adds the elapsed time to the current screen state. */
+    /**
+     * Adds the elapsed time to the current screen state. While the screen is off on battery it
+     * also splits that time into awake and deep sleep from the uptime clock (see [SleepMath]).
+     */
     private fun advance() {
         if (!initialized) return
         val now = SystemClock.elapsedRealtime()
-        val elapsed = (now - lastElapsed).coerceAtLeast(0L)
+        val uptime = SystemClock.uptimeMillis()
+        val rawElapsed = now - lastElapsed
+        val uptimeDelta = uptime - lastUptime
+        val elapsed = rawElapsed.coerceAtLeast(0L)
         lastElapsed = now
+        lastUptime = uptime
         val epoch = System.currentTimeMillis()
+        val measureSleep = !screenOn && session?.isCharging == false
         session = session?.let {
-            if (screenOn) it.copy(screenOnMs = it.screenOnMs + elapsed, lastUpdateEpochMs = epoch)
+            val timed = if (screenOn) it.copy(screenOnMs = it.screenOnMs + elapsed, lastUpdateEpochMs = epoch)
             else it.copy(screenOffMs = it.screenOffMs + elapsed, lastUpdateEpochMs = epoch)
+            if (measureSleep) timed.copy(sleep = SleepMath.accumulate(timed.sleep, rawElapsed, uptimeDelta)) else timed
         }
         live = live?.let {
-            if (screenOn) it.copy(screenOnMs = it.screenOnMs + elapsed) else it.copy(screenOffMs = it.screenOffMs + elapsed)
+            val timed = if (screenOn) it.copy(screenOnMs = it.screenOnMs + elapsed) else it.copy(screenOffMs = it.screenOffMs + elapsed)
+            if (measureSleep) timed.copy(sleep = SleepMath.accumulate(timed.sleep, rawElapsed, uptimeDelta)) else timed
         }
     }
+
+    private fun currentLayout(): MonitorLayout =
+        MonitorLayoutStore.resolve(layoutStore.encoded.value, prefs.monitorNotificationShowPower)
 
     private fun handleStatus(status: BatteryStatus) {
         lastStatus = status
@@ -362,6 +380,7 @@ class BatteryMonitorService : Service() {
             lastStatus,
             live,
             prefs,
+            currentLayout(),
             MonitorNotifications.activeProfilesLabel(this, evaluation.active.map { it.profile }),
         )
         if (content == lastNotificationContent) return
