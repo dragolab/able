@@ -6,7 +6,9 @@ import com.dragolabs.able.core.data.StorageSnapshot
 import com.dragolabs.able.core.model.ActionAuditRecord
 import com.dragolabs.able.core.model.BatteryStatus
 import com.dragolabs.able.core.model.HomeCardConfig
+import com.dragolabs.able.core.model.HomeQuickTools
 import com.dragolabs.able.core.model.ProfileType
+import com.dragolabs.able.core.model.ToolId
 
 /** Storage card content. [Unavailable] means Android did not report storage figures. */
 sealed interface StorageCardState {
@@ -50,6 +52,8 @@ data class HomeUiState(
     val hasMagnetometer: Boolean = true,
     /** Favorite shortcuts from Shortcut Maker (see [favoriteShortcuts]). */
     val shortcuts: List<HomeShortcut> = emptyList(),
+    /** Tools of the quick-actions card, in order (HOME-002, 0.11). */
+    val quickTools: List<ToolId> = HomeQuickTools.DEFAULT,
     /** One-off message (cleared via [HomeViewModel.consumeMessage]). */
     val message: HomeMessage? = null,
 ) {
@@ -97,6 +101,12 @@ internal fun failedActionsNoticeFor(
     if (recent.none { it.timestampEpochMs > dismissedThroughEpochMs }) return null
     return FailedActionsNotice(recent)
 }
+
+/**
+ * UPD-003: a newer Able release found by the update check and not hidden with "Later".
+ * [notesExcerpt] holds the first lines of the release notes, when known.
+ */
+data class HomeUpdateNotice(val version: String, val notesExcerpt: String? = null)
 
 /** An active battery profile as shown on Home: built-ins use the localized name. */
 data class HomeActiveProfile(val builtInType: ProfileType?, val name: String)

@@ -9,6 +9,8 @@ import com.dragolabs.able.core.model.DnsProfile
 import com.dragolabs.able.core.model.GpsPoint
 import com.dragolabs.able.core.model.HomeCardConfig
 import com.dragolabs.able.core.model.HomeCardType
+import com.dragolabs.able.core.model.HomeQuickTools
+import com.dragolabs.able.core.model.ToolId
 import com.dragolabs.able.core.model.PrivateDnsMode
 import com.dragolabs.able.core.model.ProfileColor
 import com.dragolabs.able.core.model.ProfileIcon
@@ -73,6 +75,8 @@ data class SanitizedHomeAppearance(
     val languageValid: Boolean,
     val languageTag: String?,
     val rejected: Int,
+    /** Valid quick-action tools in order; null when the archive has none (older versions). */
+    val quickTools: List<ToolId>? = null,
 )
 
 data class SanitizedList<T>(val items: List<T>, val rejected: Int)
@@ -381,7 +385,17 @@ object BackupSanitizer {
         if (theme == null) rejected++
         val languageValid = dto.languageTag == null || dto.languageTag in SUPPORTED_LANGUAGES
         if (!languageValid) rejected++
-        return SanitizedHomeAppearance(cards, theme, languageValid, dto.languageTag.takeIf { languageValid }, rejected)
+        // Unknown tool keys (a newer Able), duplicates and entries beyond the limit are skipped.
+        val quick = dto.quickTools?.let { HomeQuickTools.sanitize(it.take(64)) }
+        if (quick != null) rejected += quick.rejected + (dto.quickTools.size - 64).coerceAtLeast(0)
+        return SanitizedHomeAppearance(
+            cards,
+            theme,
+            languageValid,
+            dto.languageTag.takeIf { languageValid },
+            rejected,
+            quickTools = quick?.tools,
+        )
     }
 
     fun gps(dto: GpsSectionDto): SanitizedList<GpsPoint> {

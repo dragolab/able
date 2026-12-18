@@ -12,6 +12,8 @@ import com.dragolabs.able.core.data.StorageSummaryRepository
 import com.dragolabs.able.core.database.UserPreferencesRepository
 import com.dragolabs.able.core.database.dao.ShortcutDao
 import com.dragolabs.able.core.model.HomeCardType
+import com.dragolabs.able.core.model.HomeQuickTools
+import com.dragolabs.able.core.model.ToolId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -112,8 +114,20 @@ class HomeViewModel(
         .catch { emit(emptyList()) }
         .distinctUntilChanged()
 
-    private val extrasFlow = combine(storageState, message, shortcutsFlow) { storageCard, msg, shortcuts ->
-        Triple(storageCard, msg, shortcuts)
+    private val quickToolsFlow = preferences.userPreferencesFlow
+        .map { it.homeQuickTools }
+        .catch { emit(HomeQuickTools.DEFAULT) }
+        .distinctUntilChanged()
+
+    private data class Extras(
+        val storage: StorageCardState,
+        val message: HomeMessage?,
+        val shortcuts: List<HomeShortcut>,
+        val quickTools: List<ToolId>,
+    )
+
+    private val extrasFlow = combine(storageState, message, shortcutsFlow, quickToolsFlow) { storageCard, msg, shortcuts, quick ->
+        Extras(storageCard, msg, shortcuts, quick)
     }
 
     private val failureNoticeFlow = combine(actionLog.recentFailures(5), notices.failuresDismissedThrough) { failures, dismissed ->
@@ -125,14 +139,15 @@ class HomeViewModel(
         actionLog.recent(RECENT_HISTORY_COUNT),
         failureNoticeFlow,
         extrasFlow,
-    ) { partial, recent, failureNotice, (storageCard, msg, shortcuts) ->
+    ) { partial, recent, failureNotice, extras ->
         partial.base.copy(
             recentActions = recent,
-            storage = storageCard,
-            shortcuts = shortcuts,
+            storage = extras.storage,
+            shortcuts = extras.shortcuts,
+            quickTools = extras.quickTools,
             alerts = alertsFor(partial.base.access.shizuku),
             failedActions = failureNotice,
-            message = msg,
+            message = extras.message,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -156,9 +171,20 @@ class HomeViewModel(
         viewModelScope.launch { homeLayout.move(type, offset) }
     }
 
+    /** Drag and drop in Customize Home: moves [type] to position [to]. */
+    fun moveCardTo(type: HomeCardType, to: Int) {
+        viewModelScope.launch { homeLayout.moveTo(type, to) }
+    }
+
+    /** Saves the quick-action tools in this order (at most [HomeQuickTools.MAX]). */
+    fun setQuickTools(tools: List<ToolId>) {
+        viewModelScope.launch { preferences.setHomeQuickTools(tools) }
+    }
+
     fun resetLayout() {
         viewModelScope.launch {
             homeLayout.resetToDefault()
+            preferences.resetHomeQuickTools()
             message.value = HomeMessage.LAYOUT_RESET
         }
     }

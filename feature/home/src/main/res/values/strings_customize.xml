@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Customize Home: drag to reorder and quick actions (HOME-002, 0.11) -->
+    <string name="home_customize_cards_header">Cards</string>
+    <string name="home_customize_cards_hint">Touch and hold a card, or drag its handle, to move it.</string>
+    <string name="home_customize_quick_header">Quick actions</string>
+    <string name="home_customize_quick_hint">Up to %1$d tools. “All tools” is always the last tile.</string>
+    <string name="home_customize_quick_empty">No quick actions. The card shows only “All tools”.</string>
+    <string name="home_customize_quick_remove">Remove %1$s from quick actions</string>
+    <string name="home_customize_quick_add">Add tool</string>
+    <string name="home_customize_quick_full">Quick actions are full (%1$d of %1$d). Remove one to add another.</string>
+    <string name="home_customize_quick_picker_title">Add a quick action</string>
+    <string name="home_customize_quick_picker_none">Every tool is already in quick actions.</string>
+    <string name="home_customize_quick_count">%1$d of %2$d</string>
+    <string name="home_tool_hotspot">Hotspot</string>
+    <string name="home_tool_memory">RAM and processes</string>
+    <string name="home_tool_activities">Activity Launcher</string>
+    <string name="home_tool_shortcuts">Shortcut Maker</string>
+    <string name="home_tool_shell">Command shell</string>
+    <string name="home_tool_applock">App lock</string>
+    <string name="home_tool_buttons">Button shortcuts</string>
+    <string name="home_tool_fakegps">Fake GPS</string>
+    <string name="home_tool_privatedns">Private DNS</string>
+    <string name="home_tool_fountains">Drinking fountains</string>
+    <string name="home_tool_speedtest">Speed test</string>
+    <string name="home_tool_downdetector">Downdetector</string>
+    <string name="home_tool_obd">Car diagnostics</string>
+
+    <!-- In-app update notice (UPD-003) -->
+    <string name="home_update_title">Able %1$s is available</string>
+    <string name="home_update_body_fallback">A new version is ready. Open Updates to see what changed and install it.</string>
+    <string name="home_update_action">Update</string>
+    <string name="home_update_later">Later</string>
+</resources>

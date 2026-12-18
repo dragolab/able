@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -133,7 +134,11 @@ fun SettingsScreen(
     onBack: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    /** UPD-003: opened from the Home notice or a notification: the update result stays at the top. */
+    pinUpdates: Boolean = false,
 ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(pinUpdates) { if (pinUpdates) listState.animateScrollToItem(0) }
     AbleDetailScaffold(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
@@ -142,19 +147,20 @@ fun SettingsScreen(
     ) { padding ->
         ReadableWidth {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = screenContentPadding(padding),
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
             ) {
                 // UPD-001: a known update or a running installation is shown first.
-                updateTopCard(state.updater, actions.updates)
+                updateTopCard(state.updater, actions.updates, pinned = pinUpdates)
                 appearanceSection(state, actions)
                 accessSection(state.access, actions)
                 privacySection(state, actions)
                 backupSection(state, actions)
                 homeLayoutSection(actions)
                 helpSection(actions)
-                updatesSection(state.updater, state.appVersion, actions.updates)
+                updatesSection(state.updater, state.appVersion, actions.updates, state.updateNotify, pinUpdates)
                 aboutSection(state, actions)
             }
         }

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Personalizza Home: trascina per riordinare e azioni rapide (HOME-002, 0.11) -->
+    <string name="home_customize_cards_header">Schede</string>
+    <string name="home_customize_cards_hint">Tieni premuta una scheda, o trascina la maniglia, per spostarla.</string>
+    <string name="home_customize_quick_header">Azioni rapide</string>
+    <string name="home_customize_quick_hint">Fino a %1$d strumenti. “Tutti gli strumenti” è sempre l\'ultimo riquadro.</string>
+    <string name="home_customize_quick_empty">Nessuna azione rapida. La scheda mostra solo “Tutti gli strumenti”.</string>
+    <string name="home_customize_quick_remove">Rimuovi %1$s dalle azioni rapide</string>
+    <string name="home_customize_quick_add">Aggiungi strumento</string>
+    <string name="home_customize_quick_full">Le azioni rapide sono al completo (%1$d su %1$d). Rimuovine una per aggiungerne un\'altra.</string>
+    <string name="home_customize_quick_picker_title">Aggiungi un\'azione rapida</string>
+    <string name="home_customize_quick_picker_none">Tutti gli strumenti sono già nelle azioni rapide.</string>
+    <string name="home_customize_quick_count">%1$d su %2$d</string>
+    <string name="home_tool_hotspot">Hotspot</string>
+    <string name="home_tool_memory">RAM e processi</string>
+    <string name="home_tool_activities">Avvio attività</string>
+    <string name="home_tool_shortcuts">Crea scorciatoie</string>
+    <string name="home_tool_shell">Shell comandi</string>
+    <string name="home_tool_applock">Blocco app</string>
+    <string name="home_tool_buttons">Scorciatoie tasti</string>
+    <string name="home_tool_fakegps">Fake GPS</string>
+    <string name="home_tool_privatedns">DNS privato</string>
+    <string name="home_tool_fountains">Fontanelle</string>
+    <string name="home_tool_speedtest">Test velocità</string>
+    <string name="home_tool_downdetector">Downdetector</string>
+    <string name="home_tool_obd">Diagnosi auto</string>
+
+    <!-- Avviso di aggiornamento in Able (UPD-003) -->
+    <string name="home_update_title">È disponibile Able %1$s</string>
+    <string name="home_update_body_fallback">È pronta una nuova versione. Apri Aggiornamenti per vedere le novità e installarla.</string>
+    <string name="home_update_action">Aggiorna</string>
+    <string name="home_update_later">Più tardi</string>
+</resources>

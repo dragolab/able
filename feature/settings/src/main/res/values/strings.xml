@@ -208,9 +208,9 @@
 
     <!-- Home layout -->
     <string name="settings_home_reset_title">Reset Home layout</string>
-    <string name="settings_home_reset_supporting">Restore the default card order and visibility</string>
+    <string name="settings_home_reset_supporting">Restore the default card order, visibility and quick actions</string>
     <string name="settings_home_reset_confirm_title">Reset Home layout?</string>
-    <string name="settings_home_reset_confirm_body">Card order and hidden cards return to the defaults. Other settings are not changed.</string>
+    <string name="settings_home_reset_confirm_body">Card order, hidden cards and quick actions return to the defaults. Other settings are not changed.</string>
     <string name="settings_home_reset_confirm_action">Reset</string>
     <string name="settings_home_reset_done">Home layout reset to default</string>
 
@@ -348,5 +348,7 @@
     <string name="settings_licenses_haze_name">Haze</string>
     <string name="settings_licenses_haze_detail">Background blur of the navigation bar · Apache License 2.0</string>
     <string name="settings_licenses_osm_name">osmdroid and OpenStreetMap</string>
+    <string name="settings_licenses_reorderable_name">Reorderable</string>
+    <string name="settings_licenses_reorderable_detail">Drag to reorder in Customize Home · Apache License 2.0</string>
     <string name="settings_licenses_osm_detail">Fake GPS map view · osmdroid Apache License 2.0 · map data © OpenStreetMap contributors (ODbL)</string>
 </resources>

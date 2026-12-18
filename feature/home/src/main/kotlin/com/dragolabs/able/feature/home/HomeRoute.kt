@@ -32,6 +32,12 @@ fun HomeRoute(
     modifier: Modifier = Modifier,
     /** Opens a tool from a Home card with its shared-element origin; defaults to [onOpenTool]. */
     onOpenToolFrom: (ToolId, String) -> Unit = { tool, _ -> onOpenTool(tool) },
+    /** UPD-003: newer Able release to announce on Home; null when none or hidden. */
+    updateNotice: HomeUpdateNotice? = null,
+    /** UPD-003: opens Settings → Updates. */
+    onOpenUpdates: () -> Unit = onOpenSettings,
+    /** UPD-003: "Later": hides the notice for this version. */
+    onDismissUpdate: (String) -> Unit = {},
 ) {
     val viewModel: HomeViewModel = viewModel(factory = ableViewModelFactory { HomeViewModel(it) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -87,8 +93,13 @@ fun HomeRoute(
             onOpenShortcutMaker = { onOpenTool(ToolId.SHORTCUT_MAKER) },
             onOpenToolFrom = onOpenToolFrom,
             onDismissFailures = viewModel::dismissFailures,
+            onMoveCardTo = viewModel::moveCardTo,
+            onSetQuickTools = viewModel::setQuickTools,
+            onOpenUpdates = onOpenUpdates,
+            onDismissUpdate = onDismissUpdate,
         ),
         modifier = modifier,
+        updateNotice = updateNotice,
     )
 }
 

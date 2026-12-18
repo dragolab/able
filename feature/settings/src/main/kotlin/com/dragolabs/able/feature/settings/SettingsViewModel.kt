@@ -25,6 +25,7 @@ import com.dragolabs.able.feature.settings.backup.ImportReport
 import com.dragolabs.able.feature.settings.backup.ParsedBackup
 import com.dragolabs.able.feature.settings.update.AppUpdater
 import com.dragolabs.able.feature.settings.update.AvailableUpdate
+import com.dragolabs.able.feature.settings.update.UpdateNotifyPolicy
 import com.dragolabs.able.feature.settings.update.UpdaterState
 import android.net.Uri
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,6 +99,8 @@ data class SettingsUiState(
     val message: SettingsMessage? = null,
     /** UPD-001: GitHub Releases check and install progress. */
     val updater: UpdaterState = UpdaterState(),
+    /** UPD-003: background check with a notification is on (user choice, permission, auto-check). */
+    val updateNotify: Boolean = false,
 )
 
 private data class LocalState(
@@ -143,6 +146,7 @@ class SettingsViewModel(
             importStage = l.importStage,
             message = l.message,
             updater = update,
+            updateNotify = UpdateNotifyPolicy.isEnabled(prefs, access.notifications),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(appVersion = appVersion))
 
@@ -219,6 +223,7 @@ class SettingsViewModel(
     fun resetHomeLayout() {
         viewModelScope.launch {
             homeLayout.resetToDefault()
+            preferences.resetHomeQuickTools()
             message(SettingsMessage.HomeLayoutReset)
         }
     }
@@ -326,6 +331,12 @@ class SettingsViewModel(
     fun checkForUpdates() = updater.check()
 
     fun setUpdateAutoCheck(enabled: Boolean) = updater.setAutoCheck(enabled)
+
+    /** UPD-003: the caller has already obtained the notification permission when [enabled]. */
+    fun setUpdateNotify(enabled: Boolean) = updater.setNotifyEnabled(enabled)
+
+    /** UPD-003: opened from the Home notice or a notification. */
+    fun showUpdateDetails() = updater.ensureReleaseDetails()
 
     fun downloadUpdate(update: AvailableUpdate) = updater.downloadAndInstall(update)
 

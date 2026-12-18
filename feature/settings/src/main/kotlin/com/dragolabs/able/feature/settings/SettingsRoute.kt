@@ -28,6 +28,11 @@ import com.dragolabs.able.core.capability.ShizukuConnectionState
 import com.dragolabs.able.core.data.ableViewModelFactory
 import com.dragolabs.able.core.designsystem.component.ConfirmationDialog
 import com.dragolabs.able.feature.settings.backup.BackupArchive
+import com.dragolabs.able.feature.settings.update.CheckState
+import com.dragolabs.able.feature.settings.update.UpdatesFocus
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import com.dragolabs.able.core.designsystem.component.AbleTextButton
 
 /**
  * Settings entry point (SET-001, SET-002, PRIV-001, CFG-001..007, ABOUT-001, UX-001). Owns Android
@@ -47,6 +52,10 @@ fun SettingsRoute(
     onOpenTour: (() -> Unit)? = null,
     onOpenTilesWidgets: (() -> Unit)? = null,
     onOpenLicenses: (() -> Unit)? = null,
+    /** UPD-003: set when opened from the Home update notice or the update notification. */
+    updatesFocus: UpdatesFocus? = null,
+    /** Called once [updatesFocus] has been handled, so it is not applied again. */
+    onUpdatesFocusConsumed: () -> Unit = {},
 ) {
     val viewModel: SettingsViewModel = viewModel(factory = ableViewModelFactory { SettingsViewModel.create(it) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,6 +66,32 @@ fun SettingsRoute(
     var confirmHomeReset by rememberSaveable { mutableStateOf(false) }
     var copyFallback by rememberSaveable { mutableStateOf<String?>(null) }
     var notificationRequestDenied by rememberSaveable { mutableStateOf(false) }
+    // UPD-003: the user turned on update notifications and the permission request is pending.
+    var enableNotifyAfterGrant by rememberSaveable { mutableStateOf(false) }
+    var showNotifyDenied by rememberSaveable { mutableStateOf(false) }
+    var pinUpdates by rememberSaveable { mutableStateOf(false) }
+    var downloadWhenKnown by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(updatesFocus) {
+        val focus = updatesFocus ?: return@LaunchedEffect
+        pinUpdates = true
+        downloadWhenKnown = focus == UpdatesFocus.DOWNLOAD
+        viewModel.showUpdateDetails()
+        onUpdatesFocusConsumed()
+    }
+    // "Download" from the notification: starts once the release details are known. Android
+    // still asks the user to confirm the installation.
+    LaunchedEffect(downloadWhenKnown, state.updater.check) {
+        if (!downloadWhenKnown) return@LaunchedEffect
+        when (val check = state.updater.check) {
+            is CheckState.Available -> {
+                downloadWhenKnown = false
+                viewModel.downloadUpdate(check.update)
+            }
+            CheckState.Idle, CheckState.Checking, is CheckState.KnownNewer -> Unit
+            else -> downloadWhenKnown = false
+        }
+    }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
@@ -71,6 +106,10 @@ fun SettingsRoute(
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) notificationRequestDenied = true
+        if (enableNotifyAfterGrant) {
+            enableNotifyAfterGrant = false
+            if (granted) viewModel.setUpdateNotify(true) else showNotifyDenied = true
+        }
         viewModel.refresh()
     }
 
@@ -161,6 +200,18 @@ fun SettingsRoute(
                 if (!opened) copyFallback = url
             },
             onDismissInstall = viewModel::dismissUpdateInstall,
+            // UPD-003: the permission is asked only here, when the user turns the switch on.
+            onNotifyChanged = { enabled ->
+                when {
+                    !enabled -> viewModel.setUpdateNotify(false)
+                    state.access.notifications -> viewModel.setUpdateNotify(true)
+                    notificationRequestDenied -> showNotifyDenied = true
+                    else -> {
+                        enableNotifyAfterGrant = true
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            },
         ),
     )
 
@@ -172,7 +223,36 @@ fun SettingsRoute(
         }
     }
 
-    SettingsScreen(state = state, actions = actions, onBack = onBack, snackbarHostState = snackbarHostState, modifier = modifier)
+    SettingsScreen(
+        state = state,
+        actions = actions,
+        onBack = onBack,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+        pinUpdates = pinUpdates,
+    )
+
+    if (showNotifyDenied) {
+        AlertDialog(
+            onDismissRequest = { showNotifyDenied = false },
+            title = { Text(stringResource(R.string.settings_updates_notify_denied_title)) },
+            text = { Text(stringResource(R.string.settings_updates_notify_denied_body)) },
+            confirmButton = {
+                AbleTextButton(
+                    onClick = {
+                        showNotifyDenied = false
+                        launch(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    },
+                ) { Text(stringResource(R.string.settings_updates_action_allow)) }
+            },
+            dismissButton = {
+                AbleTextButton(onClick = { showNotifyDenied = false }) { Text(stringResource(R.string.settings_action_close)) }
+            },
+        )
+    }
 
     state.exportDraft?.takeIf { !it.awaitingDestination }?.let { draft ->
         ExportDialog(

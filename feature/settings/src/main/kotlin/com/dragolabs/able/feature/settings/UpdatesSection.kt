@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
@@ -62,6 +63,8 @@ class UpdateActions(
     val onContinueInstall: (Intent) -> Unit = {},
     val onOpenPage: (String) -> Unit = {},
     val onDismissInstall: () -> Unit = {},
+    /** UPD-003: "Notify me about updates"; turning it on may ask for the notification permission. */
+    val onNotifyChanged: (Boolean) -> Unit = {},
 )
 
 /**
@@ -73,12 +76,22 @@ class UpdateActions(
 internal val UpdaterState.isProminent: Boolean
     get() = check is CheckState.KnownNewer && install == InstallState.Idle
 
-internal fun LazyListScope.updateTopCard(state: UpdaterState, actions: UpdateActions) {
-    if (!state.isProminent) return
+/** True when the Updates result should be at the top: opened from the Home notice or a notification. */
+private fun UpdaterState.showAtTop(pinned: Boolean): Boolean =
+    isProminent || (pinned && (check != CheckState.Idle || install != InstallState.Idle))
+
+internal fun LazyListScope.updateTopCard(state: UpdaterState, actions: UpdateActions, pinned: Boolean = false) {
+    if (!state.showAtTop(pinned)) return
     item(key = "update_top") { UpdateStatusCard(state, actions) }
 }
 
-internal fun LazyListScope.updatesSection(state: UpdaterState, appVersion: String, actions: UpdateActions) {
+internal fun LazyListScope.updatesSection(
+    state: UpdaterState,
+    appVersion: String,
+    actions: UpdateActions,
+    notifyEnabled: Boolean = false,
+    pinned: Boolean = false,
+) {
     header(R.string.settings_section_updates, help = R.string.settings_section_updates to R.string.settings_help_updates)
     item(key = "updates") {
         val context = LocalContext.current
@@ -124,9 +137,22 @@ internal fun LazyListScope.updatesSection(state: UpdaterState, appVersion: Strin
                     icon = Icons.Rounded.Update,
                 )
             }
+            item { shape ->
+                SwitchRow(
+                    title = stringResource(R.string.settings_updates_notify_title),
+                    checked = state.autoCheck && notifyEnabled,
+                    onCheckedChange = actions.onNotifyChanged,
+                    shape = shape,
+                    enabled = state.autoCheck,
+                    supportingText = stringResource(
+                        if (state.autoCheck) R.string.settings_updates_notify_supporting else R.string.settings_updates_notify_needs_auto,
+                    ),
+                    icon = Icons.Rounded.NotificationsActive,
+                )
+            }
         }
     }
-    if (!state.isProminent && (state.check != CheckState.Idle || state.install != InstallState.Idle)) {
+    if (!state.showAtTop(pinned) && (state.check != CheckState.Idle || state.install != InstallState.Idle)) {
         item(key = "updates_result") { UpdateStatusCard(state, actions) }
     }
 }
