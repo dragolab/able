@@ -1,17 +1,17 @@
 [
   {
-    "tag_name": "able-0.9.5-beta",
-    "name": "able-0.9.5-beta",
-    "body": "Able 0.9.5 beta.\n\n- Home-screen double tap now works exactly like the popular double-tap apps (200 ms window, ignored right after taps on icons/widgets, swipes and returning home), with a new Sensitivity setting in Screen lock.\n- Drinking fountains: the map loads reliably (one request at a time, cached by area, works offline with saved data), opens where you are and shows errors clearly.\n- Torch modes are never cut off; search opens with the keyboard ready; Downdetector asks for the service first; clearer labels, icons and accessibility names.\n\nUpdate from Settings → Updates, or install this APK over any earlier beta.",
+    "tag_name": "able-0.10-beta",
+    "name": "able-0.10-beta",
+    "body": "Able 0.10 beta (includes the 0.10, 0.11 and 0.12 roadmap).\n\n- New: Car diagnostics (OBD-II) with an ELM327 adapter over Bluetooth, BLE or Wi-Fi: fault codes from all control units (with verified clearing), freeze frame, readiness, live data and charts, dashboard and HUD, recordings, performance tests, trip computer, custom PIDs. Built from public standards; try the demo car without an adapter. Brand coding, DPF regeneration, service resets and actuator tests are not included.\n- Drinking fountains work offline: download the map of Italy once (1.1 MB, OpenStreetMap data refreshed weekly).\n- Double tap now also turns the screen off from the lock screen.\n- Storage and RAM show the same numbers everywhere; features that need Shizuku explain how to set it up; switches only where Able acts directly; battery profiles marked Preview.\n- Redesigned Apps list, Tools list with search, Torch and Speed test; buttons and messages never touch the navigation bar; reduced motion respected.\n\nUpdate from Settings → Updates, or install this APK over any earlier beta.",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-12-17T23:18:59Z",
-    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.9.5-beta",
+    "published_at": "2026-12-18T00:32:47Z",
+    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.10-beta",
     "assets": [
       {
-        "name": "able-0.9.5-beta.apk",
-        "size": 13272882,
-        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.9.5-beta/able-0.9.5-beta.apk",
+        "name": "able-0.10-beta.apk",
+        "size": 14128166,
+        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.10-beta/able-0.10-beta.apk",
         "content_type": "application/vnd.android.package-archive"
       }
     ]
