@@ -57,11 +57,14 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.Alignment
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
 import com.dragolabs.able.core.designsystem.component.LocalAbleBottomBarPadding
+import com.dragolabs.able.core.designsystem.theme.AbleSpacing
+import com.dragolabs.able.core.designsystem.theme.LocalAbleReducedMotion
 import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -152,8 +155,14 @@ fun AbleApp(
     val currentSection = backStack.lastOrNull { it.sectionIndex() != null }
         ?.sectionIndex()?.let { TopLevelDestination.entries[it] }
     // The bar is persistent (SHELL-001, revised 2026-11-23): the section that owns the current
-    // stack stays highlighted on every screen, including tools, Settings and Search.
-    val isSelected: (TopLevelDestination) -> Boolean = { currentSection == it }
+    // stack stays highlighted on its own screens and on the tools opened from it. Settings,
+    // Search and the screens reached from Settings belong to no section, so no destination is
+    // highlighted there (UX audit 2026-12, finding 4; revised 0.12).
+    val onShellScreen = currentDestination?.let { d ->
+        d.hasRoute<SettingsRoute>() || d.hasRoute<SearchRoute>() ||
+            d.hasRoute<TilesWidgetsRoute>() || d.hasRoute<LicensesRoute>()
+    } == true
+    val isSelected: (TopLevelDestination) -> Boolean = { !onShellScreen && currentSection == it }
     val showChrome = currentDestination?.hasRoute<OnboardingRoute>() != true &&
         currentDestination?.hasRoute<TourRoute>() != true
 
@@ -245,7 +254,7 @@ fun AbleApp(
                         state = railState,
                         header = {
                             AbleIconButton(
-                                modifier = Modifier.padding(start = 24.dp),
+                                modifier = Modifier.padding(start = AbleSpacing.xl),
                                 onClick = {
                                     scope.launch {
                                         if (railState.targetValue == WideNavigationRailValue.Expanded) railState.collapse()
@@ -328,7 +337,9 @@ private fun AbleNavHost(
     // navigation-compose seeks the same transitions from the predictive back gesture.
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val motion = remember(spatial, effects) { AbleNavMotion(spatial, effects) }
+    // Reduced motion (theme-level, see LocalAbleReducedMotion): every transition is instant.
+    val reducedMotion = LocalAbleReducedMotion.current
+    val motion = remember(spatial, effects, reducedMotion) { AbleNavMotion(spatial, effects, reducedMotion) }
     // The shared-element overlay and the section slides stay inside the NavHost area, so the
     // bottom bar / rail never moves or gets covered during a transition.
     SharedTransitionLayout(modifier = modifier.clipToBounds()) {
@@ -458,8 +469,9 @@ private inline fun <reified T : Any> NavGraphBuilder.ableComposable(
                 content(entry)
             } else {
                 val scrimColor = MaterialTheme.colorScheme.scrim
+                val reducedMotion = LocalAbleReducedMotion.current
                 val scrim = transition.animateFloat(
-                    transitionSpec = { SectionScrimSpec },
+                    transitionSpec = { if (reducedMotion) snap() else SectionScrimSpec },
                     label = "sectionScrim",
                 ) { state ->
                     val cardOpen = state != EnterExitState.Visible &&
@@ -508,11 +520,13 @@ private fun NavHostController.navigateToSection(route: Any) {
  * - section ↔ tool opened from one of its cards: the card's shared bounds do the app-open/close
  *   motion; the NavHost runs no competing slide/scale (the section is only dimmed);
  * - anything else: forward/back slide with fade.
- * With "Remove animations" (animator duration scale 0) everything is instant.
+ * With reduced motion ("Remove animations", animator duration scale 0; [LocalAbleReducedMotion])
+ * everything is instant.
  */
 private class AbleNavMotion(
     private val spatial: FiniteAnimationSpec<IntOffset>,
     private val effects: FiniteAnimationSpec<Float>,
+    private val reducedMotion: Boolean,
 ) {
     private val sectionSpring = spring(
         dampingRatio = 0.78f,
@@ -524,7 +538,7 @@ private class AbleNavMotion(
     private val sectionFadeOut = tween<Float>(durationMillis = 110, easing = FastOutLinearInEasing)
 
     fun enter(initial: NavBackStackEntry, target: NavBackStackEntry, pop: Boolean): EnterTransition {
-        if (!ValueAnimator.areAnimatorsEnabled()) return EnterTransition.None
+        if (reducedMotion || !ValueAnimator.areAnimatorsEnabled()) return EnterTransition.None
         val from = initial.sectionIndex()
         val to = target.sectionIndex()
         return when {
@@ -550,7 +564,7 @@ private class AbleNavMotion(
     }
 
     fun exit(initial: NavBackStackEntry, target: NavBackStackEntry, pop: Boolean): ExitTransition {
-        if (!ValueAnimator.areAnimatorsEnabled()) return ExitTransition.None
+        if (reducedMotion || !ValueAnimator.areAnimatorsEnabled()) return ExitTransition.None
         val from = initial.sectionIndex()
         val to = target.sectionIndex()
         return when {
@@ -618,7 +632,7 @@ private fun TvShell(
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .padding(12.dp),
+                        .padding(AbleSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.CenterVertically),
                 ) {
                     TopLevelDestination.entries.forEach { destination ->
@@ -643,7 +657,7 @@ private fun TvShell(
             },
         ) {
             // Content keeps the Material 3 Expressive theme; only the drawer uses TV components.
-            Box(Modifier.fillMaxSize().padding(start = 8.dp)) { content() }
+            Box(Modifier.fillMaxSize().padding(start = AbleSpacing.sm)) { content() }
         }
     }
 }

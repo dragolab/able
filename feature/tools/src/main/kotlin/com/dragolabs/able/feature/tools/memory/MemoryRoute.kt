@@ -1,6 +1,9 @@
 package com.dragolabs.able.feature.tools.memory
 
-import android.text.format.Formatter
+import com.dragolabs.able.core.data.CapacityMath
+import com.dragolabs.able.core.designsystem.component.ActionRow
+import com.dragolabs.able.core.designsystem.component.ListGroup
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredBanner
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,7 +89,7 @@ fun MemoryRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel: MemoryViewModel = viewModel(
         factory = ableViewModelFactory { container ->
             MemoryViewModel(
-                source = MemoryDataSource(container.appContext, container.shizuku),
+                source = MemoryDataSource(container.appContext, container.shizuku, container.ram),
                 shizuku = container.shizuku,
                 actionLog = container.actionLog,
                 logScope = container.applicationScope,
@@ -173,7 +176,7 @@ fun MemoryScreen(
             SelectionActionBar(
                 visible = selectedCount > 0 || (state.progress != null && state.progress.total > 1),
                 title = pluralStringResource(R.plurals.memory_selected_count, selectedCount, selectedCount),
-                supportingText = stringResource(R.string.memory_selected_rss, Formatter.formatShortFileSize(context, selectedRss)),
+                supportingText = stringResource(R.string.memory_selected_rss, CapacityMath.formatBytes(selectedRss)),
                 actionLabel = stringResource(R.string.memory_action_force_stop),
                 actionIcon = Icons.Rounded.StopCircle,
                 onAction = onStopSelected,
@@ -207,17 +210,24 @@ fun MemoryScreen(
                 }
                 if (!state.shizukuReady) {
                     item(key = "noshizuku") {
-                        StatusBanner(
-                            level = StatusLevel.INFO,
-                            title = stringResource(R.string.memory_no_shizuku_title),
-                            message = stringResource(R.string.memory_no_shizuku_message),
-                            actionLabel = stringResource(
-                                if (state.shizuku == ShizukuConnectionState.NOT_AVAILABLE) DsR.string.alert_open_shizuku else DsR.string.alert_authorize,
-                            ),
-                            onAction = onShizukuAction,
-                            secondaryActionLabel = stringResource(R.string.memory_running_services),
-                            onSecondaryAction = onOpenRunningServices,
+                        ShizukuRequiredBanner(
+                            state = state.shizuku,
+                            reason = stringResource(R.string.memory_shizuku_reason),
+                            onCheckAgain = onRefresh,
                         )
+                    }
+                    item(key = "running_services") {
+                        ListGroup {
+                            item { shape ->
+                                ActionRow(
+                                    title = stringResource(R.string.memory_running_services),
+                                    supportingText = stringResource(R.string.memory_running_services_hint),
+                                    shape = shape,
+                                    icon = Icons.Rounded.Memory,
+                                    onClick = onOpenRunningServices,
+                                )
+                            }
+                        }
                     }
                     return@LazyColumn
                 }
@@ -344,9 +354,9 @@ private fun RamHeroCard(ram: RamSummary?) {
             Text(stringResource(R.string.memory_summary_unavailable), style = MaterialTheme.typography.bodyMedium)
             return@AbleCard
         }
-        val used = Formatter.formatShortFileSize(context, ram.usedBytes)
-        val total = Formatter.formatShortFileSize(context, ram.totalBytes)
-        val available = Formatter.formatShortFileSize(context, ram.availableBytes)
+        val used = CapacityMath.formatBytes(ram.usedBytes)
+        val total = CapacityMath.formatBytes(ram.totalBytes)
+        val available = CapacityMath.formatBytes(ram.availableBytes)
         val description = stringResource(R.string.memory_chart_description, used, total, ram.usedPercent, available)
         Row(
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
@@ -372,7 +382,7 @@ private fun RamHeroCard(ram: RamSummary?) {
             }
         }
         Text(
-            stringResource(R.string.memory_threshold, Formatter.formatShortFileSize(context, ram.thresholdBytes)),
+            stringResource(R.string.memory_threshold, CapacityMath.formatBytes(ram.thresholdBytes)),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = AbleSpacing.sm),
         )
@@ -382,8 +392,8 @@ private fun RamHeroCard(ram: RamSummary?) {
             if (swapTotal != null && swapUsed != null && swapTotal > 0) {
                 stringResource(
                     R.string.memory_swap_value,
-                    Formatter.formatShortFileSize(context, swapUsed),
-                    Formatter.formatShortFileSize(context, swapTotal),
+                    CapacityMath.formatBytes(swapUsed),
+                    CapacityMath.formatBytes(swapTotal),
                 )
             } else if (swapTotal == 0L) {
                 stringResource(R.string.memory_swap_none)
@@ -410,7 +420,7 @@ private fun RunningAppRow(
     val context = LocalContext.current
     val haptics = rememberAbleHaptics()
     var menuOpen by rememberSaveable(app.key) { mutableStateOf(false) }
-    val size = Formatter.formatShortFileSize(context, app.rssBytes)
+    val size = CapacityMath.formatBytes(app.rssBytes)
     val details = buildList {
         add(stringResource(R.string.memory_app_size, size))
         add(pluralStringResource(R.plurals.memory_processes, app.processCount, app.processCount))

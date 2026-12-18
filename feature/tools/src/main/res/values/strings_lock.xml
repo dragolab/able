@@ -24,12 +24,12 @@
     <string name="lock_step2_needs_service">Turn on the Accessibility service first.</string>
 
     <string name="lock_option_lock_screen_title">Lock screen</string>
-    <string name="lock_option_lock_screen_summary">Double tap empty space in the upper part of the lock screen.</string>
+    <string name="lock_option_lock_screen_summary">Double tap the lock screen to turn the screen off.</string>
     <string name="lock_recognition_unknown">Lock the phone and wake it to check that the lock screen is recognised.</string>
     <string name="lock_recognition_ok">The lock screen was recognised the last time it was shown.</string>
     <string name="lock_recognition_failed">The lock screen was not recognised last time: double tap may not work there on this device or Android version.</string>
     <string name="lock_help_lock_screen_title">Double tap on the lock screen</string>
-    <string name="lock_help_lock_screen_text">While the lock screen is showing, Able places an invisible area over its upper two thirds (clock and notifications). Two taps on empty space turn off the screen. Taps on buttons and notifications are passed on, and swipes are replayed so you can still unlock or open the shade.\n\nThe area is disabled automatically when the notification shade, PIN, pattern or password screen is visible, or when Able cannot recognise the lock screen. It never covers the fingerprint sensor or the bottom shortcuts.\n\nLimits: long presses and some animations on the lock screen may feel different. Recognition depends on the system interface and may stop working after an update.\n\nHow to turn it off: switch this option off, or turn off the Accessibility service.</string>
+    <string name="lock_help_lock_screen_text">While the lock screen is shown, two quick taps turn the screen off, with the same logic and Sensitivity as the home screen. Able never holds or replays your touches: notifications, shortcuts and unlocking work as usual.\n\nDouble taps are ignored over the PIN, pattern or password pad, with quick settings open, and for a moment after a tap on a notification or button.\n\nNothing you touch is stored or sent. To turn it off: switch this option off.</string>
 
     <string name="lock_option_home_title">Home screen widget (recommended)</string>
     <string name="lock_home_none">No widget placed yet.</string>

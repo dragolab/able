@@ -4,10 +4,10 @@
     <string name="whats_new_ok">Ho capito</string>
     <string name="whats_new_full_notes">Note complete</string>
     <string-array name="whats_new_items">
-        <item>Il doppio tocco sulla Home ora funziona esattamente come le app di doppio tocco più diffuse, con la nuova opzione Sensibilità (strumento Blocco schermo).</item>
-        <item>Fontanelle: la mappa si carica in modo affidabile, si apre dove sei, conserva i dati offline e mostra gli errori in modo chiaro.</item>
-        <item>Le modalità della Torcia non vengono più tagliate, anche con testo grande.</item>
-        <item>La Ricerca si apre con la tastiera pronta; Downdetector chiede prima il servizio.</item>
-        <item>Etichette, icone e nomi per l\'accessibilità più chiari in tutta l\'app.</item>
+        <item>Novità: Diagnosi auto (OBD-II) con adattatore ELM327 via Bluetooth, BLE o Wi-Fi: codici di errore di tutte le centraline, dati in tempo reale, cruscotto e HUD, registrazioni, prestazioni e computer di bordo. Prova l\'auto demo senza adattatore.</item>
+        <item>Le fontanelle funzionano offline: scarica una volta la mappa d\'Italia (1,1 MB) per risultati istantanei.</item>
+        <item>Il doppio tocco ora spegne lo schermo anche dalla schermata di blocco.</item>
+        <item>Spazio di archiviazione e RAM mostrano gli stessi numeri ovunque; le funzioni che richiedono Shizuku spiegano come configurarlo.</item>
+        <item>Nuovo design per elenco App, Strumenti con ricerca, Torcia e Test velocità; pulsanti e messaggi non toccano mai la barra di navigazione.</item>
     </string-array>
 </resources>

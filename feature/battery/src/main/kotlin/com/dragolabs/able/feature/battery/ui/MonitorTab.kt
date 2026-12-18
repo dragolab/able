@@ -1,5 +1,9 @@
 package com.dragolabs.able.feature.battery.ui
 
+import androidx.compose.foundation.layout.RowScope
+import com.dragolabs.able.core.designsystem.component.AbleButton
+import com.dragolabs.able.feature.battery.domain.directedCurrent
+import com.dragolabs.able.feature.battery.domain.CurrentDirection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -234,21 +238,14 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
             StatusPill(text = stateLabel(status), level = StatusLevel.INFO)
         },
     ) {
-        // One big toggle: the label says what a tap does.
+        // One big button whose label says what a tap does. Start is a filled primary button and
+        // Stop a tonal one: the unchecked toggle had a 1.05:1 container contrast (UI/UX audit 2026-12).
         val buttonHeight = 56.dp
-        AbleToggleButton(
-            checked = state.running,
-            onCheckedChange = { on ->
-                haptics.toggle(on)
-                onEvent(if (on) BatteryEvent.StartMonitor else BatteryEvent.StopMonitor)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = buttonHeight)
-                .focusRing(),
-            shapes = ToggleButtonDefaults.shapesFor(buttonHeight),
-            haptic = AbleHaptic.None,
-        ) {
+        val buttonModifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = buttonHeight)
+            .focusRing()
+        val buttonContent: @Composable RowScope.() -> Unit = {
             Icon(
                 if (state.running) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
                 contentDescription = null,
@@ -260,20 +257,50 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
                 modifier = Modifier.padding(start = AbleSpacing.sm),
             )
         }
+        if (state.running) {
+            AbleFilledTonalButton(
+                onClick = { haptics.toggle(false); onEvent(BatteryEvent.StopMonitor) },
+                modifier = buttonModifier,
+                haptic = AbleHaptic.None,
+                content = buttonContent,
+            )
+        } else {
+            AbleButton(
+                onClick = { haptics.toggle(true); onEvent(BatteryEvent.StartMonitor) },
+                modifier = buttonModifier,
+                haptic = AbleHaptic.None,
+                content = buttonContent,
+            )
+        }
         if (!state.running) {
             SupportingText(stringResource(R.string.battery_monitor_off_hint))
         }
 
-        val currentMa = status.currentMicroAmperes?.let { abs(it) / 1000 }
-        val power = status.powerMilliWatts?.let { stringResource(R.string.battery_w_estimate, BatteryFormat.decimal(it / 1000f, 2)) }
+        // Current with an explicit direction; hidden when Android's state does not say where it goes.
+        val current = directedCurrent(status)
+        val power = status.powerMilliWatts?.takeIf { current != null }
+            ?.let { stringResource(R.string.battery_w_estimate, BatteryFormat.decimal(it / 1000f, 2)) }
         val today = state.screenToday
         val notRecorded = stringResource(R.string.battery_not_recorded)
         val metrics = buildList {
             add(
                 Metric(
-                    label = stringResource(if (status.isCharging) R.string.battery_live_charging_current else R.string.battery_live_current_label),
-                    value = currentMa?.let { stringResource(R.string.battery_ma_value, it) } ?: unavailable(),
-                    supporting = power ?: stringResource(R.string.battery_estimate),
+                    label = stringResource(R.string.battery_live_battery_current),
+                    value = when {
+                        current == null -> stringResource(R.string.battery_value_dash)
+                        current.direction == CurrentDirection.INTO_BATTERY -> stringResource(R.string.battery_ma_into, current.milliAmperes)
+                        else -> stringResource(R.string.battery_ma_from, current.milliAmperes)
+                    },
+                    supporting = when {
+                        current == null && status.currentMicroAmperes == null -> unavailable()
+                        current == null -> stringResource(R.string.battery_current_unreliable)
+                        else -> listOfNotNull(
+                            stringResource(
+                                if (current.direction == CurrentDirection.INTO_BATTERY) R.string.battery_flow_charging else R.string.battery_flow_from_battery,
+                            ),
+                            power,
+                        ).joinToString(" · ")
+                    },
                 ),
             )
             add(

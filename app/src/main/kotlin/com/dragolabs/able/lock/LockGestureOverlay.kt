@@ -76,7 +76,7 @@ internal class LockGestureOverlay(
 
     fun refresh() {
         config = settings.read()
-        if (!config.lockScreenEnabled && !config.statusBarEnabled) {
+        if (!config.statusBarEnabled) {
             remove()
             return
         }
@@ -91,11 +91,10 @@ internal class LockGestureOverlay(
             lockSessionRecognised = false
             detector.reset()
             handler.removeCallbacks(recognitionCheck)
-            if (showingKeyguard && config.lockScreenEnabled) handler.postDelayed(recognitionCheck, RECOGNITION_GRACE_MS)
+            // Lock screen double tap moved to HomeDoubleTapController (reference-app watcher, 2026-12-18).
         }
 
         val newMode = when {
-            locked && config.lockScreenEnabled -> Mode.LOCK_SCREEN
             !locked && config.statusBarEnabled -> Mode.STATUS_BAR
             else -> Mode.HIDDEN
         }

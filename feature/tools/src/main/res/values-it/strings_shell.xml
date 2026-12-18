@@ -9,6 +9,7 @@
     <string name="shell_shizuku_permission">Autorizza Able in Shizuku per eseguire i comandi shell che digiti. Nulla viene eseguito finché non tocchi Esegui.</string>
     <string name="shell_shizuku_authorize">Autorizza</string>
     <string name="shell_shizuku_open">Apri Shizuku</string>
+    <string name="shell_shizuku_reason">La shell esegue i comandi come utente shell di Android, che solo Shizuku può fornire.</string>
     <string name="shell_shizuku_check_again">Controlla di nuovo</string>
     <string name="shell_shizuku_not_installed">Shizuku non è installato o non è stato possibile aprirlo.</string>
     <string name="shell_shizuku_lost">Shizuku non è più connesso. Il comando non è stato eseguito.</string>

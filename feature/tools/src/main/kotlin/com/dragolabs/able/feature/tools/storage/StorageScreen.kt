@@ -1,11 +1,11 @@
 package com.dragolabs.able.feature.tools.storage
 
+import com.dragolabs.able.core.data.CapacityMath
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.storage.StorageManager
 import android.provider.Settings
-import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -82,7 +82,7 @@ fun StorageRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel: StorageViewModel = viewModel(
         factory = ableViewModelFactory { container ->
             val appContext = container.appContext
-            val stats = StorageStatsSource(appContext, container.permissions)
+            val stats = StorageStatsSource(appContext, container.permissions, container.storage)
             StorageViewModel(
                 scanner = StorageScanner(appContext),
                 stats = stats,
@@ -90,7 +90,7 @@ fun StorageRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 shizuku = container.shizuku,
                 actionLog = container.actionLog,
                 logScope = container.applicationScope,
-                formatBytes = { Formatter.formatShortFileSize(appContext, it) },
+                formatBytes = { CapacityMath.formatBytes(it) },
                 describe = { it.resolve(appContext) },
             )
         },
@@ -224,7 +224,7 @@ private fun StorageSelectionBars(state: StorageUiState, actions: StorageActions)
         SelectionActionBar(
             visible = appCount > 0 && state.shizukuReady,
             title = pluralStringResource(R.plurals.storage_selected_apps, appCount, appCount),
-            supportingText = stringResource(R.string.storage_selected_apps_cache, Formatter.formatShortFileSize(context, state.selectedAppsCacheBytes)),
+            supportingText = stringResource(R.string.storage_selected_apps_cache, CapacityMath.formatBytes(state.selectedAppsCacheBytes)),
             actionLabel = stringResource(R.string.storage_clear_cache_action),
             actionIcon = Icons.Rounded.CleaningServices,
             onAction = actions.onClearSelectedApps,
@@ -238,7 +238,7 @@ private fun StorageSelectionBars(state: StorageUiState, actions: StorageActions)
         SelectionActionBar(
             visible = fileCount > 0,
             title = pluralStringResource(R.plurals.storage_selected_files, fileCount, fileCount),
-            supportingText = stringResource(R.string.storage_selected_total, Formatter.formatShortFileSize(context, state.selectedBytes)),
+            supportingText = stringResource(R.string.storage_selected_total, CapacityMath.formatBytes(state.selectedBytes)),
             actionLabel = stringResource(R.string.storage_delete_action),
             actionIcon = Icons.Rounded.Delete,
             onAction = actions.onDelete,
@@ -340,7 +340,7 @@ private fun StorageDialogs(state: StorageUiState, actions: StorageActions) {
             title = stringResource(R.string.tools_storage_confirm_title, state.selected.size),
             message = stringResource(
                 R.string.tools_storage_confirm_message,
-                Formatter.formatShortFileSize(context, state.selectedBytes),
+                CapacityMath.formatBytes(state.selectedBytes),
                 (state.source as? StorageSource.Folder)?.name.orEmpty(),
             ),
             confirmLabel = stringResource(DsR.string.ds_delete),
@@ -363,7 +363,7 @@ private fun StorageDialogs(state: StorageUiState, actions: StorageActions) {
     if (state.confirmAppClear) {
         ConfirmationDialog(
             title = stringResource(R.string.storage_apps_confirm_title, state.selectedApps.size),
-            message = stringResource(R.string.storage_apps_confirm_message, Formatter.formatShortFileSize(context, state.selectedAppsCacheBytes)),
+            message = stringResource(R.string.storage_apps_confirm_message, CapacityMath.formatBytes(state.selectedAppsCacheBytes)),
             confirmLabel = stringResource(DsR.string.ds_confirm),
             onConfirm = actions.onConfirmClearApps,
             onDismiss = actions.onDismissCleanupDialog,
@@ -377,7 +377,7 @@ private fun LazyListScope.overviewItems(state: StorageUiState, actions: StorageA
     val breakdown = state.breakdown
     when {
         breakdown != null -> {
-            item(key = "hero") { StorageHeroCard(breakdown) }
+            item(key = "hero") { StorageHeroCard(breakdown, updatedAtEpochMs = state.overviewUpdatedAtEpochMs) }
             item(key = "breakdown") {
                 StorageBreakdownCard(
                     breakdown = breakdown,

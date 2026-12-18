@@ -1,6 +1,7 @@
 package com.dragolabs.able.feature.tools.fountains
 
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.Accessible
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Refresh
@@ -32,6 +35,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,11 +46,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalFloatingToolbar
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -59,6 +68,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dragolabs.able.core.designsystem.component.AbleButton
 import com.dragolabs.able.core.designsystem.component.AbleButtonFlow
+import com.dragolabs.able.core.designsystem.component.AbleCard
+import com.dragolabs.able.core.designsystem.component.ConfirmationDialog
 import com.dragolabs.able.core.designsystem.component.AbleFilterChip
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
 import com.dragolabs.able.core.designsystem.component.AbleOutlinedButton
@@ -93,6 +104,10 @@ internal class FountainsEvents(
     val onNavigate: (Fountain) -> Unit,
     val onShare: (Fountain) -> Unit,
     val onOpenOsm: (Fountain) -> Unit,
+    val onDownloadDataset: () -> Unit,
+    val onDismissDataset: () -> Unit,
+    val onOfferDataset: () -> Unit,
+    val onRemoveDataset: () -> Unit,
 )
 
 /** Peek content: drag handle, title row, status line (with Retry) and the filter row. */
@@ -120,10 +135,14 @@ internal fun FountainsScreen(
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
     )
 
+    // The offline-data card sits at the top of the sheet: the peek grows by its height while shown.
+    var cardHeight by remember { mutableStateOf(0.dp) }
+    val peekCard = if (state.offline.showCard && state.selected == null) cardHeight else 0.dp
+
     BottomSheetScaffold(
         modifier = modifier,
         scaffoldState = sheetState,
-        sheetPeekHeight = SheetPeekContentHeight + bottomInset,
+        sheetPeekHeight = SheetPeekContentHeight + peekCard + bottomInset,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -142,7 +161,7 @@ internal fun FountainsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             )
         },
-        sheetContent = { FountainsSheet(state, events, bottomInset) },
+        sheetContent = { FountainsSheet(state, events, bottomInset, onCardHeight = { cardHeight = it }) },
     ) { padding ->
         Box(
             Modifier
@@ -202,12 +221,17 @@ internal fun FountainsScreen(
                     }
                 }
                 // Fixed control: progress is shown in the sheet, so the button never changes shape.
+                // With the offline dataset this is "Update this area" (Overpass, laid over the dataset).
+                val dataset = state.source == FountainsSource.DATASET
                 AbleIconButton(
                     onClick = events.onRefresh,
-                    enabled = state.status != AreaStatus.ZOOM_IN,
+                    enabled = if (dataset) !state.areaUpdating else state.status != AreaStatus.ZOOM_IN,
                     modifier = Modifier.focusRing(),
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.fountains_refresh))
+                    Icon(
+                        Icons.Rounded.Refresh,
+                        contentDescription = stringResource(if (dataset) R.string.fountains_update_area else R.string.fountains_refresh),
+                    )
                 }
                 AbleIconButton(onClick = mapHandle::zoomIn, modifier = Modifier.focusRing()) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.fountains_zoom_in))
@@ -223,7 +247,8 @@ internal fun FountainsScreen(
 // region Sheet
 
 @Composable
-private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bottomInset: Dp) {
+private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bottomInset: Dp, onCardHeight: (Dp) -> Unit) {
+    val density = LocalDensity.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -236,6 +261,13 @@ private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bot
         if (selected != null) {
             FountainDetail(selected, state.originIsUser, events)
         } else {
+            if (state.offline.showCard) {
+                DatasetCard(
+                    offline = state.offline,
+                    events = events,
+                    modifier = Modifier.onSizeChanged { with(density) { onCardHeight(it.height.toDp() + AbleSpacing.md) } },
+                )
+            }
             SheetHeader(state, events)
             Filters(state.filters, events)
             FetchedAt(state)
@@ -250,6 +282,7 @@ private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bot
                 )
             }
             NearestList(state, events)
+            OfflineDataSection(state.offline, events)
         }
     }
 }
@@ -264,10 +297,18 @@ private fun SheetHeader(state: FountainsUiState, events: FountainsEvents) {
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
-            if (state.status == AreaStatus.LOADING) InlineLoading(Modifier.size(24.dp))
+            if (state.status == AreaStatus.LOADING || state.areaUpdating) InlineLoading(Modifier.size(24.dp))
         }
-        val error = state.status in ErrorStates
-        val statusText = when (state.status) {
+        val dataset = state.source == FountainsSource.DATASET
+        val error = !dataset && state.status in ErrorStates
+        val statusText = if (dataset) {
+            if (state.areaUpdating) {
+                stringResource(R.string.fountains_status_updating_area)
+            } else {
+                pluralStringResource(R.plurals.fountains_count, state.visibleTotal, state.visibleTotal) +
+                    " · " + stringResource(if (state.originIsUser) R.string.fountains_from_you else R.string.fountains_from_center)
+            }
+        } else when (state.status) {
             AreaStatus.LOADING -> stringResource(R.string.fountains_status_loading)
             AreaStatus.WAITING -> stringResource(R.string.fountains_status_waiting)
             AreaStatus.ZOOM_IN -> stringResource(R.string.fountains_zoom_title)
@@ -279,7 +320,7 @@ private fun SheetHeader(state: FountainsUiState, events: FountainsEvents) {
                     " · " + stringResource(if (state.originIsUser) R.string.fountains_from_you else R.string.fountains_from_center)
         }
         // Older saved copies shown because the network failed: say so in the same announced line.
-        val staleNote = state.fetchedAtMs?.takeIf { state.stale && state.fountains.isNotEmpty() }?.let { at ->
+        val staleNote = state.fetchedAtMs?.takeIf { !dataset && state.stale && state.fountains.isNotEmpty() }?.let { at ->
             stringResource(
                 R.string.fountains_data_from,
                 DateUtils.formatDateTime(LocalContext.current, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH),
@@ -310,6 +351,19 @@ private fun SheetHeader(state: FountainsUiState, events: FountainsEvents) {
 /** Download time of fresh data, below the peek area (the stale case is in the status line). */
 @Composable
 private fun FetchedAt(state: FountainsUiState) {
+    if (state.source == FountainsSource.DATASET) {
+        val date = state.fetchedAtMs?.let {
+            DateUtils.formatDateTime(LocalContext.current, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH)
+        }
+        val base = if (date != null) stringResource(R.string.fountains_dataset_data_of, date) else stringResource(R.string.fountains_dataset_source)
+        val updated = state.updatedCells.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.fountains_updated_cells, it, it) }
+        Text(
+            if (updated != null) "$base · $updated" else base,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
     val at = state.fetchedAtMs ?: return
     if (state.stale || state.fountains.isEmpty()) return
     val relative = DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
@@ -342,6 +396,27 @@ private fun Filters(filters: FountainFilters, events: FountainsEvents) {
 
 @Composable
 private fun AreaBanner(state: FountainsUiState, events: FountainsEvents) {
+    if (state.source == FountainsSource.DATASET) {
+        when {
+            state.areaUpdating -> Unit
+            state.visibleTotal == 0 && state.filters.active -> StatusBanner(
+                level = StatusLevel.INFO,
+                title = stringResource(R.string.fountains_empty_filtered_title),
+                message = stringResource(R.string.fountains_empty_filtered_text),
+                actionLabel = stringResource(R.string.fountains_filters_clear),
+                onAction = { events.onBottleOnly(false); events.onWheelchairOnly(false) },
+            )
+            state.visibleTotal == 0 && state.nearest.isEmpty() -> StatusBanner(
+                level = StatusLevel.INFO,
+                title = stringResource(R.string.fountains_empty_title),
+                message = stringResource(R.string.fountains_dataset_empty_text),
+                actionLabel = stringResource(R.string.fountains_update_area),
+                onAction = events.onRefresh,
+            )
+            else -> Unit
+        }
+        return
+    }
     when (state.status) {
         AreaStatus.ZOOM_IN -> StatusBanner(
             level = StatusLevel.INFO,
@@ -402,6 +477,127 @@ private fun NearestList(state: FountainsUiState, events: FountainsEvents) {
                 )
             }
         }
+    }
+}
+
+/** First-download / update offer, download progress and download errors (ADR-056). */
+@Composable
+private fun DatasetCard(offline: OfflineDataState, events: FountainsEvents, modifier: Modifier = Modifier) {
+    val info = offline.offer ?: return
+    val context = LocalContext.current
+    val size = Formatter.formatShortFileSize(context, info.size)
+    val country = Locale("", info.country).getDisplayCountry(Locale.getDefault()).ifBlank { info.name ?: info.country }
+    when {
+        offline.downloading -> AbleCard(
+            modifier = modifier,
+            title = stringResource(R.string.fountains_dataset_downloading, country),
+            icon = Icons.Rounded.Download,
+        ) {
+            val progress = offline.progress
+            if (progress != null) {
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            } else {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            Text(
+                stringResource(
+                    R.string.fountains_dataset_progress,
+                    Formatter.formatShortFileSize(context, offline.downloadedBytes),
+                    size,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        offline.error != null -> StatusBanner(
+            modifier = modifier,
+            level = StatusLevel.WARNING,
+            title = stringResource(R.string.fountains_dataset_error_title),
+            message = stringResource(
+                when (offline.error) {
+                    DatasetError.OFFLINE -> R.string.fountains_dataset_error_offline
+                    DatasetError.CORRUPT -> R.string.fountains_dataset_error_corrupt
+                    DatasetError.NO_SPACE -> R.string.fountains_dataset_error_space
+                    DatasetError.FAILED -> R.string.fountains_dataset_error_failed
+                },
+            ),
+            actionLabel = stringResource(R.string.fountains_retry),
+            onAction = events.onDownloadDataset,
+            secondaryActionLabel = stringResource(R.string.fountains_dataset_not_now),
+            onSecondaryAction = events.onDismissDataset,
+        )
+        else -> StatusBanner(
+            modifier = modifier,
+            level = StatusLevel.INFO,
+            title = stringResource(
+                if (offline.offerIsUpdate) R.string.fountains_dataset_update_title else R.string.fountains_dataset_offer_title,
+                country,
+                size,
+            ),
+            message = stringResource(
+                if (offline.offerIsUpdate) R.string.fountains_dataset_update_text else R.string.fountains_dataset_offer_text,
+            ),
+            actionLabel = stringResource(R.string.fountains_dataset_download),
+            onAction = events.onDownloadDataset,
+            secondaryActionLabel = stringResource(R.string.fountains_dataset_not_now),
+            onSecondaryAction = events.onDismissDataset,
+        )
+    }
+}
+
+/** "Offline map" row: what is installed (with Remove), or a way back to the offer after "Not now". */
+@Composable
+private fun OfflineDataSection(offline: OfflineDataState, events: FountainsEvents) {
+    val installed = offline.installed
+    if (installed == null && (offline.showCard || !offline.declined)) return
+    var confirmRemove by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    SectionHeader(stringResource(R.string.fountains_dataset_section))
+    ListGroup {
+        item { shape ->
+            if (installed != null) {
+                val country = Locale("", installed.country).getDisplayCountry(Locale.getDefault())
+                val date = installed.dataTimeMs?.let {
+                    DateUtils.formatDateTime(context, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH)
+                } ?: "?"
+                ActionRow(
+                    title = stringResource(R.string.fountains_dataset_installed_title, country),
+                    supportingText = stringResource(
+                        R.string.fountains_dataset_installed_text,
+                        date,
+                        Formatter.formatShortFileSize(context, installed.size),
+                    ),
+                    icon = Icons.Rounded.OfflinePin,
+                    shape = shape,
+                    showChevron = false,
+                    trailing = {
+                        AbleTextButton(onClick = { confirmRemove = true }, modifier = Modifier.focusRing()) {
+                            Text(stringResource(R.string.fountains_dataset_remove), maxLines = 1)
+                        }
+                    },
+                )
+            } else {
+                ActionRow(
+                    title = stringResource(R.string.fountains_dataset_get_title),
+                    supportingText = stringResource(R.string.fountains_dataset_get_text),
+                    icon = Icons.Rounded.Download,
+                    shape = shape,
+                    enabled = !offline.checking,
+                    onClick = events.onOfferDataset,
+                )
+            }
+        }
+    }
+    if (confirmRemove) {
+        ConfirmationDialog(
+            title = stringResource(R.string.fountains_dataset_remove_title),
+            message = stringResource(R.string.fountains_dataset_remove_text),
+            confirmLabel = stringResource(R.string.fountains_dataset_remove),
+            onConfirm = { confirmRemove = false; events.onRemoveDataset() },
+            onDismiss = { confirmRemove = false },
+            destructive = true,
+        )
     }
 }
 

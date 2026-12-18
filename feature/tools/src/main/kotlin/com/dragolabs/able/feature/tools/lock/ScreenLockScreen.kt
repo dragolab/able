@@ -410,7 +410,7 @@ private fun PlacesCard(state: ScreenLockUiState, actions: ScreenLockActions) {
             item { shape ->
                 GestureToggleRow(
                     title = stringResource(R.string.lock_option_lock_screen_title),
-                    summary = stringResource(R.string.lock_option_lock_screen_summary) + "\n" + recognitionText(state.config),
+                    summary = stringResource(R.string.lock_option_lock_screen_summary),
                     icon = Icons.Rounded.ScreenLockPortrait,
                     checked = state.config.lockScreenEnabled,
                     enabled = state.serviceEnabled,

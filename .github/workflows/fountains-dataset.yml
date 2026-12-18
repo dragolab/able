@@ -1,0 +1,100 @@
+# Weekly offline drinking-fountains dataset (MAP-001, ADR-056).
+# Builds fountains-<CC>.tsv.gz + fountains-manifest.json from the Geofabrik OpenStreetMap extract
+# and replaces the assets of the "fountains-data" GitHub release. Commits nothing.
+# The tag does not parse as an app version (AppVersion.parse), so the in-app updater ignores it;
+# the release is a pre-release with --latest=false so it is never shown as the latest app release.
+name: Fountains dataset
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC (Geofabrik extracts are refreshed overnight)
+  workflow_dispatch:
+    inputs:
+      country:
+        description: "Country code"
+        default: "IT"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fountains-dataset
+  cancel-in-progress: false
+
+env:
+  TAG: fountains-data
+  TITLE: "Fountains dataset (OpenStreetMap)"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install osmium-tool and pyosmium
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
+          python -m pip install --quiet osmium
+          osmium --version
+
+      - name: Fetch the published manifest (to keep other countries and check the count)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist previous
+          if gh release download "$TAG" --pattern fountains-manifest.json --dir previous 2>/dev/null; then
+            cp previous/fountains-manifest.json dist/fountains-manifest.json
+          fi
+
+      - name: Build dataset
+        run: |
+          python scripts/fountains/build_dataset.py --country "${{ inputs.country || 'IT' }}" --out dist
+          ls -l dist
+          cat dist/fountains-manifest.json
+
+      - name: Sanity check (refuse a dataset that lost more than 30% of the points)
+        env:
+          COUNTRY: ${{ inputs.country || 'IT' }}
+        run: |
+          python - <<'EOF'
+          import json, os, pathlib, sys
+          cc = os.environ["COUNTRY"]
+          new = next(d for d in json.loads(pathlib.Path("dist/fountains-manifest.json").read_text())["datasets"] if d["country"] == cc)
+          prev_path = pathlib.Path("previous/fountains-manifest.json")
+          if prev_path.exists():
+              prev = [d for d in json.loads(prev_path.read_text()).get("datasets", []) if d["country"] == cc]
+              if prev and new["count"] < 0.7 * prev[0]["count"]:
+                  sys.exit(f"count dropped from {prev[0]['count']} to {new['count']}: not publishing")
+          print(f"{cc}: {new['count']} points, {new['size']} bytes, sha256 {new['sha256']}")
+          EOF
+
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COUNTRY: ${{ inputs.country || 'IT' }}
+        run: |
+          NOTES=$(python - <<'EOF'
+          import json
+          m = json.load(open("dist/fountains-manifest.json"))
+          lines = ["Offline drinking-water points for the Able Drinking fountains tool (MAP-001).", "",
+                   "Data © OpenStreetMap contributors, Open Database License (ODbL 1.0). Not an app release.", ""]
+          for d in m["datasets"]:
+              lines.append(f"- {d['country']}: {d['count']} points, {d['size'] / 1e6:.2f} MB, OSM data of {d['osm_timestamp']}, built {d['generated_at']}")
+          print("\n".join(lines))
+          EOF
+          )
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TITLE" --notes "$NOTES" --latest=false --prerelease --target "${{ github.sha }}"
+          else
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest=false --prerelease
+          fi
+          # Dataset first, manifest last: a client that reads the new manifest always finds its file.
+          gh release upload "$TAG" "dist/fountains-${COUNTRY}.tsv.gz" --clobber
+          gh release upload "$TAG" dist/fountains-manifest.json --clobber

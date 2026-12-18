@@ -101,7 +101,8 @@ fun ExpandableRow(
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
     val haptics = rememberAbleHaptics()
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    val motion = MaterialTheme.motionScheme
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, motion.fastSpatialSpec(), label = "chevron")
     val stateText = stringResource(if (expanded) R.string.ds_expanded else R.string.ds_collapsed)
     Column(
         modifier
@@ -119,7 +120,7 @@ fun ExpandableRow(
             headlineContent = { Text(title) },
             supportingContent = if (summary != null || status != null) {
                 {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
                         if (summary != null) Text(summary, maxLines = 2)
                         status?.invoke()
                     }
@@ -129,7 +130,7 @@ fun ExpandableRow(
             },
             leadingContent = icon?.let { { Icon(it, contentDescription = null) } },
             trailingContent = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
                     trailing?.invoke()
                     Icon(Icons.Rounded.ExpandMore, contentDescription = null, modifier = Modifier.size(24.dp).rotate(rotation))
                 }
@@ -137,8 +138,9 @@ fun ExpandableRow(
         )
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            // Motion scheme specs: they snap with reduced motion (LocalAbleReducedMotion).
+            enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
         ) {
             Column(
                 Modifier

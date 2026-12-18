@@ -27,7 +27,7 @@ import com.dragolabs.able.core.designsystem.R as DsR
 
 /**
  * Drinking fountains entry point (MAP-001): public drinking-water points from OpenStreetMap
- * (Overpass API) on an osmdroid map. Owns the ViewModel, the in-context location permission
+ * (offline dataset, ADR-056, or the Overpass API) on an osmdroid map. Owns the ViewModel, the in-context location permission
  * request and the outgoing intents (navigate, share, open in OpenStreetMap).
  */
 @Composable
@@ -39,6 +39,7 @@ fun FountainsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 appContext = ctx,
                 repository = FountainsRepository.get(ctx),
                 locator = FountainsLocator(ctx),
+                dataset = FountainsDatasetStore.get(ctx),
             )
         },
     )
@@ -99,6 +100,10 @@ fun FountainsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onRefresh = viewModel::refresh,
             onBottleOnly = viewModel::setBottleOnly,
             onWheelchairOnly = viewModel::setWheelchairOnly,
+            onDownloadDataset = viewModel::downloadDataset,
+            onDismissDataset = viewModel::dismissOffer,
+            onOfferDataset = viewModel::offerDataset,
+            onRemoveDataset = viewModel::removeDataset,
             onNavigate = { f ->
                 // Walking directions in Google Maps (app or web); otherwise any map app via geo:.
                 val directions = Intent(Intent.ACTION_VIEW, Uri.parse(FountainLinks.walkingDirections(f.position)))
@@ -146,4 +151,13 @@ private fun FountainsMessage.labelRes(): Int = when (this) {
     FountainsMessage.PERMISSION_DENIED -> R.string.fountains_msg_permission_denied
     FountainsMessage.LOCATION_OFF -> R.string.fountains_msg_location_off
     FountainsMessage.LOCATION_FAILED -> R.string.fountains_msg_location_failed
+    FountainsMessage.ZOOM_TO_UPDATE -> R.string.fountains_msg_zoom_to_update
+    FountainsMessage.AREA_UPDATED -> R.string.fountains_msg_area_updated
+    FountainsMessage.AREA_OFFLINE -> R.string.fountains_offline_title
+    FountainsMessage.AREA_BUSY -> R.string.fountains_msg_area_busy
+    FountainsMessage.AREA_FAILED -> R.string.fountains_failed_title
+    FountainsMessage.DATASET_READY -> R.string.fountains_msg_dataset_ready
+    FountainsMessage.DATASET_REMOVED -> R.string.fountains_msg_dataset_removed
+    FountainsMessage.DATASET_UNAVAILABLE -> R.string.fountains_msg_dataset_unavailable
+    FountainsMessage.DATASET_CHECK_FAILED -> R.string.fountains_msg_dataset_check_failed
 }

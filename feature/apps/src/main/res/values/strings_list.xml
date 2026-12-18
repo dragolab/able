@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact Apps list header (0.12) -->
+    <string name="apps_filter_state_chip">State: %1$s</string>
+    <string name="apps_filter_type_chip">Type: %1$s</string>
+    <string name="apps_filters_chip">Filters</string>
+    <string name="apps_filters_chip_count">Filters (%1$d)</string>
+    <string name="apps_filters_show">Show</string>
+    <string name="apps_search_show">Search apps</string>
+</resources>

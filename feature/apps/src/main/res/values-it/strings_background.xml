@@ -27,6 +27,7 @@
     <string name="apps_bg_blocked_pill">Non modificata da Able</string>
 
     <string name="apps_bg_shizuku_missing_title">Serve Shizuku</string>
+    <string name="apps_bg_shizuku_reason">Android mostra lo stato in background delle altre app solo agli strumenti di sistema: con Shizuku Able può leggerlo e cambiarlo. Senza Shizuku usa Info app di Android → Utilizzo batteria app.</string>
     <string name="apps_bg_shizuku_missing_message">Android mostra lo stato in background delle altre app solo agli strumenti di sistema. Avvia Shizuku per vederlo e cambiarlo qui. Senza Shizuku usa Info app di Android → Utilizzo batteria app.</string>
     <string name="apps_bg_shizuku_permission_title">Consenti Able in Shizuku</string>
     <string name="apps_bg_shizuku_permission_message">Shizuku è attivo ma Able non è ancora autorizzata. Consentila per leggere e cambiare l\'attività in background.</string>

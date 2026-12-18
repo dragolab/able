@@ -9,6 +9,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
@@ -31,11 +33,14 @@ fun UiMessage.asString(): String = stringResource(res, *args.toTypedArray())
 @Composable
 fun MessageEffect(message: UiMessage?, snackbarHostState: SnackbarHostState, onConsumed: () -> Unit) {
     val context = LocalContext.current
+    // Shown in a scope that outlives the effect: consuming the message changes the effect key,
+    // which used to cancel showSnackbar after one frame (the message flashed and vanished).
+    val scope = rememberCoroutineScope()
     LaunchedEffect(message) {
         if (message != null) {
             val text = message.resolve(context)
             onConsumed()
-            snackbarHostState.showSnackbar(text)
+            scope.launch { snackbarHostState.showSnackbar(text) }
         }
     }
 }

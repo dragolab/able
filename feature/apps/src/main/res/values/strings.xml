@@ -261,4 +261,5 @@
     <string name="apps_log_soft_stop_still_running">Stop of %1$s sent, but the app is running again</string>
     <string name="apps_log_soft_stop_not_confirmed">Stop of %1$s sent, result not confirmed</string>
     <string name="apps_log_soft_stop_failed">Stop of %1$s failed</string>
+    <string name="apps_detail_shizuku_reason">Stop, disable, uninstall and restore run through Shizuku, because Android reserves them for system tools.</string>
 </resources>

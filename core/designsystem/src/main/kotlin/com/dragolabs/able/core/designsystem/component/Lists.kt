@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
+import com.dragolabs.able.core.designsystem.theme.AbleSpacing
 
 /**
  * Expressive grouped list: rows are separated by small gaps; the first and last rows take the
@@ -38,7 +39,7 @@ fun ListGroup(
     content: ListGroupScope.() -> Unit,
 ) {
     val scope = ListGroupScopeImpl().apply(content)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AbleSpacing.xxs)) {
         val count = scope.items.size
         scope.items.forEachIndexed { index, item ->
             item(listGroupItemShape(index, count))
@@ -57,9 +58,13 @@ private class ListGroupScopeImpl : ListGroupScope {
     }
 }
 
+/** Outer and inner corner radii of connected list rows (shape tokens, not spacing). */
+private val ListGroupOuterCorner = 24.dp
+private val ListGroupInnerCorner = 6.dp
+
 fun listGroupItemShape(index: Int, count: Int): Shape {
-    val outer = 24.dp
-    val inner = 6.dp
+    val outer = ListGroupOuterCorner
+    val inner = ListGroupInnerCorner
     return when {
         count == 1 -> RoundedCornerShape(outer)
         index == 0 -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)

@@ -44,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dragolabs.able.core.designsystem.R
+import com.dragolabs.able.core.designsystem.component.AbleFloatingGap
+import com.dragolabs.able.core.designsystem.theme.AbleSpacing
 import com.dragolabs.able.core.designsystem.component.focusRing
 import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import dev.chrisbanes.haze.HazeInput
@@ -56,15 +58,18 @@ import dev.chrisbanes.haze.blur.hazeBlur
 internal object FloatingNavigationBarDefaults {
     /** Icon-only items (labels are TalkBack content descriptions), so the bar is compact. */
     val Height = 56.dp
-    val HorizontalMargin = 16.dp
-    val BottomMargin = 12.dp
-    val SearchGap = 10.dp
+    val HorizontalMargin = AbleSpacing.lg
+    val BottomMargin = AbleSpacing.md
+    val SearchGap = AbleSpacing.md
 
-    /** Extra space kept between the last list item and the top of the bar. */
-    private val ContentGap = 8.dp
+    /** Inner padding of the destinations pill (items sit inside its rounded ends). */
+    val ItemsPadding = AbleSpacing.xs
 
-    /** Bottom space the bar takes above the system navigation inset. */
-    val Reserved: Dp = Height + BottomMargin + ContentGap
+    /**
+     * Bottom space the bar takes above the system navigation inset, plus [AbleFloatingGap] so
+     * the last list item, FABs and snackbars always keep a visible gap above the bar.
+     */
+    val Reserved: Dp = Height + BottomMargin + AbleFloatingGap
 }
 
 /**
@@ -102,7 +107,7 @@ internal fun FloatingNavigationBar(
                 .weight(1f)
                 .height(FloatingNavigationBarDefaults.Height)
                 .floatingGlass(hazeState, CircleShape)
-                .padding(horizontal = 6.dp)
+                .padding(horizontal = FloatingNavigationBarDefaults.ItemsPadding)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -168,7 +173,7 @@ private fun RowScope.FloatingBarItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .padding(vertical = 4.dp)
+            .padding(vertical = AbleSpacing.xs)
             .clip(CircleShape)
             .focusRing(CircleShape)
             .selectable(

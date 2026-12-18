@@ -118,9 +118,9 @@ fun StatusPill(
         contentColor = c.content,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = AbleSpacing.md, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = AbleSpacing.md, vertical = AbleSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
         ) {
             Icon(level.icon(), contentDescription = null, modifier = Modifier.size(16.dp), tint = c.accent)
             Text(text, style = MaterialTheme.typography.labelLarge)

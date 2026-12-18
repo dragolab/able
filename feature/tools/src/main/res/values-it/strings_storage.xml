@@ -7,7 +7,8 @@
     <string name="storage_section_review">Rivedi file</string>
 
     <!-- Overview (STO-003) -->
-    <string name="storage_internal_title">Memoria interna</string>
+    <string name="storage_internal_title">Spazio di archiviazione interno</string>
+    <string name="storage_updated_at">Aggiornato alle %1$s</string>
     <string name="storage_used_value">%1$s usati</string>
     <string name="storage_of_total">su %1$s</string>
     <string name="storage_free_value">%1$s liberi</string>

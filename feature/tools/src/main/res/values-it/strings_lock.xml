@@ -24,12 +24,12 @@
     <string name="lock_step2_needs_service">Attiva prima il servizio di Accessibilità.</string>
 
     <string name="lock_option_lock_screen_title">Schermata di blocco</string>
-    <string name="lock_option_lock_screen_summary">Tocca due volte uno spazio vuoto nella parte alta della schermata di blocco.</string>
+    <string name="lock_option_lock_screen_summary">Tocca due volte la schermata di blocco per spegnere lo schermo.</string>
     <string name="lock_recognition_unknown">Blocca e riattiva il telefono per verificare che la schermata di blocco venga riconosciuta.</string>
     <string name="lock_recognition_ok">La schermata di blocco è stata riconosciuta l\'ultima volta che è apparsa.</string>
     <string name="lock_recognition_failed">L\'ultima volta la schermata di blocco non è stata riconosciuta: il doppio tocco potrebbe non funzionare lì su questo dispositivo o versione di Android.</string>
     <string name="lock_help_lock_screen_title">Doppio tocco sulla schermata di blocco</string>
-    <string name="lock_help_lock_screen_text">Quando è visibile la schermata di blocco, Able mette un\'area invisibile sui due terzi superiori (orologio e notifiche). Due tocchi su uno spazio vuoto spengono lo schermo. I tocchi su pulsanti e notifiche vengono inoltrati e gli scorrimenti vengono ripetuti, così puoi ancora sbloccare o aprire la tendina.\n\nL\'area si disattiva da sola quando sono visibili la tendina delle notifiche, la schermata di PIN, sequenza o password, o quando Able non riconosce la schermata di blocco. Non copre mai il sensore di impronte né le scorciatoie in basso.\n\nLimiti: le pressioni prolungate e alcune animazioni della schermata di blocco possono comportarsi diversamente. Il riconoscimento dipende dall\'interfaccia di sistema e può smettere di funzionare dopo un aggiornamento.\n\nCome disattivarlo: spegni questa opzione o disattiva il servizio di Accessibilità.</string>
+    <string name="lock_help_lock_screen_text">Quando è visibile la schermata di blocco, due tocchi rapidi spengono lo schermo, con la stessa logica e la stessa Sensibilità della Home. Able non trattiene né ripete mai i tuoi tocchi: notifiche, scorciatoie e sblocco funzionano come sempre.\n\nI doppi tocchi vengono ignorati sul tastierino del PIN, della sequenza o della password, con le impostazioni rapide aperte e per un istante dopo un tocco su una notifica o un pulsante.\n\nNulla di ciò che tocchi viene salvato o inviato. Per disattivarlo: spegni questa opzione.</string>
 
     <string name="lock_option_home_title">Widget della schermata Home (consigliato)</string>
     <string name="lock_home_none">Nessun widget posizionato.</string>

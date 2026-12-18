@@ -25,11 +25,35 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+        Car diagnostics (OBD-001..OBD-012): talks to an ELM327-compatible OBD-II adapter over
+        Bluetooth classic (SPP), Bluetooth Low Energy or Wi-Fi. BLUETOOTH_CONNECT / BLUETOOTH_SCAN
+        are requested in context only when the user picks a Bluetooth adapter; scanning never
+        derives location. CHANGE_NETWORK_STATE (normal) is the foreground-service prerequisite
+        for Wi-Fi adapters. The recording service runs only after an explicit "Start recording"
+        and adds the location type only when the user enabled GPS logging (in-context permission).
+    -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Already declared by :app; repeated here so the location foreground-service types validate in this module. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
     <application>
         <service
             android:name=".fakegps.FakeGpsService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <service
+            android:name=".obd.ObdRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|location" />
     </application>
 
     <!--

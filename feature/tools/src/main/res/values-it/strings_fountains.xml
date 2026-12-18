@@ -97,9 +97,47 @@
     <string name="fountains_share_text">%1$s\n%2$s\nhttps://www.openstreetmap.org/%3$s</string>
 
     <string name="fountains_help_title">Mappa delle fontanelle</string>
-    <string name="fountains_help_text">Fontanelle, rubinetti e sorgenti potabili provengono da OpenStreetMap, una mappa realizzata da volontari (© OpenStreetMap contributors, licenza ODbL). I dati possono essere incompleti, superati o errati: una fontanella può essere guasta, chiusa d\'inverno o rimossa. Controlla la data di “ultima verifica” quando è presente.\n\nQuando sposti la mappa, Able invia solo i confini dell\'area da caricare a un server Overpass pubblico (overpass-api.de, overpass.private.coffee o maps.mail.ru, uno alla volta) e scarica le immagini della mappa dai server OpenStreetMap. La tua posizione non viene mai inviata; non serve un account e nient\'altro lascia il telefono. Le aree restano salvate sul telefono: vengono ricaricate dopo 24 ore e, se i server non rispondono, le copie più vecchie (fino a 30 giorni) vengono mostrate con la loro data.\n\nAble non modifica OpenStreetMap. Per aggiungere o correggere una fontanella usa “Apri in OpenStreetMap”.</string>
+    <string name="fountains_help_text">Fontanelle, rubinetti e sorgenti potabili provengono da OpenStreetMap, una mappa realizzata da volontari (© OpenStreetMap contributors, licenza ODbL). I dati possono essere incompleti, superati o errati: una fontanella può essere guasta, chiusa d\'inverno o rimossa. Controlla la data di “ultima verifica” quando è presente.\n\nMappa offline: con il tuo consenso, Able scarica una volta le fontanelle di tutto il paese (per ora l\'Italia, pochi MB) dalle release GitHub di Able (github.com/dragolab/able, release “fountains-data”). Il file viene generato ogni settimana dall\'estratto OpenStreetMap di Geofabrik e prima dell\'uso viene verificato con la sua impronta SHA-256. Da quel momento la mappa si apre subito e funziona anche senza internet. Al massimo una volta a settimana Able legge il piccolo elenco dei file pubblicati (fountains-manifest.json) e scarica il nuovo file solo se è cambiato: da solo con il Wi-Fi o un\'altra rete non a consumo, altrimenti solo se sei d\'accordo. La data dei dati è indicata sotto l\'elenco; puoi rimuovere il file quando vuoi.\n\n“Aggiorna questa zona” (o la mappa senza file offline) invia solo i confini dell\'area visibile a un server Overpass pubblico (overpass-api.de, overpass.private.coffee o maps.mail.ru, uno alla volta); le risposte più recenti sostituiscono i dati offline di quella zona. Le immagini della mappa arrivano dai server OpenStreetMap. La tua posizione non viene mai inviata; non serve un account e nient\'altro lascia il telefono. Le zone caricate così restano sul telefono fino a 30 giorni.\n\nAble non modifica OpenStreetMap. Per aggiungere o correggere una fontanella usa “Apri in OpenStreetMap”.</string>
 
     <string name="fountains_msg_permission_denied">Posizione non consentita. Puoi comunque spostare la mappa per cercare fontanelle.</string>
     <string name="fountains_msg_location_off">La localizzazione è disattivata nelle impostazioni di sistema.</string>
     <string name="fountains_msg_location_failed">Impossibile ottenere la tua posizione. Riprova all\'aperto.</string>
+    <!-- Dataset offline (ADR-056) -->
+    <string name="fountains_update_area">Aggiorna questa zona</string>
+    <string name="fountains_status_updating_area">Aggiornamento della zona da OpenStreetMap…</string>
+    <string name="fountains_dataset_source">Mappa offline · dati OpenStreetMap</string>
+    <string name="fountains_dataset_data_of">Mappa offline · dati OpenStreetMap del %1$s</string>
+    <plurals name="fountains_updated_cells">
+        <item quantity="one">%d zona aggiornata</item>
+        <item quantity="other">%d zone aggiornate</item>
+    </plurals>
+    <string name="fountains_dataset_empty_text">La mappa offline non ha punti di acqua potabile qui. Usa “Aggiorna questa zona” per controllare ora OpenStreetMap, oppure aggiungi una fontanella mancante su openstreetmap.org.</string>
+    <string name="fountains_dataset_offer_title">Scarica le fontanelle d\'%1$s (%2$s)</string>
+    <string name="fountains_dataset_offer_text">Per una mappa istantanea e offline. Un solo file dalla pagina GitHub di Able, aggiornamenti controllati una volta a settimana.</string>
+    <string name="fountains_dataset_update_title">Nuovi dati delle fontanelle d\'%1$s (%2$s)</string>
+    <string name="fountains_dataset_update_text">Sei su una rete a consumo: scaricali ora o più tardi con il Wi-Fi.</string>
+    <string name="fountains_dataset_download">Scarica</string>
+    <string name="fountains_dataset_not_now">Non ora</string>
+    <string name="fountains_dataset_downloading">Download delle fontanelle d\'%1$s</string>
+    <string name="fountains_dataset_progress">%1$s di %2$s</string>
+    <string name="fountains_dataset_error_title">Mappa offline non scaricata</string>
+    <string name="fountains_dataset_error_offline">Nessuna connessione. La mappa continua a caricare le zone da OpenStreetMap.</string>
+    <string name="fountains_dataset_error_corrupt">Il file non corrispondeva alla sua impronta ed è stato scartato.</string>
+    <string name="fountains_dataset_error_space">Spazio libero insufficiente sul telefono.</string>
+    <string name="fountains_dataset_error_failed">Il server di download ha inviato una risposta inattesa.</string>
+    <string name="fountains_dataset_section">Mappa offline</string>
+    <string name="fountains_dataset_installed_title">Fontanelle d\'%1$s</string>
+    <string name="fountains_dataset_installed_text">Dati OpenStreetMap del %1$s · %2$s</string>
+    <string name="fountains_dataset_remove">Rimuovi</string>
+    <string name="fountains_dataset_remove_title">Rimuovere la mappa offline?</string>
+    <string name="fountains_dataset_remove_text">La mappa tornerà a caricare ogni zona dai server OpenStreetMap. Potrai scaricarla di nuovo in seguito.</string>
+    <string name="fountains_dataset_get_title">Scarica la mappa offline</string>
+    <string name="fountains_dataset_get_text">Mappa istantanea di tutte le fontanelle, anche senza internet</string>
+    <string name="fountains_msg_zoom_to_update">Avvicina la mappa per aggiornare una zona.</string>
+    <string name="fountains_msg_area_updated">Zona aggiornata da OpenStreetMap.</string>
+    <string name="fountains_msg_area_busy">Il server di ricerca OpenStreetMap è occupato. Riprova tra un minuto.</string>
+    <string name="fountains_msg_dataset_ready">Mappa offline pronta.</string>
+    <string name="fountains_msg_dataset_removed">Mappa offline rimossa.</string>
+    <string name="fountains_msg_dataset_unavailable">Nessuna mappa offline ancora disponibile.</string>
+    <string name="fountains_msg_dataset_check_failed">Impossibile raggiungere GitHub. Riprova più tardi.</string>
 </resources>

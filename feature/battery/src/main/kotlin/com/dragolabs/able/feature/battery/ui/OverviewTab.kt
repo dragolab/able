@@ -98,6 +98,15 @@ internal fun OverviewTab(
             fullLine("applies-now") { AppliesNowCard(profiles) }
         }
         fullLine("profiles-header") { ProfilesHeader(onEvent) }
+        // Profiles do not act on apps yet (UI/UX audit 2026-12 issue 6): the whole section is
+        // labelled as a preview so no control suggests a real effect or a battery saving.
+        fullLine("profiles-preview") {
+            StatusBanner(
+                level = StatusLevel.INFO,
+                title = stringResource(R.string.battery_preview_title),
+                message = stringResource(R.string.battery_preview_message),
+            )
+        }
         profiles.profiles.forEach { profile ->
             card("profile-${profile.id}") { ProfileCard(profile, profiles.activeFor(profile.id), onEvent) }
         }
@@ -180,7 +189,10 @@ private fun BatteryHeroCard(state: BatteryUiState, onEvent: (BatteryEvent) -> Un
         if (profiles.automationPaused) {
             StatusPill(text = stringResource(R.string.battery_automation_paused_pill), level = StatusLevel.WARNING)
         }
-        Text(stringResource(R.string.battery_profile_actions_inactive), style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
+            PreviewPill()
+            Text(stringResource(R.string.battery_profile_actions_inactive), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        }
     }
 }
 
@@ -280,6 +292,12 @@ private fun ProfilesHeader(onEvent: (BatteryEvent) -> Unit) {
             Text(stringResource(R.string.battery_profile_new), modifier = Modifier.padding(start = AbleSpacing.xs), maxLines = 1)
         }
     }
+}
+
+/** Neutral "Preview" label for battery profiles. */
+@Composable
+internal fun PreviewPill(modifier: Modifier = Modifier) {
+    StatusPill(text = stringResource(R.string.battery_preview_label), level = StatusLevel.INFO, modifier = modifier)
 }
 
 @Composable

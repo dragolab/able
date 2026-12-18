@@ -32,6 +32,8 @@ data class StorageUiState(
     val overviewLoading: Boolean = true,
     val overviewFailed: Boolean = false,
     val breakdown: StorageBreakdown? = null,
+    /** When [breakdown]'s total/free figures were read (shared source with Home). */
+    val overviewUpdatedAtEpochMs: Long? = null,
     val hasUsageAccess: Boolean = false,
     val largestApps: List<AppStorage> = emptyList(),
     // System-wide cleanup (STO-002)
@@ -154,6 +156,7 @@ class StorageViewModel(
                     overviewLoading = false,
                     overviewFailed = false,
                     breakdown = breakdown,
+                    overviewUpdatedAtEpochMs = volume.updatedAtEpochMs,
                     hasUsageAccess = apps != null,
                     largestApps = top,
                     selectedApps = current.selectedApps intersect top.map { it.packageName }.toSet(),

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dragolab/able/releases"><img alt="Release" src="https://img.shields.io/github/v/release/dragolab/able?include_prereleases&label=release&color=1FC98E"></a>
+  <a href="https://github.com/dragolab/able/releases"><img alt="Release" src="https://img.shields.io/github/v/release/dragolab/able?include_prereleases&filter=able-*&label=release&color=1FC98E"></a>
   <img alt="Android 13+" src="https://img.shields.io/badge/Android-13%2B-101418">
   <a href="LICENSE"><img alt="License GPLv3" src="https://img.shields.io/badge/license-GPLv3-101418"></a>
 </p>

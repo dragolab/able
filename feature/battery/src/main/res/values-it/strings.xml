@@ -54,7 +54,11 @@
 
     <!-- Overview: hero and profiles (BAT-001, BAT-002) -->
     <string name="battery_hero_title">Batteria ora</string>
-    <string name="battery_profile_actions_inactive">Solo indicativo: in questa versione i profili non modificano alcuna app.</string>
+    <string name="battery_profile_actions_inactive">In questa versione i profili non modificano alcuna app.</string>
+    <string name="battery_preview_label">Anteprima</string>
+    <string name="battery_preview_title">Anteprima: nessuna app viene modificata</string>
+    <string name="battery_preview_message">I profili mostrano quali azioni si applicherebbero a quali app e quando. In questa versione non limitano, non arrestano e non modificano nessuna app, e Able non misura risparmi di batteria.</string>
+    <string name="battery_preview_editor_message">Puoi impostare trigger e regole per le app per vedere cosa farebbe il profilo. Salvarlo non modifica nessuna app in questa versione.</string>
     <string name="battery_profiles_title">Profili batteria</string>
     <string name="battery_automation_pause">Metti in pausa tutta l\'automazione</string>
     <string name="battery_automation_pause_body">I trigger vengono ignorati. I profili avviati a mano restano attivi.</string>
@@ -392,6 +396,8 @@
 
     <!-- Editor profilo -->
     <string name="battery_editor_new_title">Nuovo profilo</string>
+    <string name="battery_editor_new_title_preview">Nuovo profilo (anteprima)</string>
+    <string name="battery_editor_edit_title_preview">Modifica profilo (anteprima)</string>
     <string name="battery_editor_edit_title">Modifica profilo</string>
     <string name="battery_editor_name">Nome</string>
     <string name="battery_editor_name_hint">Obbligatorio</string>
@@ -479,6 +485,13 @@
     <!-- Layout scheda Monitor (richiesta 2026-11-23) -->
     <string name="battery_monitor_stop_long">Ferma monitor</string>
     <string name="battery_monitor_off_hint">Attivalo per registrare tempo schermo, consumo e sessioni su questo dispositivo.</string>
+    <string name="battery_live_battery_current">Corrente batteria</string>
+    <string name="battery_ma_into">+%1$d mA</string>
+    <string name="battery_ma_from">−%1$d mA</string>
+    <string name="battery_flow_charging">verso la batteria (in carica)</string>
+    <string name="battery_flow_from_battery">dalla batteria</string>
+    <string name="battery_current_unreliable">Non mostrata: in questo stato Android non indica se la corrente entra o esce dalla batteria</string>
+    <string name="battery_value_dash">—</string>
     <string name="battery_live_current_label">Consumo attuale</string>
     <string name="battery_live_charging_current">Corrente di ricarica</string>
     <string name="battery_screen_on_today">Schermo acceso oggi</string>

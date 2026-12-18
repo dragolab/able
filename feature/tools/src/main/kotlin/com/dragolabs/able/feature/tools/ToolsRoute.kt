@@ -9,16 +9,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -36,17 +41,22 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.SmartButton
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +76,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.capability.DeviceCapabilities
 import com.dragolabs.able.core.capability.ShizukuConnectionState
 import com.dragolabs.able.core.data.ableViewModelFactory
+import com.dragolabs.able.core.designsystem.component.AbleCardCornerRadius
+import com.dragolabs.able.core.designsystem.component.AbleSearchField
 import com.dragolabs.able.core.designsystem.component.AbleSharedKeys
+import com.dragolabs.able.core.designsystem.component.EmptyState
+import com.dragolabs.able.core.designsystem.component.listGroupItemShape
 import com.dragolabs.able.core.designsystem.component.AbleTopLevelScaffold
 import com.dragolabs.able.core.designsystem.component.ExpressiveIcon
 import com.dragolabs.able.core.designsystem.component.focusRing
@@ -75,6 +89,7 @@ import com.dragolabs.able.core.designsystem.component.SectionHeader
 import com.dragolabs.able.core.designsystem.component.AbleSharedBounds
 import com.dragolabs.able.core.designsystem.component.scrollToTopOnReselect
 import com.dragolabs.able.core.designsystem.component.screenContentPadding
+import com.dragolabs.able.core.designsystem.theme.AbleIconShapes
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
 import com.dragolabs.able.core.model.ToolId
 import kotlinx.coroutines.flow.SharingStarted
@@ -82,6 +97,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.text.Normalizer
+import java.util.Locale
 
 // ---------------------------------------------------------------------------------------------
 // State
@@ -90,6 +107,7 @@ import kotlinx.coroutines.launch
 enum class ToolSection(@StringRes val titleRes: Int) {
     DEVICE(R.string.tools_section_device),
     NETWORK(R.string.tools_section_network),
+    VEHICLE(R.string.tools_section_vehicle),
     FILES_AND_APPS(R.string.tools_section_files_apps),
     MEASURE(R.string.tools_section_measure),
     ADVANCED(R.string.tools_section_advanced),
@@ -145,6 +163,8 @@ internal fun buildToolEntries(
         ),
         // Last tool of Measure & location (owner request 2026-11-24).
         ToolEntry(ToolId.FOUNTAINS, ToolSection.MEASURE, hintRes = R.string.tools_fountains_summary),
+        // Car diagnostics (OBD-001…012, ADR-057), owner request 2026-12-18.
+        ToolEntry(ToolId.OBD, ToolSection.VEHICLE, hintRes = R.string.tools_obd_summary),
     )
 }
 
@@ -195,9 +215,24 @@ fun ToolsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    // Saveable: the hub keeps its scroll position under a tool, so the tile it was opened from
+    // Saveable: the hub keeps its scroll position under a tool, so the row it was opened from
     // is composed at the same place when the tool shrinks back into it.
     val gridState = rememberLazyGridState()
+    var query by rememberSaveable { mutableStateOf("") }
+    // Filter on the localized title and hint, ignoring case and accents ("velocita" finds
+    // "Test velocità").
+    val visibleEntries = remember(state.entries, query, context) {
+        val needle = query.normalizedForFilter()
+        if (needle.isEmpty()) {
+            state.entries
+        } else {
+            state.entries.filter { entry ->
+                val title = context.getString(entry.id.presentation().labelRes)
+                val hint = (entry.unavailableReason ?: entry.hintRes)?.let(context::getString).orEmpty()
+                title.normalizedForFilter().contains(needle) || hint.normalizedForFilter().contains(needle)
+            }
+        }
+    }
     AbleTopLevelScaffold(
         title = stringResource(R.string.tools_title),
         subtitle = stringResource(R.string.tools_subtitle),
@@ -206,13 +241,14 @@ fun ToolsScreen(
         modifier = modifier,
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Fixed column count and one tile height for the whole hub: every tile is the size of
-            // the tallest label + hint at the current width and font scale (titles and hints are
-            // capped at two lines each), so tiles never differ between rows or sections.
+            // Dense hub (0.12): 72 dp list rows (icon, title, one-line hint) grouped by section,
+            // one column on phones and more columns of rows on wide windows. One row height for
+            // the whole hub: the tallest title at the current width and font scale, so rows never
+            // differ between sections.
             val available = maxWidth - AbleSpacing.screenGutter * 2
-            val columns = ((available + TileSpacing) / (TileMinWidth + TileSpacing)).toInt().coerceAtLeast(1)
-            val tileWidth = (available - TileSpacing * (columns - 1)) / columns
-            val tileHeight = rememberToolTileHeight(state.entries, tileWidth)
+            val columns = ((available + RowSpacing) / (RowMinWidth + RowSpacing)).toInt().coerceAtLeast(1)
+            val rowWidth = (available - RowSpacing * (columns - 1)) / columns
+            val rowHeight = rememberToolRowHeight(state.entries, rowWidth)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = gridState,
@@ -221,30 +257,63 @@ fun ToolsScreen(
                     .fillMaxSize()
                     .scrollToTopOnReselect("tools") { gridState.animateScrollToItem(0) },
                 contentPadding = screenContentPadding(padding),
-                horizontalArrangement = Arrangement.spacedBy(TileSpacing),
-                verticalArrangement = Arrangement.spacedBy(TileSpacing),
+                horizontalArrangement = Arrangement.spacedBy(RowSpacing),
+                // Connected rows in one column (2 dp, like ListGroup); spaced rows in a grid.
+                verticalArrangement = Arrangement.spacedBy(if (columns == 1) AbleSpacing.xxs else RowSpacing),
             ) {
-                ToolSection.entries.forEach { section ->
-                    val entries = state.entries.filter { it.section == section }
-                    if (entries.isEmpty()) return@forEach
-                    item(key = "header-${section.name}", span = { GridItemSpan(maxLineSpan) }) {
-                        SectionHeader(stringResource(section.titleRes))
+                item(key = "filter", span = { GridItemSpan(maxLineSpan) }, contentType = "filter") {
+                    AbleSearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(R.string.tools_filter_hint),
+                        clearLabel = stringResource(R.string.tools_filter_clear),
+                        modifier = Modifier.padding(bottom = AbleSpacing.sm),
+                    )
+                }
+                if (visibleEntries.isEmpty()) {
+                    item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
+                        EmptyState(
+                            icon = Icons.Rounded.SearchOff,
+                            title = stringResource(R.string.tools_filter_empty_title),
+                            message = stringResource(R.string.tools_filter_empty_message),
+                            actionLabel = stringResource(R.string.tools_filter_clear),
+                            onAction = { query = "" },
+                        )
                     }
-                    items(entries, key = { it.id.key }) { entry ->
+                }
+                ToolSection.entries.forEach { section ->
+                    val entries = visibleEntries.filter { it.section == section }
+                    if (entries.isEmpty()) return@forEach
+                    item(key = "header-${section.name}", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
+                        SectionHeader(
+                            stringResource(section.titleRes),
+                            modifier = Modifier.padding(top = AbleSpacing.md, bottom = AbleSpacing.sm, start = AbleSpacing.xs),
+                        )
+                    }
+                    itemsIndexed(entries, key = { _, entry -> entry.id.key }, contentType = { _, _ -> "tool" }) { index, entry ->
                         val presentation = entry.id.presentation()
                         val reason = entry.unavailableReason?.let { stringResource(it) }
+                        val shape = if (columns == 1) listGroupItemShape(index, entries.size) else MaterialTheme.shapes.large
                         // App-open transform into the tool screen (same key as ToolDetailRoute).
                         AbleSharedBounds(
                             key = if (entry.available) AbleSharedKeys.tool(AbleSharedKeys.ORIGIN_TOOLS, entry.id.key) else null,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, // ToolHubTile color
+                            containerColor = toolRowContainer(enabled = true),
+                            // Corner the transform starts from: close to the row's own corners.
+                            cornerRadius = when {
+                                columns > 1 -> AbleCardCornerRadius
+                                entries.size == 1 -> ConnectedOuterCorner
+                                index == 0 || index == entries.lastIndex -> ConnectedEndCorner
+                                else -> ConnectedInnerCorner
+                            },
                         ) {
-                            ToolHubTile(
+                            ToolHubRow(
                                 icon = presentation.icon,
                                 label = stringResource(presentation.labelRes),
-                                shape = presentation.shape,
+                                iconShape = section.iconShape(),
+                                shape = shape,
                                 enabled = entry.available,
                                 supportingText = reason ?: entry.hintRes?.let { stringResource(it) },
-                                modifier = Modifier.fillMaxWidth().height(tileHeight),
+                                modifier = Modifier.fillMaxWidth().height(rowHeight),
                                 onClick = {
                                     if (entry.available) {
                                         onOpenTool(entry.id)
@@ -267,100 +336,141 @@ fun ToolsScreen(
     }
 }
 
-private val TileMinWidth = 164.dp
-private val TileSpacing = AbleSpacing.md
-private val TilePadding = AbleSpacing.lg
-private val TileIconSize = 44.dp
-private const val TILE_TEXT_LINES = 2
+/** Category shape of the tool icons in [this] section (design system: one shape per category). */
+internal fun ToolSection.iconShape(): RoundedPolygon = when (this) {
+    ToolSection.DEVICE -> AbleIconShapes.device
+    ToolSection.NETWORK -> AbleIconShapes.network
+    ToolSection.VEHICLE -> AbleIconShapes.device
+    ToolSection.FILES_AND_APPS -> AbleIconShapes.filesAndApps
+    ToolSection.MEASURE -> AbleIconShapes.measure
+    ToolSection.ADVANCED -> AbleIconShapes.advanced
+}
 
-/** Text styles of [ToolHubTile]; [rememberToolTileHeight] measures with the same styles. */
-@Composable
-private fun tileTitleStyle(): TextStyle = MaterialTheme.typography.titleSmall
+private fun String.normalizedForFilter(): String =
+    Normalizer.normalize(trim(), Normalizer.Form.NFD)
+        .replace(CombiningMarks, "")
+        .lowercase(Locale.ROOT)
+
+private val CombiningMarks = Regex("\\p{Mn}+")
+
+/** Rows narrower than this do not share a line (one column on phones). */
+private val RowMinWidth = 320.dp
+private val RowSpacing = AbleSpacing.sm
+private val RowMinHeight = 72.dp
+private val RowHorizontalPadding = AbleSpacing.lg
+private val RowVerticalPadding = AbleSpacing.md
+private val RowIconSize = 40.dp
+private val RowIconGap = AbleSpacing.lg
+private const val ROW_TITLE_LINES = 2
 
 @Composable
-private fun tileHintStyle(): TextStyle = MaterialTheme.typography.bodySmall
+private fun toolRowContainer(enabled: Boolean) =
+    if (enabled) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest
+
+/** Text styles of [ToolHubRow]; [rememberToolRowHeight] measures with the same styles. */
+@Composable
+private fun rowTitleStyle(): TextStyle = MaterialTheme.typography.titleMedium
+
+@Composable
+private fun rowHintStyle(): TextStyle = MaterialTheme.typography.bodyMedium
 
 /**
- * Height of the tallest hub tile at [tileWidth]: padding + icon + the tallest title and hint
- * (each at most [TILE_TEXT_LINES] lines). Re-measured when the width, font scale, locale or
- * entries change.
+ * Height of the tallest hub row at [rowWidth]: vertical padding + the tallest title (at most
+ * [ROW_TITLE_LINES] lines) + one hint line, and never less than 72 dp. Re-measured when the
+ * width, font scale, locale or entries change.
  */
 @Composable
-private fun rememberToolTileHeight(entries: List<ToolEntry>, tileWidth: Dp): Dp {
+private fun rememberToolRowHeight(entries: List<ToolEntry>, rowWidth: Dp): Dp {
     val context = LocalContext.current
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    val titleStyle = tileTitleStyle()
-    val hintStyle = tileHintStyle()
-    return remember(entries, tileWidth, density, configuration, titleStyle, hintStyle) {
+    val titleStyle = rowTitleStyle()
+    val hintStyle = rowHintStyle()
+    return remember(entries, rowWidth, density, configuration, titleStyle, hintStyle) {
         with(density) {
-            val textWidth = (tileWidth - TilePadding * 2).roundToPx().coerceAtLeast(1)
+            val textWidth = (rowWidth - RowHorizontalPadding * 2 - RowIconSize - RowIconGap - ChevronSize).roundToPx().coerceAtLeast(1)
             val constraints = Constraints(maxWidth = textWidth)
-            fun height(text: String, style: TextStyle): Int =
-                measurer.measure(text, style, maxLines = TILE_TEXT_LINES, constraints = constraints).size.height
-            val titles = entries.map { context.getString(it.id.presentation().labelRes) }
-            val hints = entries.mapNotNull { entry -> (entry.unavailableReason ?: entry.hintRes)?.let(context::getString) }
-            val titleHeight = titles.maxOfOrNull { height(it, titleStyle) } ?: 0
-            val hintHeight = hints.maxOfOrNull { height(it, hintStyle) } ?: 0
-            var total = TilePadding * 2 + TileIconSize + TileSpacing + titleHeight.toDp()
-            if (hintHeight > 0) total += AbleSpacing.xs + hintHeight.toDp()
-            total
+            fun height(text: String, style: TextStyle, lines: Int): Int =
+                measurer.measure(text, style, maxLines = lines, constraints = constraints).size.height
+            val titleHeight = entries.maxOfOrNull { height(context.getString(it.id.presentation().labelRes), titleStyle, ROW_TITLE_LINES) } ?: 0
+            val hintHeight = if (entries.any { (it.unavailableReason ?: it.hintRes) != null }) height("Ag", hintStyle, 1) else 0
+            maxOf(RowMinHeight, RowVerticalPadding * 2 + titleHeight.toDp() + hintHeight.toDp())
         }
     }
 }
 
+private val ChevronSize = 24.dp
+
+/** Approximate corners of connected rows (see listGroupItemShape) for the shared transform. */
+private val ConnectedOuterCorner = 24.dp
+private val ConnectedEndCorner = 12.dp
+private val ConnectedInnerCorner = 6.dp
+
 /**
- * Hub tile: expressive icon, title and hint, always top-aligned in a tile of the fixed
- * [rememberToolTileHeight]. Same colors and haptics as the design-system `ActionTile`.
+ * Hub row: category-shaped icon, title and a one-line hint, in a single container (no card in
+ * a card). Same colors and haptics as the design-system rows; unavailable tools stay focusable
+ * and explain why on tap.
  */
 @Composable
-private fun ToolHubTile(
+private fun ToolHubRow(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
-    shape: RoundedPolygon,
+    iconShape: RoundedPolygon,
+    shape: Shape,
     enabled: Boolean,
     supportingText: String?,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val container = if (enabled) scheme.surfaceContainerHigh else scheme.surfaceContainer
     val content = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.6f)
-    val cardShape = MaterialTheme.shapes.large
     val haptics = rememberAbleHaptics()
-    Card(
+    Surface(
         onClick = { if (enabled) haptics.click() else haptics.reject(); onClick() },
-        modifier = modifier.focusRing(cardShape),
-        shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+        modifier = modifier.focusRing(shape),
+        shape = shape,
+        color = toolRowContainer(enabled),
+        contentColor = content,
     ) {
-        Column(Modifier.fillMaxSize().padding(TilePadding)) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RowIconGap),
+        ) {
             ExpressiveIcon(
                 icon = icon,
-                shape = shape,
+                shape = iconShape,
                 containerColor = if (enabled) scheme.secondaryContainer else scheme.surfaceContainerHighest,
                 contentColor = if (enabled) scheme.onSecondaryContainer else content,
-                size = TileIconSize,
+                size = RowIconSize,
                 iconSize = 22.dp,
             )
-            Text(
-                label,
-                style = tileTitleStyle(),
-                maxLines = TILE_TEXT_LINES,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = TileSpacing),
-            )
-            if (supportingText != null) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    supportingText,
-                    style = tileHintStyle(),
-                    color = if (enabled) scheme.onSurfaceVariant else content,
-                    maxLines = TILE_TEXT_LINES,
+                    label,
+                    style = rowTitleStyle(),
+                    maxLines = ROW_TITLE_LINES,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = AbleSpacing.xs),
                 )
+                if (supportingText != null) {
+                    Text(
+                        supportingText,
+                        style = rowHintStyle(),
+                        color = if (enabled) scheme.onSurfaceVariant else content,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(ChevronSize),
+            )
         }
     }
 }
@@ -386,6 +496,7 @@ internal fun ToolId.presentation(): ToolPresentation = when (this) {
     ToolId.LEVEL -> ToolPresentation(Icons.Rounded.Balance, R.string.tools_level_title, MaterialShapes.Pentagon)
     ToolId.RULER -> ToolPresentation(Icons.Rounded.Straighten, R.string.tools_ruler_title, MaterialShapes.Slanted)
     ToolId.COMPASS -> ToolPresentation(Icons.Rounded.Explore, R.string.tools_compass_title, MaterialShapes.Cookie12Sided)
+    ToolId.OBD -> ToolPresentation(Icons.Rounded.DirectionsCar, R.string.tools_obd_title, MaterialShapes.Cookie7Sided)
     ToolId.FOUNTAINS -> ToolPresentation(Icons.Rounded.WaterDrop, R.string.tools_fountains_title, MaterialShapes.Cookie6Sided)
     ToolId.SPEEDTEST -> ToolPresentation(Icons.Rounded.Speed, R.string.tools_speedtest_title, MaterialShapes.Sunny)
     ToolId.DOWNDETECTOR -> ToolPresentation(Icons.Rounded.CloudOff, R.string.tools_downdetector_title, MaterialShapes.Pentagon)

@@ -8,6 +8,7 @@ import android.os.Process
 import android.os.storage.StorageManager
 import androidx.compose.runtime.Immutable
 import com.dragolabs.able.core.capability.PermissionCoordinator
+import com.dragolabs.able.core.data.StorageSummaryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -24,8 +25,8 @@ data class AppStorage(
     val totalBytes: Long get() = appBytes + dataBytes
 }
 
-/** Total/free bytes of the internal shared volume. */
-data class VolumeSpace(val totalBytes: Long, val freeBytes: Long)
+/** Total/free bytes of the internal shared volume, read by the shared [StorageSummaryRepository]. */
+data class VolumeSpace(val totalBytes: Long, val freeBytes: Long, val updatedAtEpochMs: Long = 0L)
 
 /** Shared media sizes reported by Android for the current user (requires Usage access). */
 data class ExternalMediaSizes(val imageBytes: Long, val videoBytes: Long, val audioBytes: Long)
@@ -41,6 +42,8 @@ data class ExternalMediaSizes(val imageBytes: Long, val videoBytes: Long, val au
 class StorageStatsSource(
     context: Context,
     private val permissions: PermissionCoordinator,
+    /** Single source of total/free figures, shared with the Home card (UI/UX audit 2026-12, issue 1). */
+    private val summary: StorageSummaryRepository,
 ) {
     private val appContext = context.applicationContext
     private val statsManager = appContext.getSystemService(StorageStatsManager::class.java)
@@ -48,14 +51,8 @@ class StorageStatsSource(
 
     fun hasUsageAccess(): Boolean = runCatching { permissions.hasUsageStatsPermission() }.getOrDefault(false)
 
-    suspend fun readVolume(): VolumeSpace? = withContext(Dispatchers.IO) {
-        runCatching {
-            VolumeSpace(
-                totalBytes = statsManager.getTotalBytes(StorageManager.UUID_DEFAULT),
-                freeBytes = statsManager.getFreeBytes(StorageManager.UUID_DEFAULT),
-            )
-        }.getOrNull()?.takeIf { it.totalBytes > 0 }
-    }
+    suspend fun readVolume(): VolumeSpace? =
+        summary.read()?.let { VolumeSpace(it.totalBytes, it.freeBytes, it.updatedAtEpochMs) }
 
     /** Free bytes right now, or null when Android does not report it. */
     suspend fun freeBytes(): Long? = withContext(Dispatchers.IO) {

@@ -9,6 +9,7 @@
     <string name="shell_shizuku_permission">Allow Able in Shizuku so it can run the shell commands you type. Nothing runs until you tap Run.</string>
     <string name="shell_shizuku_authorize">Authorize</string>
     <string name="shell_shizuku_open">Open Shizuku</string>
+    <string name="shell_shizuku_reason">The shell runs commands as Android\'s shell user, which only Shizuku can provide.</string>
     <string name="shell_shizuku_check_again">Check again</string>
     <string name="shell_shizuku_not_installed">Shizuku is not installed or could not be opened.</string>
     <string name="shell_shizuku_lost">Shizuku is no longer connected. The command was not run.</string>

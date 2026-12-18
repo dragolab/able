@@ -1,5 +1,7 @@
 package com.dragolabs.able.feature.battery
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -85,12 +87,15 @@ fun BatteryRoute(
     // One snackbar host for both ViewModels.
     val message = state.message ?: monitor.message
     val haptics = rememberAbleHaptics()
+    val snackbarScope = rememberCoroutineScope()
     LaunchedEffect(message) {
         val current = message ?: return@LaunchedEffect
         if (state.message != null) viewModel.consumeMessage() else monitorViewModel.consumeMessage()
         // UX-003: confirm when Android/Able accepted the change, reject when it failed or was refused.
         if (current.isFailure()) haptics.reject() else haptics.confirm()
-        snackbarHostState.showSnackbar(context.getString(current.textRes()))
+        // Outlives the effect: consuming the message above changes its key (else it flashes and vanishes).
+        val text = context.getString(current.textRes())
+        snackbarScope.launch { snackbarHostState.showSnackbar(text) }
     }
 
     val token = editorToken

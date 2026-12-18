@@ -46,7 +46,11 @@ interface AbleContainer {
 
     /** User-editable battery profiles and their evaluation (owner decision 2026-11-22). */
     val batteryProfiles: BatteryProfileRepository
+    /** Single source of storage figures (Home card and Storage tool). */
     val storage: StorageSummaryRepository
+
+    /** Single source of RAM figures (RAM tool). */
+    val ram: RamSummaryRepository
     val homeLayout: HomeLayoutRepository
     val actionLog: ActionLogRepository
     val capabilityStatus: CapabilityStatusRepository
@@ -93,7 +97,8 @@ class DefaultAbleContainer(
     override val batteryProfiles: BatteryProfileRepository by lazy {
         BatteryProfileRepository(database.batteryProfileDao(), preferences, battery)
     }
-    override val storage: StorageSummaryRepository by lazy { StorageSummaryRepository() }
+    override val storage: StorageSummaryRepository by lazy { StorageSummaryRepository(appContext) }
+    override val ram: RamSummaryRepository by lazy { RamSummaryRepository(appContext) }
     override val homeLayout: HomeLayoutRepository by lazy { HomeLayoutRepository(database.homeCardDao()) }
     override val actionLog: ActionLogRepository by lazy { ActionLogRepository(database.actionExecutionDao()) }
     override val capabilityStatus: CapabilityStatusRepository by lazy {

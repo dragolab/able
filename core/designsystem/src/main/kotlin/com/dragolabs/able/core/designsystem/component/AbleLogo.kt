@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dragolabs.able.core.designsystem.theme.LocalAbleReducedMotion
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dragolabs.able.core.designsystem.theme.AbleBrandColors
@@ -74,7 +75,7 @@ fun AbleLogo(
         animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
         label = "ableLogoLevel",
     )
-    val shown = if (animate) animated else target
+    val shown = if (animate && !LocalAbleReducedMotion.current) animated else target
     Canvas(
         modifier
             .size(size)

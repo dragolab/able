@@ -1,5 +1,7 @@
 package com.dragolabs.able.feature.home
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,11 +45,14 @@ fun HomeRoute(
     val context = LocalContext.current
     val haptics = rememberAbleHaptics()
     val shortcutIntents = remember(context) { ShortcutIntentFactory(context.applicationContext) }
+    val snackbarScope = rememberCoroutineScope()
     LaunchedEffect(state.message) {
         val current = state.message ?: return@LaunchedEffect
         viewModel.consumeMessage()
         if (current == HomeMessage.LAYOUT_RESET) haptics.confirm() else haptics.reject()
-        snackbarHostState.showSnackbar(context.getString(current.textRes()))
+        // Outlives the effect: consuming the message above changes its key (else it flashes and vanishes).
+        val text = context.getString(current.textRes())
+        snackbarScope.launch { snackbarHostState.showSnackbar(text) }
     }
 
     HomeScreen(

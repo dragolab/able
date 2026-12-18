@@ -54,6 +54,8 @@ internal class HomeDoubleTapController(
     private val classifier = HomeTapClassifier()
 
     private var enabled = false
+    private var homeOn = false
+    private var lockScreenOn = false
     private var sensitivity = HomeTapSensitivity.NORMAL
     private var view: View? = null
 
@@ -72,11 +74,14 @@ internal class HomeDoubleTapController(
     fun reload() {
         val config = settings.read()
         val wasEnabled = enabled
-        enabled = config.homeEnabled
-        if (enabled && !wasEnabled) settings.reportHomeStatus(HomeDoubleTapStatus.UNKNOWN)
+        homeOn = config.homeEnabled
+        lockScreenOn = config.lockScreenEnabled
+        // One watcher serves both the home screen and the lock screen (reference app: prefSleepHome / prefSleepLock).
+        enabled = homeOn || lockScreenOn
+        if (homeOn && !wasEnabled) settings.reportHomeStatus(HomeDoubleTapStatus.UNKNOWN)
         sensitivity = config.homeSensitivity
         if (enabled) packages.refresh()
-        if (enabled && packages.launcherPackage == null) settings.reportHomeStatus(HomeDoubleTapStatus.NO_LAUNCHER)
+        if (homeOn && packages.launcherPackage == null) settings.reportHomeStatus(HomeDoubleTapStatus.NO_LAUNCHER)
         update()
     }
 
@@ -169,10 +174,15 @@ internal class HomeDoubleTapController(
     }
 
     private fun onOutsideTouch(eventTimeMs: Long) {
-        if (!enabled || power?.isInteractive != true || keyguard?.isKeyguardLocked == true) {
+        if (!enabled || power?.isInteractive != true) {
             classifier.reset()
             return
         }
+        if (keyguard?.isKeyguardLocked == true) {
+            onLockScreenTouch(eventTimeMs)
+            return
+        }
+        if (!homeOn) return
         when (val result = classifier.onTouchDown(eventTimeMs, sensitivity.windowMs)) {
             HomeTapClassifier.Result.None -> Unit
             is HomeTapClassifier.Result.TooSlow -> {
@@ -184,6 +194,40 @@ internal class HomeDoubleTapController(
             }
             is HomeTapClassifier.Result.DoubleTap -> onDoubleTapCandidate(result.gapMs)
         }
+    }
+
+    /**
+     * Lock screen, as the reference app does (`prefSleepLock`): the focused window is SystemUI's
+     * keyguard, no PIN/password/pattern view and no quick settings are visible; then lock, and
+     * lock again 100 ms later because the first request can be absorbed while SystemUI animates.
+     */
+    private fun onLockScreenTouch(eventTimeMs: Long) {
+        if (!lockScreenOn) return
+        val result = classifier.onTouchDown(eventTimeMs, sensitivity.windowMs)
+        if (result !is HomeTapClassifier.Result.DoubleTap) return
+        val windows = runCatching { service.windows }.getOrNull().orEmpty()
+        val systemUi = windows.firstOrNull { window ->
+            window.isFocused && runCatching { window.root?.packageName?.toString() }.getOrNull() == SYSTEM_UI
+        } ?: windows.firstOrNull { window ->
+            window.type == AccessibilityWindowInfo.TYPE_SYSTEM &&
+                runCatching { window.root?.packageName?.toString() }.getOrNull() == SYSTEM_UI
+        }
+        val root = runCatching { systemUi?.root }.getOrNull()
+        if (root == null) {
+            classifier.cancelTrigger()
+            return
+        }
+        runCatching { root.refresh() }
+        val blocked = LOCK_SCREEN_BLOCKING_IDS.any { id ->
+            runCatching { root.findAccessibilityNodeInfosByViewId(id) }.getOrNull().orEmpty().any(AccessibilityNodeInfo::isVisibleToUser)
+        }
+        if (blocked) {
+            classifier.cancelTrigger()
+            return
+        }
+        Log.i(TAG, "lock screen double tap: LOCKED gap=${result.gapMs}ms")
+        onDoubleTap(view)
+        handler.postDelayed({ service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) }, LOCK_SCREEN_RETRY_MS)
     }
 
     private fun onDoubleTapCandidate(gapMs: Long) {
@@ -255,5 +299,16 @@ internal class HomeDoubleTapController(
     private companion object {
         const val TAG = "AbleHomeTap"
         const val PIXEL_LAUNCHER = "com.google.android.apps.nexuslauncher"
+        const val SYSTEM_UI = "com.android.systemui"
+        const val LOCK_SCREEN_RETRY_MS = 100L
+
+        /** Reference app: no lock-screen double tap over the PIN pad or quick settings. */
+        val LOCK_SCREEN_BLOCKING_IDS = listOf(
+            "$SYSTEM_UI:id/keyguard_pin_view",
+            "$SYSTEM_UI:id/keyguard_password_view",
+            "$SYSTEM_UI:id/keyguard_pattern_view",
+            "$SYSTEM_UI:id/keyguard_sim_pin_view",
+            "$SYSTEM_UI:id/quick_qs_panel",
+        )
     }
 }

@@ -1,5 +1,7 @@
 package com.dragolabs.able.feature.tools.storage
 
+import com.dragolabs.able.core.data.CapacityMath
+
 /** Categories of the internal storage breakdown (STO-003). Order is the display order. */
 enum class StorageKind { APPS, IMAGES, VIDEO, AUDIO, DOCUMENTS, DOWNLOADS, OTHER }
 
@@ -40,20 +42,13 @@ data class MeasuredCategories(
     val mediaMissing: MissingAccess = MissingAccess.MEDIA_ACCESS,
 )
 
-fun usedBytes(totalBytes: Long, freeBytes: Long): Long =
-    (totalBytes - freeBytes).coerceIn(0L, totalBytes.coerceAtLeast(0L))
+// Same formula as Home (core/data CapacityMath), so the two screens can never disagree.
+fun usedBytes(totalBytes: Long, freeBytes: Long): Long = CapacityMath.usedBytes(totalBytes, freeBytes)
 
 /** Rounded percentage of [part] in [total], clamped to 0..100. Returns 0 when [total] is not positive. */
-fun percentOf(part: Long, total: Long): Int {
-    if (total <= 0L || part <= 0L) return 0
-    val p = Math.round(part.toDouble() * 100.0 / total.toDouble())
-    return p.toInt().coerceIn(0, 100)
-}
+fun percentOf(part: Long, total: Long): Int = CapacityMath.percentOf(part, total)
 
-fun fractionOf(part: Long, total: Long): Float {
-    if (total <= 0L || part <= 0L) return 0f
-    return (part.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-}
+fun fractionOf(part: Long, total: Long): Float = CapacityMath.fractionOf(part, total)
 
 /**
  * Builds a breakdown of used space. Measured categories keep their measured value; whatever is

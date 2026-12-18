@@ -97,9 +97,47 @@
     <string name="fountains_share_text">%1$s\n%2$s\nhttps://www.openstreetmap.org/%3$s</string>
 
     <string name="fountains_help_title">Drinking fountains map</string>
-    <string name="fountains_help_text">Fountains, taps and drinkable springs come from OpenStreetMap, a map made by volunteers (© OpenStreetMap contributors, ODbL licence). Data may be missing, outdated or wrong: a fountain can be broken, turned off in winter or removed. Check the “last checked” date when shown.\n\nWhen you move the map, Able sends only the boundaries of the map area to load to a public Overpass server (overpass-api.de, overpass.private.coffee or maps.mail.ru, one at a time) and downloads map images from the OpenStreetMap tile servers. Your position is never sent; there is no account and nothing else leaves the phone. Areas are kept on this phone: they are reloaded after 24 hours, and older copies, up to 30 days, are shown with their date when the servers cannot be reached.\n\nAble does not edit OpenStreetMap. To add or fix a fountain, use “Open in OpenStreetMap”.</string>
+    <string name="fountains_help_text">Fountains, taps and drinkable springs come from OpenStreetMap, a map made by volunteers (© OpenStreetMap contributors, ODbL licence). Data may be missing, outdated or wrong: a fountain can be broken, turned off in winter or removed. Check the “last checked” date when shown.\n\nOffline map: with your consent, Able downloads once the fountains of the whole country (Italy for now, a few MB) from Able\'s GitHub releases (github.com/dragolab/able, release “fountains-data”). The file is built every week from the Geofabrik OpenStreetMap extract and is checked with its SHA-256 fingerprint before use. The map then opens at once and works without internet. Once a week at most, Able reads the small list of published files (fountains-manifest.json) and downloads the new file only if it changed: on its own on Wi-Fi or another unmetered network, otherwise only if you agree. The date of the data is shown under the list; you can remove the file at any time.\n\n“Update this area” (or the map without the offline file) sends only the boundaries of the visible area to a public Overpass server (overpass-api.de, overpass.private.coffee or maps.mail.ru, one at a time); newer answers replace the offline data of that area. Map images come from the OpenStreetMap tile servers. Your position is never sent; there is no account and nothing else leaves the phone. Areas loaded this way are kept on this phone for up to 30 days.\n\nAble does not edit OpenStreetMap. To add or fix a fountain, use “Open in OpenStreetMap”.</string>
 
     <string name="fountains_msg_permission_denied">Location not allowed. You can still pan the map to find fountains.</string>
     <string name="fountains_msg_location_off">Location is turned off in system settings.</string>
     <string name="fountains_msg_location_failed">Could not get your position. Try again outdoors.</string>
+    <!-- Offline dataset (ADR-056) -->
+    <string name="fountains_update_area">Update this area</string>
+    <string name="fountains_status_updating_area">Updating this area from OpenStreetMap…</string>
+    <string name="fountains_dataset_source">Offline map · OpenStreetMap data</string>
+    <string name="fountains_dataset_data_of">Offline map · OpenStreetMap data of %1$s</string>
+    <plurals name="fountains_updated_cells">
+        <item quantity="one">%d area updated</item>
+        <item quantity="other">%d areas updated</item>
+    </plurals>
+    <string name="fountains_dataset_empty_text">The offline map has no drinking water points here. Use “Update this area” to check OpenStreetMap now, or add a missing fountain on openstreetmap.org.</string>
+    <string name="fountains_dataset_offer_title">Download the fountains of %1$s (%2$s)</string>
+    <string name="fountains_dataset_offer_text">The map opens at once and also works offline. One file from Able\'s GitHub page, checked for updates once a week.</string>
+    <string name="fountains_dataset_update_title">New fountains data for %1$s (%2$s)</string>
+    <string name="fountains_dataset_update_text">You are on a metered connection: download it now or later on Wi-Fi.</string>
+    <string name="fountains_dataset_download">Download</string>
+    <string name="fountains_dataset_not_now">Not now</string>
+    <string name="fountains_dataset_downloading">Downloading the fountains of %1$s</string>
+    <string name="fountains_dataset_progress">%1$s of %2$s</string>
+    <string name="fountains_dataset_error_title">Offline map not downloaded</string>
+    <string name="fountains_dataset_error_offline">No connection. The map keeps loading areas from OpenStreetMap.</string>
+    <string name="fountains_dataset_error_corrupt">The file did not match its fingerprint and was discarded.</string>
+    <string name="fountains_dataset_error_space">Not enough free space on the phone.</string>
+    <string name="fountains_dataset_error_failed">The download server sent an unexpected answer.</string>
+    <string name="fountains_dataset_section">Offline map</string>
+    <string name="fountains_dataset_installed_title">Fountains of %1$s</string>
+    <string name="fountains_dataset_installed_text">OpenStreetMap data of %1$s · %2$s</string>
+    <string name="fountains_dataset_remove">Remove</string>
+    <string name="fountains_dataset_remove_title">Remove the offline map?</string>
+    <string name="fountains_dataset_remove_text">The map goes back to loading each area from the OpenStreetMap servers. You can download it again later.</string>
+    <string name="fountains_dataset_get_title">Download the offline map</string>
+    <string name="fountains_dataset_get_text">Instant map of all fountains, also without internet</string>
+    <string name="fountains_msg_zoom_to_update">Zoom in to update an area.</string>
+    <string name="fountains_msg_area_updated">Area updated from OpenStreetMap.</string>
+    <string name="fountains_msg_area_busy">The OpenStreetMap search server is busy. Try again in a minute.</string>
+    <string name="fountains_msg_dataset_ready">Offline map ready.</string>
+    <string name="fountains_msg_dataset_removed">Offline map removed.</string>
+    <string name="fountains_msg_dataset_unavailable">No offline map is available yet.</string>
+    <string name="fountains_msg_dataset_check_failed">Could not reach GitHub. Try again later.</string>
 </resources>

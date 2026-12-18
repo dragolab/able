@@ -1,6 +1,12 @@
 package com.dragolabs.able.core.designsystem.theme
 
+import android.database.ContentObserver
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -11,7 +17,15 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -71,7 +85,7 @@ val AbleWordmarkFontFamily: FontFamily = flex(weight = 650)
  * Material 3 type scale on Google Sans Flex; emphasized variants are derived by Material.
  * Large display/headline sizes get a slightly tighter tracking, as in the Pulse wordmark.
  */
-internal val AbleTypography = Typography(
+internal val AbleMaterialTypography = Typography(
     displayLarge = BaseTypography.displayLarge.copy(fontFamily = DisplayFlex, letterSpacing = (-0.5).sp),
     displayMedium = BaseTypography.displayMedium.copy(fontFamily = DisplayFlex, letterSpacing = (-0.25).sp),
     displaySmall = BaseTypography.displaySmall.copy(fontFamily = DisplayFlex),
@@ -115,17 +129,22 @@ fun AbleTheme(
         else -> AbleLightColorScheme
     }
     val semantic = if (darkTheme) DarkSemanticColors else LightSemanticColors
+    val chart = if (darkTheme) DarkChartColors else LightChartColors
+    val reducedMotion = rememberSystemReducedMotion()
 
     CompositionLocalProvider(
         LocalAbleSemanticColors provides semantic,
+        LocalAbleChartColors provides chart,
+        LocalAbleReducedMotion provides reducedMotion,
         LocalAbleHapticsEnabled provides (hapticsEnabled && hapticsIntensity != HapticsIntensity.OFF),
         LocalAbleHapticsIntensity provides hapticsIntensity,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
+            // Reduced motion: every Material component (and every caller of motionScheme) snaps.
+            motionScheme = if (reducedMotion) ReducedMotionScheme else MotionScheme.expressive(),
             shapes = AbleShapes,
-            typography = AbleTypography,
+            typography = AbleMaterialTypography,
             content = content,
         )
     }
@@ -135,10 +154,86 @@ fun AbleTheme(
 object AbleThemeExtras {
     val semantic: AbleSemanticColors
         @Composable @ReadOnlyComposable get() = LocalAbleSemanticColors.current
+
+    /** Categorical chart series colors (see [AbleChartColors]). */
+    val chart: AbleChartColors
+        @Composable @ReadOnlyComposable get() = LocalAbleChartColors.current
+
+    /** True when the system asks for no animations (see [LocalAbleReducedMotion]). */
+    val reducedMotion: Boolean
+        @Composable @ReadOnlyComposable get() = LocalAbleReducedMotion.current
+}
+
+/**
+ * True when the user turned animations off (Settings → Accessibility → Remove animations, or
+ * Developer options → Animator duration scale 0). Read once by [AbleTheme] from
+ * `Settings.Global.ANIMATOR_DURATION_SCALE` and updated only when that setting changes. With it,
+ * motion must be instant: `snap()` specs, no container transform, no NavHost slides, flat (not
+ * wavy) progress indicators. Never a reason to remove information.
+ */
+val LocalAbleReducedMotion = staticCompositionLocalOf { false }
+
+@Composable
+private fun rememberSystemReducedMotion(): Boolean {
+    val context = LocalContext.current
+    val resolver = context.contentResolver
+    var reduced by remember(resolver) { mutableStateOf(readReducedMotion(resolver)) }
+    DisposableEffect(resolver) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                reduced = readReducedMotion(resolver)
+            }
+        }
+        resolver.registerContentObserver(
+            Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+            false,
+            observer,
+        )
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return reduced
+}
+
+private fun readReducedMotion(resolver: android.content.ContentResolver): Boolean =
+    runCatching { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+        .getOrDefault(false)
+
+/** Motion scheme used with reduced motion: every spec snaps to its end value. */
+private object ReducedMotionScheme : MotionScheme {
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = snap()
+    override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = snap()
+    override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = snap()
+    override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = snap()
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = snap()
+    override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = snap()
+}
+
+/**
+ * Able type roles on top of the Material type scale. Metric roles use tabular figures
+ * (`tnum`) so live values (speed, percentages, levels) do not jitter while digits change.
+ * Use them for every numeric value shown as a measurement: [MetricTile] values, hero readouts
+ * and gauges. Do not use them for prose.
+ */
+object AbleTypography {
+    /** Large hero readout (gauge center, primary measurement). */
+    val metricHero: TextStyle
+        @Composable @ReadOnlyComposable get() = MaterialTheme.typography.displayLarge.tabular()
+
+    /** Standard metric value ([MetricTile]). */
+    val metric: TextStyle
+        @Composable @ReadOnlyComposable get() = MaterialTheme.typography.titleLarge.tabular()
+
+    /** Compact metric in rows and pills. */
+    val metricSmall: TextStyle
+        @Composable @ReadOnlyComposable get() = MaterialTheme.typography.titleSmall.tabular()
+
+    private fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 }
 
 /** Standard spacing tokens (4dp grid). */
 object AbleSpacing {
+    /** Hairline gap between connected items (segmented list rows, label/value stacks). */
+    val xxs = 2.dp
     val xs = 4.dp
     val sm = 8.dp
     val md = 12.dp

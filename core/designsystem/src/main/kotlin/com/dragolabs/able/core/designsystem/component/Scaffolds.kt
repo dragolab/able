@@ -1,11 +1,13 @@
 package com.dragolabs.able.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -49,13 +51,58 @@ val LocalAbleSearchAction = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /**
  * Space taken at the bottom of the window by the app shell's floating navigation bar
- * (bar height, its margins and the system navigation-bar inset), or 0.dp when no bar overlays
- * the content. Content scrolls underneath the translucent bar, so scrolling screens must add
- * this to their bottom padding to keep the last item reachable. [AbleTopLevelScaffold] and
- * [AbleDetailScaffold] already include it in the padding they pass to their content (and
- * [screenContentPadding] therefore too), and lift FABs and snackbars above the bar.
+ * (bar height, its margins, the system navigation-bar inset and an [AbleFloatingGap] above the
+ * bar), or 0.dp when no bar overlays the content. Content scrolls underneath the translucent
+ * bar, so scrolling screens must add this to their bottom padding to keep the last item
+ * reachable. [AbleTopLevelScaffold] and [AbleDetailScaffold] already include it in the padding
+ * they pass to their content (and [screenContentPadding] therefore too), and lift FABs and
+ * snackbars above the bar. Anything else that floats at the bottom (a custom snackbar host, a
+ * bottom sheet peek, a map control) must sit at [ableFloatingBottomPadding] or higher.
  */
 val LocalAbleBottomBarPadding = compositionLocalOf { 0.dp }
+
+/**
+ * Minimum gap between a floating element (FAB, snackbar, sheet peek) and the floating
+ * navigation bar, or the bottom edge of the content area when there is no bar. Owner rule
+ * (0.10): a floating element never touches the navigation bar.
+ */
+val AbleFloatingGap: Dp = AbleSpacing.lg
+
+/**
+ * Bottom offset for floating elements: above the floating navigation bar with [AbleFloatingGap]
+ * of space ([LocalAbleBottomBarPadding] already includes that gap), or [AbleFloatingGap] from
+ * the bottom of the content area when no bar overlays it.
+ */
+@Composable
+fun ableFloatingBottomPadding(): Dp {
+    val bar = LocalAbleBottomBarPadding.current
+    return if (bar > 0.dp) bar else AbleFloatingGap
+}
+
+/**
+ * Snackbar host and FAB of the Able scaffolds, placed by Able instead of the Material
+ * `Scaffold` (whose FAB slot sat on the floating bar): the FAB is end-aligned
+ * [AbleFloatingGap] from the edge, the snackbar is above it, and both are lifted by
+ * [ableFloatingBottomPadding] so they never touch the navigation bar.
+ */
+@Composable
+private fun AbleFloatingLayer(
+    snackbarHostState: SnackbarHostState?,
+    floatingActionButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = ableFloatingBottomPadding()),
+        horizontalAlignment = Alignment.End,
+    ) {
+        // Snackbar(data) adds 12 dp of its own padding around the surface, which also separates
+        // it from the FAB below it.
+        snackbarHostState?.let { SnackbarHost(it, Modifier.fillMaxWidth()) }
+        Box(Modifier.padding(end = AbleFloatingGap)) { floatingActionButton() }
+    }
+}
 
 /**
  * Scaffold for a primary destination (Home, Battery, Apps, Tools). Uses the expressive large
@@ -77,50 +124,71 @@ fun AbleTopLevelScaffold(
      * accessibility as a heading named [title].
      */
     titleContent: (@Composable () -> Unit)? = null,
+    /**
+     * Medium instead of large expanded header, for list screens whose first result must be
+     * visible in the top third of the screen (Apps list, 0.12). The title still collapses into
+     * the small bar on scroll.
+     */
+    compactHeader: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val titleSlot: @Composable () -> Unit = {
+        if (titleContent == null) {
+            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            Box(
+                modifier = Modifier.clearAndSetSemantics {
+                    heading()
+                    contentDescription = title
+                },
+                contentAlignment = Alignment.CenterStart,
+            ) { titleContent() }
+        }
+    }
+    val subtitleSlot: (@Composable () -> Unit)? = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+    val actionsSlot: @Composable RowScope.() -> Unit = {
+        actions()
+        LocalAbleSearchAction.current?.let { openSearch ->
+            AbleIconButton(onClick = openSearch) {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.ds_search))
+            }
+        }
+        if (onOpenSettings != null) {
+            AbleIconButton(onClick = onOpenSettings) {
+                Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.ds_open_settings))
+            }
+        }
+    }
+    Box(modifier) {
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(bottom = LocalAbleBottomBarPadding.current),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    if (titleContent == null) {
-                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    } else {
-                        Box(
-                            modifier = Modifier.clearAndSetSemantics {
-                                heading()
-                                contentDescription = title
-                            },
-                            contentAlignment = Alignment.CenterStart,
-                        ) { titleContent() }
-                    }
-                },
-                subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-                actions = {
-                    actions()
-                    LocalAbleSearchAction.current?.let { openSearch ->
-                        AbleIconButton(onClick = openSearch) {
-                            Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.ds_search))
-                        }
-                    }
-                    if (onOpenSettings != null) {
-                        AbleIconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.ds_open_settings))
-                        }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                titleHorizontalAlignment = Alignment.Start,
-                colors = ableTopAppBarColors(),
-            )
+            if (compactHeader) {
+                MediumFlexibleTopAppBar(
+                    title = titleSlot,
+                    subtitle = subtitleSlot,
+                    actions = actionsSlot,
+                    scrollBehavior = scrollBehavior,
+                    titleHorizontalAlignment = Alignment.Start,
+                    colors = ableTopAppBarColors(),
+                )
+            } else {
+                LargeFlexibleTopAppBar(
+                    title = titleSlot,
+                    subtitle = subtitleSlot,
+                    actions = actionsSlot,
+                    scrollBehavior = scrollBehavior,
+                    titleHorizontalAlignment = Alignment.Start,
+                    colors = ableTopAppBarColors(),
+                )
+            }
         },
-        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
-        floatingActionButton = floatingActionButton,
         content = content,
     )
+    AbleFloatingLayer(snackbarHostState, floatingActionButton, Modifier.align(Alignment.BottomCenter))
+    }
 }
 
 /** Opaque colors so scrolled content never shows through the collapsed title (NFR-ACC-002). */
@@ -149,10 +217,9 @@ fun AbleDetailScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Box(modifier.ableSharedBounds(sharedKey, isContainer = true)) {
     Scaffold(
-        modifier = modifier
-            .ableSharedBounds(sharedKey, isContainer = true)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(bottom = LocalAbleBottomBarPadding.current),
         topBar = {
             MediumFlexibleTopAppBar(
@@ -174,10 +241,10 @@ fun AbleDetailScaffold(
                 colors = ableTopAppBarColors(),
             )
         },
-        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
-        floatingActionButton = floatingActionButton,
         content = content,
     )
+    AbleFloatingLayer(snackbarHostState, floatingActionButton, Modifier.align(Alignment.BottomCenter))
+    }
 }
 
 /**

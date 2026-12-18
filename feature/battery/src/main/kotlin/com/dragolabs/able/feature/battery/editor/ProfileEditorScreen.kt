@@ -1,5 +1,6 @@
 package com.dragolabs.able.feature.battery.editor
 
+import com.dragolabs.able.core.designsystem.component.StatusBanner
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -210,7 +211,7 @@ internal fun ProfileEditorScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     AbleDetailScaffold(
-        title = stringResource(if (state.isNew) R.string.battery_editor_new_title else R.string.battery_editor_edit_title),
+        title = stringResource(if (state.isNew) R.string.battery_editor_new_title_preview else R.string.battery_editor_edit_title_preview),
         subtitle = if (state.loading) null else draft.displayName().takeIf { draft.builtIn || draft.name.isNotBlank() },
         onBack = onBack,
         modifier = modifier,
@@ -234,7 +235,14 @@ internal fun ProfileEditorScreen(
                 contentPadding = screenContentPadding(padding),
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
             ) {
-                item("notice") { SupportingText(stringResource(R.string.battery_profile_actions_inactive)) }
+                item("notice") {
+                    // The editor is a preview: profiles do not modify apps in this version.
+                    StatusBanner(
+                        level = StatusLevel.INFO,
+                        title = stringResource(R.string.battery_preview_title),
+                        message = stringResource(R.string.battery_preview_editor_message),
+                    )
+                }
                 item("identity") { IdentityCard(state, actions) }
                 triggerItems(draft, state.issues, actions)
                 item("options") { OptionsCard(draft, actions) }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Intestazione compatta dell\'elenco App (0.12) -->
+    <string name="apps_filter_state_chip">Stato: %1$s</string>
+    <string name="apps_filter_type_chip">Tipo: %1$s</string>
+    <string name="apps_filters_chip">Filtri</string>
+    <string name="apps_filters_chip_count">Filtri (%1$d)</string>
+    <string name="apps_filters_show">Mostra</string>
+    <string name="apps_search_show">Cerca app</string>
+</resources>

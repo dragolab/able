@@ -5,7 +5,7 @@
     <string name="memory_refresh">Aggiorna</string>
 
     <!-- Hero -->
-    <string name="memory_hero_title">Memoria (RAM)</string>
+    <string name="memory_hero_title">RAM</string>
     <string name="memory_percent">%1$d%%</string>
     <string name="memory_ring_in_use">in uso</string>
     <string name="memory_used_value">%1$s in uso</string>
@@ -17,7 +17,7 @@
     <string name="memory_swap_none">Nessuno swap configurato</string>
     <string name="memory_swap_unknown">L\'uso dello swap non è leggibile su questo dispositivo</string>
     <string name="memory_low_memory">Android segnala memoria scarsa</string>
-    <string name="memory_summary_unavailable">Android non ha fornito l\'uso della memoria.</string>
+    <string name="memory_summary_unavailable">Android non ha fornito l\'uso della RAM.</string>
     <string name="memory_hero_help_title">Uso della RAM</string>
     <string name="memory_hero_help_text">Android tiene in memoria le app usate di recente perché si aprano più velocemente: la RAM inutilizzata è RAM sprecata. \"In uso\" è il totale meno ciò che Android indica come disponibile, che include già le cache che può recuperare subito. Lo swap è memoria compressa (zram) che contiene le pagine spostate fuori dalla RAM.</string>
 
@@ -28,6 +28,8 @@
     <!-- Senza Shizuku -->
     <string name="memory_no_shizuku_title">Per le app in esecuzione serve Shizuku</string>
     <string name="memory_no_shizuku_message">Android permette a un\'app di vedere solo i propri processi. Con Shizuku connesso, Able può elencare le app in esecuzione con la loro memoria e arrestare quelle che scegli. Senza Shizuku, la schermata \"Servizi in esecuzione\" di Android (Opzioni sviluppatore) mostra le stesse informazioni.</string>
+    <string name="memory_shizuku_reason">Android mostra a un\'app solo i propri processi: per elencare e arrestare le app in esecuzione serve Shizuku.</string>
+    <string name="memory_running_services_hint">Apre l\'elenco di Android in Opzioni sviluppatore; funziona senza Shizuku.</string>
     <string name="memory_running_services">Servizi in esecuzione</string>
 
     <!-- Elenco -->

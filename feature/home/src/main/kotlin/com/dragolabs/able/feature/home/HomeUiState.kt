@@ -2,17 +2,17 @@ package com.dragolabs.able.feature.home
 
 import com.dragolabs.able.core.capability.ShizukuConnectionState
 import com.dragolabs.able.core.data.AccessSnapshot
+import com.dragolabs.able.core.data.StorageSnapshot
 import com.dragolabs.able.core.model.ActionAuditRecord
 import com.dragolabs.able.core.model.BatteryStatus
 import com.dragolabs.able.core.model.HomeCardConfig
 import com.dragolabs.able.core.model.ProfileType
-import com.dragolabs.able.core.model.StorageSummary
 
 /** Storage card content. [Unavailable] means Android did not report storage figures. */
 sealed interface StorageCardState {
     data object Loading : StorageCardState
     data object Unavailable : StorageCardState
-    data class Available(val summary: StorageSummary) : StorageCardState
+    data class Available(val summary: StorageSnapshot) : StorageCardState
 }
 
 /**

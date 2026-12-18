@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -156,6 +157,7 @@ object SearchIndex {
         ToolId.SPEEDTEST -> ToolsR.string.tools_speedtest_title to Icons.Rounded.Speed
         ToolId.DOWNDETECTOR -> ToolsR.string.tools_downdetector_title to Icons.Rounded.CloudOff
         ToolId.FOUNTAINS -> ToolsR.string.tools_fountains_title to Icons.Rounded.WaterDrop
+        ToolId.OBD -> ToolsR.string.tools_obd_title to Icons.Rounded.DirectionsCar
     }
 
     private fun toolKeywords(tool: ToolId): Int = when (tool) {
@@ -179,6 +181,7 @@ object SearchIndex {
         ToolId.SPEEDTEST -> R.string.search_kw_tool_speedtest
         ToolId.DOWNDETECTOR -> R.string.search_kw_tool_downdetector
         ToolId.FOUNTAINS -> R.string.search_kw_tool_fountains
+        ToolId.OBD -> R.string.search_kw_tool_obd
     }
 
     private val popularTools = setOf(ToolId.TORCH, ToolId.STORAGE, ToolId.SCREEN_LOCK)

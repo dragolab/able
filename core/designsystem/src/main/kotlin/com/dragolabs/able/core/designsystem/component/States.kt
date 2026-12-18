@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dragolabs.able.core.designsystem.R
+import com.dragolabs.able.core.designsystem.theme.AbleIconShapes
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
 
 /**
@@ -81,7 +81,7 @@ fun MessageState(
         Box(contentAlignment = Alignment.Center) {
             ExpressiveIcon(
                 icon = icon,
-                shape = MaterialShapes.Cookie9Sided,
+                shape = AbleIconShapes.status,
                 size = 88.dp,
                 iconSize = 40.dp,
             )

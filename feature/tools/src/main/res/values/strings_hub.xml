@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tools hub (0.12 denser hub) -->
+    <string name="tools_filter_hint">Filter tools</string>
+    <string name="tools_filter_clear">Clear filter</string>
+    <string name="tools_filter_empty_title">No tools match</string>
+    <string name="tools_filter_empty_message">Try another word, or clear the filter.</string>
+
+    <!-- Torch control hero (0.12) -->
+    <string name="tools_torch_state_off">Off</string>
+    <string name="tools_torch_state_on">On</string>
+    <string name="tools_torch_hero_detail_level">%1$s · level %2$d of %3$d</string>
+
+    <!-- Speed test control hero (0.12) -->
+    <string name="speedtest_hero_ready">Ready to measure</string>
+</resources>

@@ -258,4 +258,5 @@
     <string name="apps_log_soft_stop_still_running">Arresto di %1$s inviato, ma l\'app è di nuovo attiva</string>
     <string name="apps_log_soft_stop_not_confirmed">Arresto di %1$s inviato, esito non confermato</string>
     <string name="apps_log_soft_stop_failed">Arresto di %1$s non riuscito</string>
+    <string name="apps_detail_shizuku_reason">Arresta, disattiva, disinstalla e ripristina passano da Shizuku, perché Android li riserva agli strumenti di sistema.</string>
 </resources>

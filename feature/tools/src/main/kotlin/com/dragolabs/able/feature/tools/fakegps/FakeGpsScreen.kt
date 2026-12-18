@@ -1,5 +1,9 @@
 package com.dragolabs.able.feature.tools.fakegps
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,12 +157,18 @@ internal fun FakeGpsScreen(
     val mapHandle = remember { MapHandle() }
     val running = state.engine.status == EngineStatus.Running
     val darkTiles = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    // The persistent floating bar (SHELL-001) floats over the sheet's bottom edge: the sheet runs
+    // to the bottom of the screen behind it (no strip of map between sheet and bar), the peek grows
+    // by the bar's height and the sheet pads its own content (owner report 2026-12-18).
+    val bottomInset = maxOf(
+        LocalAbleBottomBarPadding.current,
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+    )
 
     BottomSheetScaffold(
-        // The persistent floating bar stays on screen (SHELL-001): the sheet rests above it.
-        modifier = modifier.padding(bottom = LocalAbleBottomBarPadding.current),
+        modifier = modifier,
         scaffoldState = sheetState,
-        sheetPeekHeight = SheetPeekHeight,
+        sheetPeekHeight = SheetPeekHeight + bottomInset,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -180,7 +190,7 @@ internal fun FakeGpsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             )
         },
-        sheetContent = { ControlsSheet(state, events) },
+        sheetContent = { ControlsSheet(state, events, bottomInset) },
     ) { padding ->
         Box(
             Modifier
@@ -267,14 +277,13 @@ internal fun FakeGpsScreen(
 // region Sheet
 
 @Composable
-private fun ControlsSheet(state: FakeGpsUiState, events: FakeGpsEvents) {
+private fun ControlsSheet(state: FakeGpsUiState, events: FakeGpsEvents, bottomInset: Dp) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AbleSpacing.screenGutter)
-            .padding(bottom = AbleSpacing.xl)
-            .navigationBarsPadding(),
+            .padding(bottom = AbleSpacing.xl + bottomInset),
         verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
     ) {
         StatusHeader(state)

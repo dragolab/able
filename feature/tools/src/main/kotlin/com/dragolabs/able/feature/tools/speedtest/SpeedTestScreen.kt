@@ -2,6 +2,7 @@ package com.dragolabs.able.feature.tools.speedtest
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +27,10 @@ import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -60,7 +62,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.data.ableViewModelFactory
+import com.dragolabs.able.core.designsystem.component.AbleButton
 import com.dragolabs.able.core.designsystem.component.AbleCard
+import com.dragolabs.able.core.designsystem.component.AbleLinearProgress
 import com.dragolabs.able.core.designsystem.component.AbleCardStyle
 import com.dragolabs.able.core.designsystem.component.AbleDetailScaffold
 import com.dragolabs.able.core.designsystem.component.AbleHaptic
@@ -77,10 +81,11 @@ import com.dragolabs.able.core.designsystem.component.StatusBanner
 import com.dragolabs.able.core.designsystem.component.StatusLevel
 import com.dragolabs.able.core.designsystem.component.StatusPill
 import com.dragolabs.able.core.designsystem.component.focusRing
-import com.dragolabs.able.core.designsystem.component.perform
 import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import com.dragolabs.able.core.designsystem.component.screenContentPadding
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
+import com.dragolabs.able.core.designsystem.theme.AbleTypography
+import com.dragolabs.able.core.designsystem.theme.LocalAbleReducedMotion
 import com.dragolabs.able.feature.tools.R
 import com.dragolabs.able.feature.tools.common.MessageEffect
 import java.text.DateFormat
@@ -144,26 +149,6 @@ fun SpeedTestScreen(
                 text = stringResource(R.string.speedtest_help_text),
             )
         },
-        floatingActionButton = {
-            if (state.running) {
-                ExtendedFloatingActionButton(
-                    onClick = { haptics.perform(AbleHaptic.Reject); onCancel() },
-                    icon = { Icon(Icons.Rounded.Close, contentDescription = null) },
-                    text = { Text(stringResource(R.string.speedtest_cancel)) },
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.focusRing(),
-                )
-            } else {
-                val again = state.phase != SpeedPhase.IDLE
-                ExtendedFloatingActionButton(
-                    onClick = { haptics.perform(AbleHaptic.Confirm); onStart() },
-                    icon = { Icon(if (again) Icons.Rounded.Refresh else Icons.Rounded.PlayArrow, contentDescription = null) },
-                    text = { Text(stringResource(if (again) R.string.speedtest_start_again else R.string.speedtest_start)) },
-                    modifier = Modifier.focusRing(),
-                )
-            }
-        },
     ) { padding ->
         ReadableWidth {
             Column(
@@ -179,7 +164,7 @@ fun SpeedTestScreen(
                         message = stringResource(R.string.speedtest_offline_message),
                     )
                 }
-                GaugeCard(state)
+                GaugeCard(state, onStart = onStart, onCancel = onCancel)
                 ResultTiles(state)
                 ConnectionCard(state)
                 if (state.phase == SpeedPhase.CANCELLED) {
@@ -228,15 +213,23 @@ fun SpeedTestScreen(
     }
 }
 
+/**
+ * Control hero (0.12): the phase and live value in the gauge, and the primary action (start,
+ * test again, cancel) as a full-width button at the bottom of the hero instead of a FAB.
+ */
 @Composable
-private fun GaugeCard(state: SpeedTestUiState) {
+private fun GaugeCard(state: SpeedTestUiState, onStart: () -> Unit, onCancel: () -> Unit) {
     val (value, unit) = when (state.phase) {
         SpeedPhase.LATENCY -> (state.pingMs?.let { SpeedTestMath.formatMs(it) } ?: "–") to stringResource(R.string.speedtest_unit_ms)
         SpeedPhase.DOWNLOAD, SpeedPhase.UPLOAD -> SpeedTestMath.formatMbps(state.liveMbps) to stringResource(R.string.speedtest_unit_mbps)
         SpeedPhase.DONE -> (state.downMbps?.let { SpeedTestMath.formatMbps(it) } ?: "–") to stringResource(R.string.speedtest_unit_mbps)
         else -> "–" to stringResource(R.string.speedtest_unit_mbps)
     }
-    val phaseLabel = stringResource(state.phase.labelRes())
+    val phaseLabel = if (state.phase == SpeedPhase.IDLE) {
+        stringResource(R.string.speedtest_hero_ready)
+    } else {
+        stringResource(state.phase.labelRes())
+    }
     val gaugeMbps = when (state.phase) {
         SpeedPhase.DOWNLOAD, SpeedPhase.UPLOAD -> state.liveMbps
         SpeedPhase.DONE -> state.downMbps ?: 0.0
@@ -244,7 +237,11 @@ private fun GaugeCard(state: SpeedTestUiState) {
     }
     val fraction by animateFloatAsState(
         targetValue = SpeedTestMath.gaugeFraction(gaugeMbps),
-        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
+        animationSpec = if (LocalAbleReducedMotion.current) {
+            snap()
+        } else {
+            spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)
+        },
         label = "gauge",
     )
     val accent = if (state.phase == SpeedPhase.UPLOAD) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
@@ -272,7 +269,8 @@ private fun GaugeCard(state: SpeedTestUiState) {
                 Text(phaseLabel, style = MaterialTheme.typography.titleSmall)
                 Text(
                     value,
-                    style = MaterialTheme.typography.displayLarge,
+                    // Metric role: tabular figures, so the live value does not jitter.
+                    style = AbleTypography.metricHero,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
@@ -280,7 +278,7 @@ private fun GaugeCard(state: SpeedTestUiState) {
             }
         }
         if (state.running) {
-            LinearWavyProgressIndicator(
+            AbleLinearProgress(
                 progress = { state.phaseProgress },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -300,8 +298,45 @@ private fun GaugeCard(state: SpeedTestUiState) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        SpeedTestPrimaryAction(state, onStart, onCancel)
     }
 }
+
+@Composable
+private fun SpeedTestPrimaryAction(state: SpeedTestUiState, onStart: () -> Unit, onCancel: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val again = state.phase != SpeedPhase.IDLE
+    val (icon, label) = when {
+        state.running -> Icons.Rounded.Close to R.string.speedtest_cancel
+        again -> Icons.Rounded.Refresh to R.string.speedtest_start_again
+        else -> Icons.Rounded.PlayArrow to R.string.speedtest_start
+    }
+    AbleButton(
+        onClick = if (state.running) onCancel else onStart,
+        haptic = if (state.running) AbleHaptic.Reject else AbleHaptic.Confirm,
+        colors = if (state.running) {
+            ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError)
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+        contentPadding = PaddingValues(horizontal = AbleSpacing.xl, vertical = AbleSpacing.md),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = HeroButtonMinHeight)
+            .focusRing(),
+    ) {
+        Icon(icon, contentDescription = null)
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(start = AbleSpacing.sm),
+        )
+    }
+}
+
+/** Primary hero buttons are at least this tall (comfortable target, M3 large button). */
+private val HeroButtonMinHeight = 56.dp
 
 /** 270° arc gauge with rounded caps; [fraction] is 0..1 on a log scale (see [SpeedTestMath.gaugeFraction]). */
 @Composable

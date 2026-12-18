@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single "Shizuku required" pattern (ShizukuRequired.kt, UI/UX audit 2026-12 issue 5). -->
+<resources>
+    <string name="shizuku_required_title">Shizuku required</string>
+    <string name="shizuku_setup_action">Set up Shizuku</string>
+    <string name="shizuku_authorize_able">Authorize Able</string>
+    <string name="shizuku_check_again">Check again</string>
+    <string name="shizuku_still_not_connected">Shizuku is still not connected. Complete the steps in the guide, then check again.</string>
+    <string name="shizuku_play_store">Get it on Play Store</string>
+    <string name="shizuku_setup_title">Set up Shizuku</string>
+    <string name="shizuku_setup_intro">Shizuku is a free app that lets Able run the actions Android reserves for the system shell, without root. It takes about two minutes, once.</string>
+    <string name="shizuku_step_install_title">Install Shizuku</string>
+    <string name="shizuku_step_install_text">Download Shizuku from the Play Store (or from its GitHub page).</string>
+    <string name="shizuku_step_start_title">Start it with wireless debugging</string>
+    <string name="shizuku_step_start_text">Open Shizuku, choose “Start via Wireless debugging” and follow the pairing steps (Developer options → Wireless debugging → Pair device with pairing code). After every phone restart, start it again from Shizuku.</string>
+    <string name="shizuku_step_allow_title">Allow Able</string>
+    <string name="shizuku_step_allow_text">Come back to Able and tap “Authorize Able”: Shizuku asks whether to allow access. You can revoke it in Shizuku at any time.</string>
+</resources>

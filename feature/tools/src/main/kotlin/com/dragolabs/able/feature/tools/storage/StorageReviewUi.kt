@@ -1,7 +1,7 @@
 package com.dragolabs.able.feature.tools.storage
 
+import com.dragolabs.able.core.data.CapacityMath
 import android.content.Context
-import android.text.format.Formatter
 import android.net.Uri
 import android.util.LruCache
 import android.util.Size
@@ -106,11 +106,11 @@ internal fun ReviewFilters(
                 val label = when (size) {
                     SizeThreshold.ANY -> stringResource(R.string.storage_size_any)
                     SizeThreshold.CUSTOM -> if (filters.size == SizeThreshold.CUSTOM) {
-                        stringResource(R.string.tools_storage_size_chip, Formatter.formatShortFileSize(context, filters.minSizeBytes))
+                        stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(filters.minSizeBytes))
                     } else {
                         stringResource(R.string.storage_size_custom)
                     }
-                    else -> stringResource(R.string.tools_storage_size_chip, Formatter.formatShortFileSize(context, size.bytes))
+                    else -> stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(size.bytes))
                 }
                 AbleFilterChip(
                     selected = filters.size == size,
@@ -207,7 +207,7 @@ internal fun ReviewResultsHeader(state: StorageUiState, onSelectAll: () -> Unit)
     if (!state.scanned || state.items.isEmpty()) return
     val context = LocalContext.current
     val visible = state.visibleItems
-    val total = Formatter.formatShortFileSize(context, visible.sumOf { it.sizeBytes })
+    val total = CapacityMath.formatBytes(visible.sumOf { it.sizeBytes })
     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -245,7 +245,7 @@ internal fun ReviewFileRow(
     val context = LocalContext.current
     val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     val date = if (item.lastModifiedEpochMs > 0) dateFormat.format(Date(item.lastModifiedEpochMs)) else stringResource(R.string.tools_storage_date_unknown)
-    val meta = stringResource(R.string.tools_storage_item_meta, Formatter.formatShortFileSize(context, item.sizeBytes), date)
+    val meta = stringResource(R.string.tools_storage_item_meta, CapacityMath.formatBytes(item.sizeBytes), date)
     SelectableRow(
         selected = selected,
         onToggle = onToggle,

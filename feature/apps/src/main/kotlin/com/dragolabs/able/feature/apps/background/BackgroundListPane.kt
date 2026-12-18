@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dragolabs.able.core.capability.ShizukuConnectionState
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredState
 import com.dragolabs.able.core.designsystem.component.AbleFilledTonalButton
 import com.dragolabs.able.core.designsystem.component.AbleFilterChip
 import com.dragolabs.able.core.designsystem.component.AbleHaptic
@@ -139,6 +140,8 @@ internal fun BackgroundListPane(
         subtitle = subtitle,
         onOpenSettings = actions.onOpenSettings,
         modifier = modifier,
+        // Same header height as the Apps list, so switching views does not move the content.
+        compactHeader = true,
         floatingActionButton = {
             if (state.selectionMode && state.selected.isNotEmpty() && canChange) {
                 BulkActionBar(
@@ -157,24 +160,17 @@ internal fun BackgroundListPane(
         ) {
             item(key = "view_switch", contentType = "view_switch") { topContent() }
             item(key = "intro", contentType = "intro") { IntroRow() }
-            when (state.shizuku) {
-                ShizukuConnectionState.READY -> Unit
-                ShizukuConnectionState.WAITING_FOR_PERMISSION, ShizukuConnectionState.PERMISSION_DENIED -> item(key = "shizuku") {
-                    PermissionRequiredState(
-                        title = stringResource(R.string.apps_bg_shizuku_permission_title),
-                        rationale = stringResource(R.string.apps_bg_shizuku_permission_message),
-                        actionLabel = stringResource(R.string.apps_shizuku_grant),
-                        onAction = actions.onRequestShizukuPermission,
+            if (state.shizuku != ShizukuConnectionState.READY) {
+                // Without Shizuku the background state of other apps cannot be read: show only the
+                // shared setup state instead of a list of "Unknown" rows (UI/UX audit 2026-12).
+                item(key = "shizuku", contentType = "shizuku") {
+                    ShizukuRequiredState(
+                        state = state.shizuku,
+                        reason = stringResource(R.string.apps_bg_shizuku_reason),
+                        onCheckAgain = actions.onRetry,
                     )
                 }
-                else -> item(key = "shizuku") {
-                    PermissionRequiredState(
-                        title = stringResource(R.string.apps_bg_shizuku_missing_title),
-                        rationale = stringResource(R.string.apps_bg_shizuku_missing_message),
-                        actionLabel = stringResource(R.string.apps_retry),
-                        onAction = actions.onRetry,
-                    )
-                }
+                return@LazyColumn
             }
             item(key = "search", contentType = "search") {
                 AppsSearchField(

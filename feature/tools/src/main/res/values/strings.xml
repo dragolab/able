@@ -265,4 +265,5 @@
     <string name="tools_section_network">Network</string>
     <string name="tools_privatedns_title">Private DNS</string>
     <string name="tools_hint_privatedns">Saved DNS providers, applied in one tap</string>
+    <string name="tools_section_vehicle">Vehicle</string>
 </resources>

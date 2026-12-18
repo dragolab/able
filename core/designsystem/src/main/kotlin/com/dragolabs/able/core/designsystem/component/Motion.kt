@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.dragolabs.able.core.designsystem.theme.LocalAbleReducedMotion
 
 /**
  * Shared-element plumbing for the "app-open" container transform (a card expands into the
@@ -62,7 +63,9 @@ import androidx.compose.ui.unit.dp
  * - corners morph on the same spring as the bounds, so they stay in sync (also when the
  *   predictive back gesture seeks the transition);
  * - when the origin card is not on screen (no match), the screen falls back to a plain
- *   fade + slight scale instead of jumping.
+ *   fade + slight scale instead of jumping;
+ * - with reduced motion ([LocalAbleReducedMotion]) there is no transform at all: both ends
+ *   render as plain boxes and the NavHost switches screens instantly.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalAbleSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
@@ -144,7 +147,8 @@ fun AbleSharedBounds(
     val visibilityScope = LocalAbleAnimatedVisibilityScope.current
     val staticBackground =
         if (isContainer && containerColor.isSpecified()) Modifier.background(containerColor) else Modifier
-    if (key == null || sharedScope == null || visibilityScope == null) {
+    // Reduced motion: no container transform; the screens switch instantly.
+    if (key == null || sharedScope == null || visibilityScope == null || LocalAbleReducedMotion.current) {
         Box(modifier.then(staticBackground), propagateMinConstraints = true, content = content)
         return
     }
@@ -193,7 +197,7 @@ fun Modifier.ableSharedBounds(
 ): Modifier {
     val sharedScope = LocalAbleSharedTransitionScope.current
     val visibilityScope = LocalAbleAnimatedVisibilityScope.current
-    if (key == null || sharedScope == null || visibilityScope == null) return this
+    if (key == null || sharedScope == null || visibilityScope == null || LocalAbleReducedMotion.current) return this
     val sharedState = sharedScope.rememberSharedContentState(key)
     return this.then(sharedBoundsModifier(sharedScope, visibilityScope, sharedState, isContainer, cornerRadius))
 }

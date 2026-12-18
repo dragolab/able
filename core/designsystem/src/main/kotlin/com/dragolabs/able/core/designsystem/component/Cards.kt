@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
+import com.dragolabs.able.core.designsystem.theme.AbleTypography
 
 /**
  * Visible focus ring for keyboard and D-pad navigation (NFR TV focus visibility). Applied to
@@ -293,9 +294,10 @@ fun MetricTile(
         color = if (emphasized) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {
-        Column(Modifier.padding(AbleSpacing.md), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(AbleSpacing.md), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xxs)) {
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(value, style = MaterialTheme.typography.titleLarge)
+            // Metric role: tabular figures, so live values do not jitter.
+            Text(value, style = AbleTypography.metric)
             if (supportingText != null) {
                 Text(supportingText, style = MaterialTheme.typography.bodySmall)
             }

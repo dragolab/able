@@ -27,7 +27,8 @@ enum class ToolId(val key: String) {
     PRIVATE_DNS("privatedns"),
     FOUNTAINS("fountains"),
     SPEEDTEST("speedtest"),
-    DOWNDETECTOR("downdetector");
+    DOWNDETECTOR("downdetector"),
+    OBD("obd");
 
     companion object {
         fun fromKey(key: String?): ToolId? = entries.firstOrNull { it.key == key }

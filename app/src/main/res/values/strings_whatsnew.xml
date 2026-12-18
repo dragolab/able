@@ -5,10 +5,10 @@
     <string name="whats_new_ok">Got it</string>
     <string name="whats_new_full_notes">Full notes</string>
     <string-array name="whats_new_items">
-        <item>Home-screen double tap now works exactly like the popular double-tap apps, with a new Sensitivity setting (Screen lock tool).</item>
-        <item>Drinking fountains: the map loads reliably, opens where you are, keeps saved data offline and shows errors clearly.</item>
-        <item>Torch modes are never cut off, even with large text.</item>
-        <item>Search opens with the keyboard ready; Downdetector asks for the service first.</item>
-        <item>Clearer labels, icons and accessibility names across the app.</item>
+        <item>New: Car diagnostics (OBD-II) with an ELM327 adapter over Bluetooth, BLE or Wi-Fi: fault codes from all control units, live data, dashboard and HUD, recordings, performance and trip computer. Try the demo car without an adapter.</item>
+        <item>Drinking fountains work offline: download the map of Italy once (1.1 MB) for instant results.</item>
+        <item>Double tap now also turns the screen off from the lock screen.</item>
+        <item>Storage and RAM show the same numbers everywhere; features that need Shizuku explain how to set it up.</item>
+        <item>Redesigned Apps list, Tools list with search, Torch and Speed test; buttons and messages never touch the navigation bar.</item>
     </string-array>
 </resources>

@@ -1,6 +1,6 @@
 package com.dragolabs.able.feature.tools.storage
 
-import android.text.format.Formatter
+import com.dragolabs.able.core.data.CapacityMath
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -152,8 +152,8 @@ internal fun LargestAppsCard(
                 val selected = app.packageName in state.selectedApps
                 val meta = stringResource(
                     R.string.storage_app_meta,
-                    Formatter.formatShortFileSize(context, app.totalBytes),
-                    Formatter.formatShortFileSize(context, app.cacheBytes),
+                    CapacityMath.formatBytes(app.totalBytes),
+                    CapacityMath.formatBytes(app.cacheBytes),
                 )
                 val clearing = state.clearingApps && selected
                 SelectableRow(
@@ -189,7 +189,7 @@ internal fun AbleCacheCard(state: StorageUiState, onCleanCache: () -> Unit, modi
     AbleCard(
         modifier = modifier,
         title = stringResource(R.string.tools_storage_cache_title),
-        subtitle = stringResource(R.string.tools_storage_cache_size, Formatter.formatShortFileSize(context, state.cacheBytes)),
+        subtitle = stringResource(R.string.tools_storage_cache_size, CapacityMath.formatBytes(state.cacheBytes)),
         icon = Icons.Rounded.DeleteSweep,
         style = AbleCardStyle.Outlined,
     ) {

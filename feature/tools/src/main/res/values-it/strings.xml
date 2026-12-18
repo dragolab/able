@@ -266,4 +266,5 @@
     <string name="tools_section_network">Rete</string>
     <string name="tools_privatedns_title">DNS privato</string>
     <string name="tools_hint_privatedns">Provider DNS salvati, attivabili con un tocco</string>
+    <string name="tools_section_vehicle">Veicolo</string>
 </resources>

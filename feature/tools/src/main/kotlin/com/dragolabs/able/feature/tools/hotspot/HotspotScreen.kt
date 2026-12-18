@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.capability.ShizukuConnectionState
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredBanner
 import com.dragolabs.able.core.data.ableContainer
 import com.dragolabs.able.core.data.ableViewModelFactory
 import com.dragolabs.able.core.designsystem.component.AbleButton
@@ -283,37 +284,19 @@ private fun StatusCard(state: HotspotUiState, actions: HotspotActions) {
 
 @Composable
 private fun ShizukuBanner(shizuku: ShizukuConnectionState, actions: HotspotActions) {
-    val running = shizuku == ShizukuConnectionState.WAITING_FOR_PERMISSION || shizuku == ShizukuConnectionState.PERMISSION_DENIED
-    AbleCard(
-        title = stringResource(R.string.hotspot_shizuku_title),
-        subtitle = stringResource(shizuku.labelRes()),
-        icon = Icons.Rounded.Tune,
-        style = AbleCardStyle.Outlined,
-        trailing = {
-            HelpButton(
-                title = stringResource(R.string.hotspot_shizuku_title),
-                text = stringResource(R.string.hotspot_shizuku_help),
-            )
-        },
-    ) {
-        Text(
-            stringResource(R.string.hotspot_shizuku_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    // Shared "Shizuku required" pattern with the setup guide (UI/UX audit 2026-12, issue 5).
+    Row(verticalAlignment = Alignment.Top) {
+        ShizukuRequiredBanner(
+            state = shizuku,
+            reason = stringResource(R.string.hotspot_shizuku_reason),
+            title = stringResource(R.string.hotspot_shizuku_title),
+            onCheckAgain = actions.onRefresh,
+            modifier = Modifier.weight(1f),
         )
-        AbleButtonFlow {
-            if (running) {
-                AbleButton(onClick = actions.onAuthorizeShizuku, modifier = Modifier.focusRing()) {
-                    Text(stringResource(R.string.hotspot_shizuku_authorize))
-                }
-            }
-            AbleFilledTonalButton(onClick = actions.onOpenShizuku, modifier = Modifier.focusRing()) {
-                Text(stringResource(R.string.hotspot_shizuku_open))
-            }
-            AbleTextButton(onClick = actions.onRefresh, modifier = Modifier.focusRing()) {
-                Text(stringResource(R.string.hotspot_refresh))
-            }
-        }
+        HelpButton(
+            title = stringResource(R.string.hotspot_shizuku_title),
+            text = stringResource(R.string.hotspot_shizuku_help),
+        )
     }
 }
 

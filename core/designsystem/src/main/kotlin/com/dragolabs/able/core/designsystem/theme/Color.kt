@@ -147,3 +147,47 @@ internal val DarkSemanticColors = AbleSemanticColors(
 )
 
 val LocalAbleSemanticColors = staticCompositionLocalOf { LightSemanticColors }
+
+/**
+ * Categorical chart palette (series colors for lines, bars and legends). Colors are assigned in
+ * order and never reused for a different meaning on the same chart; use at most [series].size
+ * series, and pair every color with a label or legend (never color alone). Each color keeps at
+ * least 3:1 contrast against the surface containers of its theme (WCAG 2.2 1.4.11). Status
+ * meaning (good/warning/error) uses [AbleSemanticColors] and the error roles, not this palette;
+ * a single-series chart uses `colorScheme.primary`.
+ */
+@Immutable
+data class AbleChartColors(
+    val series: List<Color>,
+    /** Gridlines, axes and tracks. */
+    val grid: Color,
+) {
+    /** Color of series [index], wrapping around if a chart has more series than colors. */
+    operator fun get(index: Int): Color = series[index.mod(series.size)]
+}
+
+internal val LightChartColors = AbleChartColors(
+    series = listOf(
+        Color(0xFF1F6FB2), // blue
+        Color(0xFFB8520A), // orange
+        Color(0xFF0E7F74), // teal
+        Color(0xFF7B4FC4), // violet
+        Color(0xFFB8336A), // magenta
+        Color(0xFF5F6D0F), // olive
+    ),
+    grid = Color(0xFFC0C8CD),
+)
+
+internal val DarkChartColors = AbleChartColors(
+    series = listOf(
+        Color(0xFF8CC2F2), // blue
+        Color(0xFFF4A870), // orange
+        Color(0xFF62D2C3), // teal
+        Color(0xFFBFA6F5), // violet
+        Color(0xFFF292B8), // magenta
+        Color(0xFFC6D46A), // olive
+    ),
+    grid = Color(0xFF3A4248),
+)
+
+val LocalAbleChartColors = staticCompositionLocalOf { LightChartColors }

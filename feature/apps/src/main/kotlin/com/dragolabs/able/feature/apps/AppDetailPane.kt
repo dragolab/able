@@ -54,6 +54,12 @@ import com.dragolabs.able.core.designsystem.component.EmptyState
 import com.dragolabs.able.core.designsystem.component.HelpButton
 import com.dragolabs.able.core.designsystem.component.InlineLoading
 import com.dragolabs.able.core.designsystem.component.ListGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItem
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredBanner
 import com.dragolabs.able.core.designsystem.component.RadioRow
 import com.dragolabs.able.core.designsystem.component.SectionHeader
 import com.dragolabs.able.core.designsystem.component.StatusBanner
@@ -203,6 +209,14 @@ internal fun AppDetailPane(
             SoftStopResult(detail.softStop, detail.label, actions.onDismissSoftStopResult)
             ForceStopResult(detail.forceStop, detail.label, actions.onDismissForceStopResult)
             OperationResult(detail.operation, detail.label, detail.restoreRoute, actions.onOpenStore, actions.onDismissOperationResult)
+            if (shizuku != ShizukuConnectionState.READY && detail.blockReason == null && detail.hasShizukuActions()) {
+                // One banner for the whole group instead of the same sentence on every row
+                // (UI/UX audit 2026-12, issue 5); the rows below stay visible but disabled.
+                ShizukuRequiredBanner(
+                    state = shizuku,
+                    reason = stringResource(R.string.apps_detail_shizuku_reason),
+                )
+            }
             ActionsGroup(
                 detail = detail,
                 shizuku = shizuku,
@@ -806,38 +820,36 @@ private fun ShizukuActionRow(
             trailing = { HelpButton(title = helpTitle, text = helpText) },
             onClick = if (busy) null else onClick,
         )
-        shizuku == ShizukuConnectionState.WAITING_FOR_PERMISSION || shizuku == ShizukuConnectionState.PERMISSION_DENIED -> ActionRow(
-            title = title,
-            supportingText = permissionMessage,
-            icon = icon,
-            shape = shape,
-            trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AbleTextButton(onClick = onRequestShizukuPermission) { Text(stringResource(R.string.apps_shizuku_grant)) }
-                    HelpButton(
-                    title = stringResource(R.string.apps_help_shizuku_title),
-                    text = stringResource(R.string.apps_help_shizuku_text),
-                    subject = stringResource(R.string.apps_help_shizuku_subject, title),
-                )
-                }
-            },
-        )
-        else -> ActionRow(
-            title = title,
-            supportingText = unavailableMessage,
-            icon = icon,
-            enabled = false,
-            shape = shape,
-            trailing = {
-                HelpButton(
-                    title = stringResource(R.string.apps_help_shizuku_title),
-                    text = stringResource(R.string.apps_help_shizuku_text),
-                    subject = stringResource(R.string.apps_help_shizuku_subject, title),
-                )
-            },
-        )
+        else -> DisabledActionRow(title = title, supportingText = readyMessage, icon = icon, shape = shape)
     }
 }
+
+/**
+ * Action that needs Shizuku while Shizuku is not ready: same text as when available, greyed out
+ * (`onSurface` at 38 %) and announced as disabled. The banner above the group explains why.
+ */
+@Composable
+private fun DisabledActionRow(title: String, supportingText: String, icon: ImageVector, shape: Shape) {
+    val disabled = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    ListItem(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .semantics { disabled() },
+        colors = ListItemDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            headlineColor = disabled,
+            supportingColor = disabled,
+            leadingIconColor = disabled,
+        ),
+        headlineContent = { Text(title) },
+        supportingContent = { Text(supportingText) },
+        leadingContent = { androidx.compose.material3.Icon(icon, contentDescription = null) },
+    )
+}
+
+/** True when the Actions group contains rows that run through Shizuku. */
+private fun AppDetailState.hasShizukuActions(): Boolean = state != AppInstallState.ARCHIVED_BY_SYSTEM
 
 @Composable
 private fun UsageSection(usage: UsageEvidence, onOpenUsageAccess: () -> Unit) {

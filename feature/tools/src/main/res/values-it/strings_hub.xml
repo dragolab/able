@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hub Strumenti (0.12 hub più compatto) -->
+    <string name="tools_filter_hint">Filtra strumenti</string>
+    <string name="tools_filter_clear">Cancella filtro</string>
+    <string name="tools_filter_empty_title">Nessuno strumento trovato</string>
+    <string name="tools_filter_empty_message">Prova con un\'altra parola o cancella il filtro.</string>
+
+    <!-- Hero di controllo della torcia (0.12) -->
+    <string name="tools_torch_state_off">Spenta</string>
+    <string name="tools_torch_state_on">Accesa</string>
+    <string name="tools_torch_hero_detail_level">%1$s · livello %2$d di %3$d</string>
+
+    <!-- Hero di controllo del test velocità (0.12) -->
+    <string name="speedtest_hero_ready">Pronto a misurare</string>
+</resources>

@@ -106,4 +106,5 @@
     <string name="search_kw_tool_fountains">fountains, drinking water, water, map, OpenStreetMap, fontanelle, fontana, acqua potabile, nasone, borraccia</string>
     <string name="search_kw_tool_speedtest">speed test, speedtest, internet speed, download, upload, ping, latency, velocità, connessione, banda</string>
     <string name="search_kw_tool_downdetector">Downdetector, outage, down, not working, service status, disservizio, non funziona, guasto, stato servizi</string>
+    <string name="search_kw_tool_obd">OBD, OBD2, OBDII, ELM327, car, auto, diagnostics, fault codes, check engine, DTC, diagnosi, codici errore, spia motore, centralina, scanner</string>
 </resources>

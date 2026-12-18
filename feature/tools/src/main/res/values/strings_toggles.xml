@@ -12,4 +12,16 @@
     <string name="tools_toggles_access_self_granted">Able used Shizuku to grant itself \"Write secure settings\": these settings change directly, also from tiles and widgets.</string>
     <string name="tools_toggles_self_grant_help_title">Write secure settings</string>
     <string name="tools_toggles_self_grant_help_text">Able used Shizuku to grant itself \"Write secure settings\" (the same permission the ADB command grants). It lets Able switch NFC, USB/wireless debugging and Private DNS directly, and stays granted even when Shizuku stops. The grant is recorded in the action history.\n\nTo revoke it, run from a computer with ADB (or in the Shizuku shell without \"adb shell\"):\n\n%1$s</string>
+    <string name="tools_toggles_open">Open</string>
+    <string name="tools_toggles_allow">Allow</string>
+    <string name="tools_toggles_state_on">On</string>
+    <string name="tools_toggles_state_off">Off</string>
+    <string name="tools_toggles_wireless_fallback">Opens Wireless debugging in Developer options</string>
+    <string name="tools_toggles_shizuku_title">Direct control needs Shizuku</string>
+    <string name="tools_toggles_shizuku_reason">Without Shizuku, Able can only open the Android settings page for NFC and debugging; with it, Able switches them here and checks the result.</string>
+    <string name="tools_dns_shizuku_reason">Without Shizuku, Able can only open Android\'s Private DNS settings; with it, Able applies a profile here and checks the result.</string>
+    <string name="tools_dns_open_android">Set Private DNS in Android</string>
+    <string name="tools_dns_open_android_hint">Opens Network and internet settings</string>
+    <string name="tools_dns_copy_section">Copy a provider hostname</string>
+    <string name="tools_dns_copy_hostname">Copy %1$s hostname</string>
 </resources>

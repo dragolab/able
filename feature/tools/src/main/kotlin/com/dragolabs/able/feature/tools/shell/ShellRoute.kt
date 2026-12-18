@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dragolabs.able.core.capability.ShizukuConnectionState
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredState
 import com.dragolabs.able.core.data.ableContainer
 import com.dragolabs.able.core.data.ableViewModelFactory
 import com.dragolabs.able.core.designsystem.component.AbleDetailScaffold
@@ -370,14 +371,12 @@ private fun ShizukuRequired(
                 .padding(AbleSpacing.screenGutter),
             horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
         ) {
-            val running = state == ShizukuConnectionState.WAITING_FOR_PERMISSION || state == ShizukuConnectionState.PERMISSION_DENIED
-            PermissionRequiredState(
+            // Shared "Shizuku required" pattern with the setup guide (UI/UX audit 2026-12, issue 5).
+            ShizukuRequiredState(
+                state = state,
+                reason = stringResource(R.string.shell_shizuku_reason),
                 title = stringResource(R.string.shell_shizuku_title),
-                rationale = stringResource(if (running) R.string.shell_shizuku_permission else R.string.shell_shizuku_not_running),
-                actionLabel = stringResource(if (running) R.string.shell_shizuku_authorize else R.string.shell_shizuku_open),
-                onAction = if (running) onAuthorize else onOpenShizuku,
-                secondaryActionLabel = stringResource(if (running) R.string.shell_shizuku_open else R.string.shell_shizuku_check_again),
-                onSecondaryAction = if (running) onOpenShizuku else onCheckAgain,
+                onCheckAgain = onCheckAgain,
             )
             HelpButton(
                 title = stringResource(R.string.shell_shizuku_help_title),

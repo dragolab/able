@@ -62,6 +62,8 @@ import com.dragolabs.able.core.designsystem.component.SectionHeader
 import com.dragolabs.able.core.designsystem.component.StatusBanner
 import com.dragolabs.able.core.designsystem.component.StatusLevel
 import com.dragolabs.able.core.designsystem.component.SwitchRow
+import com.dragolabs.able.core.designsystem.component.ShizukuRequiredBanner
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import com.dragolabs.able.core.designsystem.component.focusRing
 import com.dragolabs.able.core.designsystem.component.screenContentPadding
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
@@ -144,6 +146,11 @@ fun SystemTogglesRoute(onBack: () -> Unit, modifier: Modifier = Modifier, privat
         onDismissAddDns = { viewModel.showAddDns(false) },
         onAddDns = viewModel::addDnsProfile,
         onDeleteDns = viewModel::deleteDnsProfile,
+        onCopyHostname = { host ->
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(ClipData.newPlainText("dns", host))
+            viewModel.reportCopied()
+        },
         onConfirmPending = viewModel::confirmPending,
         onDismissPending = viewModel::dismissPending,
         onMessageConsumed = viewModel::consumeMessage,
@@ -171,6 +178,7 @@ fun SystemTogglesScreen(
     onDismissAddDns: () -> Unit,
     onAddDns: (String, String) -> Unit,
     onDeleteDns: (DnsProfile) -> Unit,
+    onCopyHostname: (String) -> Unit,
     onConfirmPending: () -> Unit,
     onDismissPending: () -> Unit,
     onMessageConsumed: () -> Unit,
@@ -217,7 +225,18 @@ fun SystemTogglesScreen(
                 }
                 ListGroup {
                     item { shape ->
-                        if (snapshot.nfcSupported) {
+                        if (snapshot.nfcSupported && !state.directNfc) {
+                            // Honest control (UI/UX audit 2026-12, issue 6): Able cannot switch NFC
+                            // here, so the row says what it does instead of looking like a switch.
+                            OpenSettingsRow(
+                                title = stringResource(R.string.tools_toggles_nfc),
+                                stateText = onOffText(snapshot.nfcEnabled),
+                                hint = stringResource(R.string.tools_toggles_nfc_fallback),
+                                shape = shape,
+                                icon = Icons.Rounded.Nfc,
+                                onClick = { onNfcChange(!snapshot.nfcEnabled) },
+                            )
+                        } else if (snapshot.nfcSupported) {
                             val nfc = state.display(ToggleKey.NFC) ?: ToggleDisplay(snapshot.nfcEnabled, false)
                             SwitchRow(
                                 title = stringResource(R.string.tools_toggles_nfc),
@@ -264,6 +283,18 @@ fun SystemTogglesScreen(
                 ListGroup {
                     item { shape ->
                         val brightness = state.display(ToggleKey.AUTO_BRIGHTNESS) ?: ToggleDisplay(snapshot.autoBrightness, false)
+                        if (!snapshot.writeSettingsGranted) {
+                            OpenSettingsRow(
+                                title = stringResource(R.string.tools_toggles_auto_brightness),
+                                stateText = onOffText(snapshot.autoBrightness),
+                                hint = stringResource(R.string.tools_toggles_write_settings_needed),
+                                shape = shape,
+                                icon = Icons.Rounded.BrightnessAuto,
+                                actionLabel = stringResource(R.string.tools_toggles_allow),
+                                onClick = { onAutoBrightnessChange(!snapshot.autoBrightness) },
+                            )
+                            return@item
+                        }
                         SwitchRow(
                             title = stringResource(R.string.tools_toggles_auto_brightness),
                             checked = brightness.checked,
@@ -297,6 +328,17 @@ fun SystemTogglesScreen(
                 ListGroup {
                     item { shape ->
                         val usb = state.display(ToggleKey.USB_DEBUGGING) ?: ToggleDisplay(snapshot.usbDebugging, false)
+                        if (!state.directSecure) {
+                            OpenSettingsRow(
+                                title = stringResource(R.string.tools_toggles_usb_debugging),
+                                stateText = onOffText(snapshot.usbDebugging),
+                                hint = devFallback,
+                                shape = shape,
+                                icon = Icons.Rounded.Usb,
+                                onClick = onOpenDeveloperOptions,
+                            )
+                            return@item
+                        }
                         SwitchRow(
                             title = stringResource(R.string.tools_toggles_usb_debugging),
                             checked = usb.checked,
@@ -313,6 +355,17 @@ fun SystemTogglesScreen(
                     }
                     item { shape ->
                         val wireless = state.display(ToggleKey.WIRELESS_DEBUGGING) ?: ToggleDisplay(snapshot.wirelessDebugging, false)
+                        if (!state.directSecure) {
+                            OpenSettingsRow(
+                                title = stringResource(R.string.tools_toggles_wireless_debugging),
+                                stateText = onOffText(snapshot.wirelessDebugging),
+                                hint = stringResource(R.string.tools_toggles_wireless_fallback),
+                                shape = shape,
+                                icon = Icons.Rounded.Wifi,
+                                onClick = onOpenWirelessDebugging,
+                            )
+                            return@item
+                        }
                         SwitchRow(
                             title = stringResource(R.string.tools_toggles_wireless_debugging),
                             checked = wireless.checked,
@@ -341,7 +394,7 @@ fun SystemTogglesScreen(
                 }
                 if (privateDnsOnly) {
                     SectionHeader(stringResource(R.string.tools_dns_section))
-                    DnsSection(state, onApplyDns, onOpenPrivateDnsSettings, onShowAddDns, onDeleteDns)
+                    DnsSection(state, onApplyDns, onOpenPrivateDnsSettings, onShowAddDns, onDeleteDns, onCopyHostname)
                 }
             }
         }
@@ -393,11 +446,11 @@ private fun AccessBanner(state: SystemTogglesUiState, revokeCommand: String, pri
             title = stringResource(R.string.tools_toggles_access_direct_title),
             message = stringResource(R.string.tools_toggles_access_shizuku_grant),
         )
-        else -> StatusBanner(
-            level = StatusLevel.INFO,
-            title = stringResource(R.string.tools_toggles_access_settings_title),
-            message = stringResource(
-                if (privateDnsOnly) R.string.tools_dns_access_settings_message else R.string.tools_toggles_access_settings_message,
+        else -> ShizukuRequiredBanner(
+            state = state.shizuku,
+            title = stringResource(R.string.tools_toggles_shizuku_title),
+            reason = stringResource(
+                if (privateDnsOnly) R.string.tools_dns_shizuku_reason else R.string.tools_toggles_shizuku_reason,
             ),
         )
     }
@@ -420,6 +473,7 @@ private fun DnsSection(
     onOpenPrivateDnsSettings: () -> Unit,
     onShowAddDns: () -> Unit,
     onDeleteDns: (DnsProfile) -> Unit,
+    onCopyHostname: (String) -> Unit,
 ) {
     val snapshot = state.snapshot ?: return
     val current = when (snapshot.dnsMode) {
@@ -428,8 +482,12 @@ private fun DnsSection(
         PrivateDnsMode.HOSTNAME -> snapshot.dnsHostname
     }
     Text(stringResource(R.string.tools_dns_current, current), style = MaterialTheme.typography.bodyMedium)
+    if (!state.directSecure) {
+        DnsFallbackSection(state, onOpenPrivateDnsSettings, onCopyHostname, onShowAddDns, onDeleteDns)
+        return
+    }
     Text(
-        stringResource(if (state.directSecure) R.string.tools_dns_direct else R.string.tools_dns_fallback),
+        stringResource(R.string.tools_dns_direct),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -477,6 +535,104 @@ private fun DnsSection(
         AbleTextButton(onClick = onOpenPrivateDnsSettings) { Text(stringResource(DsR.string.ds_open_android_settings)) }
     }
 }
+
+/**
+ * Without Shizuku or `WRITE_SECURE_SETTINGS` Able cannot set Private DNS, so instead of radio
+ * buttons that silently open Android settings, the list offers each hostname to copy and one
+ * explicit "Open" row (UI/UX audit 2026-12, issue 6).
+ */
+@Composable
+private fun DnsFallbackSection(
+    state: SystemTogglesUiState,
+    onOpenPrivateDnsSettings: () -> Unit,
+    onCopyHostname: (String) -> Unit,
+    onShowAddDns: () -> Unit,
+    onDeleteDns: (DnsProfile) -> Unit,
+) {
+    ListGroup {
+        item { shape ->
+            OpenSettingsRow(
+                title = stringResource(R.string.tools_dns_open_android),
+                stateText = null,
+                hint = stringResource(R.string.tools_dns_open_android_hint),
+                shape = shape,
+                icon = Icons.Rounded.Dns,
+                onClick = onOpenPrivateDnsSettings,
+            )
+        }
+    }
+    Text(
+        stringResource(R.string.tools_dns_copy_section),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = AbleSpacing.sm),
+    )
+    val custom = state.customProfiles.map { it.id }.toSet()
+    ListGroup {
+        (state.presetProfiles + state.customProfiles).filter { it.mode == PrivateDnsMode.HOSTNAME }.forEach { profile ->
+            item { shape ->
+                val copyLabel = stringResource(R.string.tools_dns_copy_hostname, profile.displayName())
+                ActionRow(
+                    title = profile.displayName(),
+                    shape = shape,
+                    supportingText = profile.hostname,
+                    showChevron = false,
+                    onClick = { onCopyHostname(profile.hostname) },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = copyLabel)
+                            if (profile.id in custom) {
+                                AbleIconButton(onClick = { onDeleteDns(profile) }) {
+                                    Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.tools_dns_delete, profile.name))
+                                }
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    }
+    AbleOutlinedButton(onClick = onShowAddDns, modifier = Modifier.focusRing().padding(top = AbleSpacing.sm)) {
+        Icon(Icons.Rounded.Add, contentDescription = null)
+        Text(stringResource(R.string.tools_dns_add), modifier = Modifier.padding(start = AbleSpacing.sm))
+    }
+}
+
+/**
+ * Row for a setting Able cannot change directly: current state, what tapping does, and an
+ * explicit trailing "Open" instead of a switch or radio (UI/UX audit 2026-12, issue 6).
+ */
+@Composable
+private fun OpenSettingsRow(
+    title: String,
+    stateText: String?,
+    hint: String,
+    shape: androidx.compose.ui.graphics.Shape,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    actionLabel: String = stringResource(R.string.tools_toggles_open),
+) {
+    ActionRow(
+        title = title,
+        shape = shape,
+        icon = icon,
+        supportingText = listOfNotNull(stateText, hint).joinToString(" · "),
+        onClick = onClick,
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = AbleSpacing.xs),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun onOffText(on: Boolean): String = stringResource(if (on) R.string.tools_toggles_state_on else R.string.tools_toggles_state_off)
 
 @Composable
 private fun DnsProfile.displayName(): String = when (id) {

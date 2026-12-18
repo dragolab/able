@@ -54,7 +54,11 @@
 
     <!-- Overview: hero and profiles (BAT-001, BAT-002) -->
     <string name="battery_hero_title">Battery now</string>
-    <string name="battery_profile_actions_inactive">Shown only: in this version profiles do not change any app.</string>
+    <string name="battery_profile_actions_inactive">In this version profiles do not change any app.</string>
+    <string name="battery_preview_label">Preview</string>
+    <string name="battery_preview_title">Preview: no app is changed</string>
+    <string name="battery_preview_message">Profiles show which actions would apply to which apps and when. In this version they do not restrict, stop or change any app, and Able does not measure battery savings.</string>
+    <string name="battery_preview_editor_message">You can set up triggers and app rules to see what the profile would do. Saving it changes no app in this version.</string>
     <string name="battery_profiles_title">Battery profiles</string>
     <string name="battery_automation_pause">Pause all automation</string>
     <string name="battery_automation_pause_body">Triggers are ignored. Profiles you started by hand stay active.</string>
@@ -392,6 +396,8 @@
 
     <!-- Profile editor -->
     <string name="battery_editor_new_title">New profile</string>
+    <string name="battery_editor_new_title_preview">New profile (preview)</string>
+    <string name="battery_editor_edit_title_preview">Edit profile (preview)</string>
     <string name="battery_editor_edit_title">Edit profile</string>
     <string name="battery_editor_name">Name</string>
     <string name="battery_editor_name_hint">Required</string>
@@ -479,6 +485,13 @@
     <!-- Monitor tab layout (owner request 2026-11-23) -->
     <string name="battery_monitor_stop_long">Stop monitor</string>
     <string name="battery_monitor_off_hint">Turn it on to record screen time, drain and sessions on this device.</string>
+    <string name="battery_live_battery_current">Battery current</string>
+    <string name="battery_ma_into">+%1$d mA</string>
+    <string name="battery_ma_from">−%1$d mA</string>
+    <string name="battery_flow_charging">into the battery (charging)</string>
+    <string name="battery_flow_from_battery">from the battery</string>
+    <string name="battery_current_unreliable">Not shown: in this state Android does not say whether current goes into or out of the battery</string>
+    <string name="battery_value_dash">—</string>
     <string name="battery_live_current_label">Current draw</string>
     <string name="battery_live_charging_current">Charging current</string>
     <string name="battery_screen_on_today">Screen on today</string>

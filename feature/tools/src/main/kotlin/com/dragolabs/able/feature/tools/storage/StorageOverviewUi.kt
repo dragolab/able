@@ -1,6 +1,8 @@
 package com.dragolabs.able.feature.tools.storage
 
-import android.text.format.Formatter
+import com.dragolabs.able.core.data.CapacityMath
+import android.text.format.DateFormat
+import java.util.Date
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -49,11 +51,11 @@ import com.dragolabs.able.core.designsystem.R as DsR
 
 /** Hero card: animated ring of used vs free internal storage (STO-003). */
 @Composable
-internal fun StorageHeroCard(breakdown: StorageBreakdown, modifier: Modifier = Modifier) {
+internal fun StorageHeroCard(breakdown: StorageBreakdown, modifier: Modifier = Modifier, updatedAtEpochMs: Long? = null) {
     val context = LocalContext.current
-    val used = Formatter.formatShortFileSize(context, breakdown.usedBytes)
-    val total = Formatter.formatShortFileSize(context, breakdown.totalBytes)
-    val free = Formatter.formatShortFileSize(context, breakdown.freeBytes)
+    val used = CapacityMath.formatBytes(breakdown.usedBytes)
+    val total = CapacityMath.formatBytes(breakdown.totalBytes)
+    val free = CapacityMath.formatBytes(breakdown.freeBytes)
     val description = stringResource(R.string.storage_chart_description, used, total, breakdown.usedPercent, free)
     AbleCard(
         modifier = modifier,
@@ -83,6 +85,12 @@ internal fun StorageHeroCard(breakdown: StorageBreakdown, modifier: Modifier = M
                     modifier = Modifier.padding(top = AbleSpacing.sm),
                 )
             }
+        }
+        if (updatedAtEpochMs != null) {
+            Text(
+                stringResource(R.string.storage_updated_at, DateFormat.getTimeFormat(context).format(Date(updatedAtEpochMs))),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -169,7 +177,7 @@ internal fun StorageBreakdownCard(
         Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
             breakdown.segments.forEach { segment ->
                 val value = segment.bytes?.let {
-                    stringResource(R.string.storage_legend_value, Formatter.formatShortFileSize(context, it), percentText(it, segment.percent))
+                    stringResource(R.string.storage_legend_value, CapacityMath.formatBytes(it), percentText(it, segment.percent))
                 } ?: stringResource(
                     if (segment.missing == MissingAccess.USAGE_ACCESS) R.string.storage_needs_usage_access else R.string.storage_needs_media_access,
                 )
@@ -186,7 +194,7 @@ internal fun StorageBreakdownCard(
                 label = stringResource(R.string.storage_kind_free),
                 value = stringResource(
                     R.string.storage_legend_value,
-                    Formatter.formatShortFileSize(context, breakdown.freeBytes),
+                    CapacityMath.formatBytes(breakdown.freeBytes),
                     percentText(breakdown.freeBytes, freePercent),
                 ),
             )

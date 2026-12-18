@@ -18,6 +18,7 @@
     <string name="hotspot_shizuku_title">Controllo diretto con Shizuku</string>
     <string name="hotspot_shizuku_message">Android non consente alle app di attivare o disattivare l\'hotspot, leggerne la password o modificarne le impostazioni. Con Shizuku Able può farlo e poi verifica il risultato reale. Senza Shizuku usa le impostazioni di Android.</string>
     <string name="hotspot_shizuku_help">Able usa Shizuku per chiamare gli stessi servizi Android usati dall\'app Impostazioni (tethering e Wi-Fi). Non sono API Android pubbliche: alcune opzioni possono mancare o comportarsi diversamente su alcuni dispositivi o versioni di Android, e Able lo segnala. Puoi revocare l\'accesso Shizuku in qualsiasi momento dall\'app Shizuku.</string>
+    <string name="hotspot_shizuku_reason">Android non permette alle app di attivare l\'hotspot o cambiarne le impostazioni: con Shizuku Able può farlo e verifica il risultato reale.</string>
     <string name="hotspot_shizuku_authorize">Consenti accesso Shizuku</string>
     <string name="hotspot_shizuku_open">Apri Shizuku</string>
     <string name="hotspot_shizuku_required">Collega Shizuku per controllare l\'hotspot da Able.</string>

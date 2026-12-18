@@ -1,6 +1,5 @@
 package com.dragolabs.able.feature.tools.memory
 
-import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -9,6 +8,8 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import com.dragolabs.able.core.capability.ShizukuAdapter
 import com.dragolabs.able.core.common.AbleResult
+import com.dragolabs.able.core.data.CapacityMath
+import com.dragolabs.able.core.data.RamSummaryRepository
 import com.dragolabs.able.core.common.getOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,9 +27,10 @@ data class RamSummary(
     val swapTotalBytes: Long?,
     val swapFreeBytes: Long?,
 ) {
-    val usedBytes: Long get() = (totalBytes - availableBytes).coerceAtLeast(0)
-    val usedFraction: Float get() = if (totalBytes > 0) usedBytes.toFloat() / totalBytes else 0f
-    val usedPercent: Int get() = (usedFraction * 100).toInt().coerceIn(0, 100)
+    // Same formula as storage (core/data CapacityMath).
+    val usedBytes: Long get() = CapacityMath.usedBytes(totalBytes, availableBytes)
+    val usedFraction: Float get() = CapacityMath.fractionOf(usedBytes, totalBytes)
+    val usedPercent: Int get() = CapacityMath.percentOf(usedBytes, totalBytes)
     val swapUsedBytes: Long? get() = if (swapTotalBytes != null && swapFreeBytes != null) (swapTotalBytes - swapFreeBytes).coerceAtLeast(0) else null
 }
 
@@ -75,20 +77,19 @@ enum class StopKind { FORCE_STOP, KILL_BACKGROUND }
 class MemoryDataSource(
     private val context: Context,
     private val shizuku: ShizukuAdapter,
+    /** Single source of RAM figures (UI/UX audit 2026-12, issue 1). */
+    private val ram: RamSummaryRepository,
 ) {
     private val pm: PackageManager = context.packageManager
-    private val activityManager = context.getSystemService(ActivityManager::class.java)
 
     fun ramSummary(): RamSummary? {
-        val am = activityManager ?: return null
-        val info = ActivityManager.MemoryInfo()
-        runCatching { am.getMemoryInfo(info) }.getOrElse { return null }
+        val snapshot = ram.read() ?: return null
         val meminfo = runCatching { parseMeminfo(File("/proc/meminfo").readText()) }.getOrDefault(emptyMap())
         return RamSummary(
-            totalBytes = info.totalMem,
-            availableBytes = info.availMem,
-            thresholdBytes = info.threshold,
-            lowMemory = info.lowMemory,
+            totalBytes = snapshot.totalBytes,
+            availableBytes = snapshot.availableBytes,
+            thresholdBytes = snapshot.thresholdBytes,
+            lowMemory = snapshot.lowMemory,
             swapTotalBytes = meminfo["SwapTotal"]?.times(1024),
             swapFreeBytes = meminfo["SwapFree"]?.times(1024),
         )

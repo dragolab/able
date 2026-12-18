@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.dragolabs.able.core.data.ActionLogDetail
 import android.text.format.DateUtils
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,6 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dragolabs.able.core.capability.ShizukuConnectionState
 import com.dragolabs.able.core.data.AccessSnapshot
+import com.dragolabs.able.core.data.CapacityMath
+import android.text.format.DateFormat
+import java.util.Date
 import com.dragolabs.able.core.designsystem.component.AbleCard
 import com.dragolabs.able.core.designsystem.component.AbleTextButton
 import com.dragolabs.able.core.designsystem.component.focusRing
@@ -473,10 +475,11 @@ internal fun StorageSummaryCard(storage: StorageCardState, onOpenStorage: () -> 
                 StorageCardState.Loading -> Text(stringResource(R.string.home_loading))
                 StorageCardState.Unavailable -> Text(stringResource(R.string.home_storage_unavailable))
                 is StorageCardState.Available -> {
+                    // Same source (StorageSummaryRepository), formula and units as the Storage tool.
                     val s = storage.summary
-                    val free = Formatter.formatShortFileSize(context, s.availableBytes)
-                    val total = Formatter.formatShortFileSize(context, s.totalBytes)
-                    val used = Formatter.formatShortFileSize(context, s.usedBytes)
+                    val free = CapacityMath.formatBytes(s.freeBytes)
+                    val total = CapacityMath.formatBytes(s.totalBytes)
+                    val used = CapacityMath.formatBytes(s.usedBytes)
                     val description = stringResource(R.string.home_storage_free_of_total, free, total)
                     Text(description, style = MaterialTheme.typography.titleLarge)
                     LinearProgressIndicator(
@@ -486,8 +489,16 @@ internal fun StorageSummaryCard(storage: StorageCardState, onOpenStorage: () -> 
                             .semantics { contentDescription = description },
                     )
                     Text(
-                        stringResource(R.string.home_storage_used, used, (s.usedFraction * 100).toInt()),
+                        stringResource(R.string.home_storage_used, used, s.usedPercent),
                         style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.home_storage_updated_at,
+                            DateFormat.getTimeFormat(context).format(Date(s.updatedAtEpochMs)),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
