@@ -363,7 +363,9 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
 private fun liveTile(item: MonitorItem, state: MonitorUiState): Metric? {
     val status = state.status
     val live = state.live
+    // Missing readings show a dash as the value and say why in the small supporting line.
     val notRecorded = stringResource(R.string.battery_not_recorded)
+    val dash = stringResource(R.string.battery_value_dash)
     return when (item) {
         MonitorItem.CURRENT -> {
             // Current with an explicit direction; hidden when Android's state does not say where it goes.
@@ -409,38 +411,46 @@ private fun liveTile(item: MonitorItem, state: MonitorUiState): Metric? {
         }
         MonitorItem.SCREEN_ON_TODAY -> Metric(
             label = stringResource(R.string.battery_screen_on_today),
-            value = state.screenToday?.let { durationText(it.screenOnMs) } ?: notRecorded,
-            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) },
+            value = state.screenToday?.let { durationText(it.screenOnMs) } ?: dash,
+            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) } ?: notRecorded,
         )
         MonitorItem.SCREEN_OFF_TODAY -> Metric(
             label = stringResource(R.string.battery_screen_off_today),
-            value = state.screenToday?.let { durationText(it.screenOffMs) } ?: notRecorded,
-            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) },
+            value = state.screenToday?.let { durationText(it.screenOffMs) } ?: dash,
+            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) } ?: notRecorded,
         )
         MonitorItem.SCREEN_ON -> Metric(
             label = stringResource(R.string.battery_tile_screen_on_reset),
-            value = live?.let { durationText(it.screenOnMs) } ?: notRecorded,
-            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOnDropPercent) },
+            value = live?.let { durationText(it.screenOnMs) } ?: dash,
+            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOnDropPercent) } ?: notRecorded,
         )
         MonitorItem.SCREEN_OFF -> Metric(
             label = stringResource(R.string.battery_tile_screen_off_reset),
-            value = live?.let { durationText(it.screenOffMs) } ?: notRecorded,
-            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOffDropPercent) },
+            value = live?.let { durationText(it.screenOffMs) } ?: dash,
+            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOffDropPercent) } ?: notRecorded,
         )
         MonitorItem.ACTIVE_DRAIN -> {
             val rate = live?.let { DrainMath.ratePerHour(it.screenOnDropPercent, it.screenOnMs) }
             Metric(
                 label = stringResource(R.string.battery_active_drain),
-                value = if (live == null) notRecorded else rateShort(rate),
-                supporting = stringResource(R.string.battery_tile_drain_since_reset),
+                value = if (live == null) dash else rateShort(rate),
+                supporting = when {
+                    live == null -> notRecorded
+                    rate == null -> stringResource(R.string.battery_not_enough_data)
+                    else -> stringResource(R.string.battery_tile_drain_since_reset)
+                },
             )
         }
         MonitorItem.IDLE_DRAIN -> {
             val rate = live?.let { DrainMath.ratePerHour(it.screenOffDropPercent, it.screenOffMs) }
             Metric(
                 label = stringResource(R.string.battery_idle_drain),
-                value = if (live == null) notRecorded else rateShort(rate),
-                supporting = stringResource(R.string.battery_tile_drain_since_reset),
+                value = if (live == null) dash else rateShort(rate),
+                supporting = when {
+                    live == null -> notRecorded
+                    rate == null -> stringResource(R.string.battery_not_enough_data)
+                    else -> stringResource(R.string.battery_tile_drain_since_reset)
+                },
             )
         }
         MonitorItem.AWAKE, MonitorItem.DEEP_SLEEP -> {
@@ -450,7 +460,7 @@ private fun liveTile(item: MonitorItem, state: MonitorUiState): Metric? {
             if (sleep != null && (sleep.invalid || sleep.totalMs > screenOffMs + SleepMath.TOLERANCE_MS)) return null
             val label = stringResource(if (item == MonitorItem.AWAKE) R.string.battery_awake else R.string.battery_deep_sleep)
             if (sleep == null || !SleepMath.isDisplayable(sleep, screenOffMs)) {
-                Metric(label, if (live == null) notRecorded else stringResource(R.string.battery_not_enough_data), stringResource(R.string.battery_sleep_screen_off_only))
+                Metric(label, dash, if (live == null) notRecorded else stringResource(R.string.battery_not_enough_data))
             } else {
                 val awake = item == MonitorItem.AWAKE
                 Metric(
@@ -505,12 +515,20 @@ private fun StatisticsCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Uni
                     Metric(
                         label = stringResource(R.string.battery_active_drain),
                         value = rateShort(DrainMath.ratePerHour(live.screenOnDropPercent, live.screenOnMs)),
-                        supporting = stringResource(R.string.battery_duration_drop, durationText(live.screenOnMs), live.screenOnDropPercent),
+                        supporting = if (DrainMath.ratePerHour(live.screenOnDropPercent, live.screenOnMs) == null) {
+                            stringResource(R.string.battery_not_enough_data)
+                        } else {
+                            stringResource(R.string.battery_duration_drop, durationText(live.screenOnMs), live.screenOnDropPercent)
+                        },
                     ),
                     Metric(
                         label = stringResource(R.string.battery_idle_drain),
                         value = rateShort(DrainMath.ratePerHour(live.screenOffDropPercent, live.screenOffMs)),
-                        supporting = stringResource(R.string.battery_duration_drop, durationText(live.screenOffMs), live.screenOffDropPercent),
+                        supporting = if (DrainMath.ratePerHour(live.screenOffDropPercent, live.screenOffMs) == null) {
+                            stringResource(R.string.battery_not_enough_data)
+                        } else {
+                            stringResource(R.string.battery_duration_drop, durationText(live.screenOffMs), live.screenOffDropPercent)
+                        },
                     ),
                     chargingSpeedMetric(state),
                     Metric(

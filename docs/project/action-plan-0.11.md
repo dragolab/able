@@ -1,6 +1,6 @@
 # Able: action plan for 0.11
 
-**Status:** accepted on 18 December 2026 with the recommended choices in §5; in progress
+**Status:** done in 0.11.0-beta (18 December 2026), accepted with the recommended choices in §5
 **Date:** 18 December 2026
 **Starting version:** 0.10.0-beta
 **Sources:** the owner's feedback of 18 December 2026 (list and five phone screenshots: battery Monitor, a third-party battery notification used as a reference, two Screen lock screenshots, the App detail background section), and a read of the code for each item.

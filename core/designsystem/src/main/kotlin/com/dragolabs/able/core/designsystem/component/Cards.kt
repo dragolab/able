@@ -231,6 +231,8 @@ fun ActionTile(
     shape: RoundedPolygon = MaterialShapes.Cookie7Sided,
     enabled: Boolean = true,
     selected: Boolean = false,
+    // Reserve two label lines so tiles in a grid keep the same height whatever the label length.
+    reserveTwoLabelLines: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val container = when {
@@ -265,7 +267,13 @@ fun ActionTile(
                 size = 44.dp,
                 iconSize = 22.dp,
             )
-            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleSmall,
+                minLines = if (reserveTwoLabelLines) 2 else 1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (supportingText != null) {
                 Text(
                     supportingText,

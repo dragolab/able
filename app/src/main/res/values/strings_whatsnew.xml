@@ -5,10 +5,10 @@
     <string name="whats_new_ok">Got it</string>
     <string name="whats_new_full_notes">Full notes</string>
     <string-array name="whats_new_items">
-        <item>New: Car diagnostics (OBD-II) with an ELM327 adapter over Bluetooth, BLE or Wi-Fi: fault codes from all control units, live data, dashboard and HUD, recordings, performance and trip computer. Try the demo car without an adapter.</item>
-        <item>Drinking fountains work offline: download the map of Italy once (1.1 MB) for instant results.</item>
-        <item>Double tap now also turns the screen off from the lock screen.</item>
-        <item>Storage and RAM show the same numbers everywhere; features that need Shizuku explain how to set it up.</item>
-        <item>Redesigned Apps list, Tools list with search, Torch and Speed test; buttons and messages never touch the navigation bar.</item>
+        <item>Battery monitor: choose what the card and the notification show, with active and idle drain, awake and deep-sleep time; history moves to its own screen.</item>
+        <item>Home: drag cards to reorder them and pick up to 8 quick actions.</item>
+        <item>Update notifications: Able tells you when a new version is out (turn it on in Settings → Updates) and shows it at the top of Home.</item>
+        <item>Tidier screens: compact Storage filters, one Filters button in Apps → Background, app icons in battery use, Car diagnostics remembers where you were.</item>
+        <item>Fixes: readable text on coloured cards, Screen lock options, battery mode buttons and the Fake GPS joystick; Fountains filters removed.</item>
     </string-array>
 </resources>

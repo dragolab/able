@@ -126,3 +126,12 @@ For tools with one primary control (Torch, Speed test, Private DNS):
 - [ ] Reduced motion checked (Developer options → Animator duration scale off).
 - [ ] Font scale 2.0 checked: no overlap, no truncated mode labels.
 - [ ] Italian and English strings in sync.
+
+## Additions for 0.11 (18 December 2026, UX-007)
+
+- **Supporting text on tinted cards:** secondary text takes the card's content colour at reduced emphasis (about 80%), never a fixed `onSurfaceVariant`, so it stays readable on Hero and Tonal cards in both themes.
+- **Missing values in metric tiles:** the value is "—"; the reason ("Not recorded", "Not enough data") goes in the small supporting line, never in the large value style.
+- **Option rows:** leading icon, title with the "?" right after it, only the switch trailing; summary, status chips and buttons use the full width below. "Recommended" is a pill, not part of the title.
+- **Single-choice toggle groups:** labels stay on one line; when one doesn't fit, the group becomes a vertical list of radio rows. Never break a word.
+- **Tile grids:** tiles in one grid share one height (labels reserve two lines with `reserveTwoLabelLines`).
+- **Long filter sets:** one row of menu chips plus a "Filters" chip with an active count that opens a bottom sheet; active filters show as removable chips; long result lists load in pages.

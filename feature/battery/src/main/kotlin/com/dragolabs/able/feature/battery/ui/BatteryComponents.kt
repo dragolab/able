@@ -127,7 +127,7 @@ internal fun TrendBars(values: List<Float>, modifier: Modifier = Modifier) {
 @Composable
 internal fun rateShort(rate: Float?): String =
     rate?.let { stringResource(R.string.battery_rate_per_hour, BatteryFormat.decimal(it)) }
-        ?: stringResource(R.string.battery_not_enough_data)
+        ?: stringResource(R.string.battery_value_dash)
 
 /** A labeled value for [MetricTiles]; [supporting] holds the source, raw value or "estimate". */
 internal data class Metric(val label: String, val value: String, val supporting: String? = null)

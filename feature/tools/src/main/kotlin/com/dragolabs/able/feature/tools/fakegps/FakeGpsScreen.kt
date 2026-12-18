@@ -1,5 +1,8 @@
 package com.dragolabs.able.feature.tools.fakegps
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
@@ -171,8 +174,12 @@ internal fun FakeGpsScreen(
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
     )
 
+    // Window Y of the scaffold and of the map area: the sheet offset is measured from the scaffold
+    // top, while the map starts below the top bar, so both are needed to know what the sheet covers.
+    var scaffoldTopPx by remember { mutableFloatStateOf(0f) }
+    var mapTopPx by remember { mutableFloatStateOf(0f) }
     BottomSheetScaffold(
-        modifier = modifier,
+        modifier = modifier.onGloballyPositioned { scaffoldTopPx = it.positionInWindow().y },
         scaffoldState = sheetState,
         sheetPeekHeight = SheetPeekHeight + bottomInset,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -204,7 +211,8 @@ internal fun FakeGpsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(top = topPadding)
-                .onSizeChanged { mapAreaHeight = it.height },
+                .onSizeChanged { mapAreaHeight = it.height }
+                .onGloballyPositioned { mapTopPx = it.positionInWindow().y },
         ) {
             val mapDescription = state.config.target?.let { stringResource(R.string.fakegps_map_cd_position, it.format()) }
                 ?: stringResource(R.string.fakegps_map_cd_empty)
@@ -282,7 +290,7 @@ internal fun FakeGpsScreen(
                                 val gap = AbleSpacing.lg.roundToPx()
                                 val sheetTop = runCatching { sheetState.bottomSheetState.requireOffset() }.getOrNull()
                                 val covered = if (sheetTop != null) {
-                                    (topPadding.roundToPx() + mapAreaHeight - sheetTop.roundToInt()).coerceAtLeast(0)
+                                    (mapAreaHeight - (scaffoldTopPx + sheetTop - mapTopPx).roundToInt()).coerceAtLeast(0)
                                 } else {
                                     (SheetPeekHeight + bottomInset).roundToPx()
                                 }

@@ -4,10 +4,10 @@
     <string name="whats_new_ok">Ho capito</string>
     <string name="whats_new_full_notes">Note complete</string>
     <string-array name="whats_new_items">
-        <item>Novità: Diagnosi auto (OBD-II) con adattatore ELM327 via Bluetooth, BLE o Wi-Fi: codici di errore di tutte le centraline, dati in tempo reale, cruscotto e HUD, registrazioni, prestazioni e computer di bordo. Prova l\'auto demo senza adattatore.</item>
-        <item>Le fontanelle funzionano offline: scarica una volta la mappa d\'Italia (1,1 MB) per risultati istantanei.</item>
-        <item>Il doppio tocco ora spegne lo schermo anche dalla schermata di blocco.</item>
-        <item>Spazio di archiviazione e RAM mostrano gli stessi numeri ovunque; le funzioni che richiedono Shizuku spiegano come configurarlo.</item>
-        <item>Nuovo design per elenco App, Strumenti con ricerca, Torcia e Test velocità; pulsanti e messaggi non toccano mai la barra di navigazione.</item>
+        <item>Monitor batteria: scegli cosa mostrano la card e la notifica, con consumo attivo e a riposo, tempo da sveglio e in sospensione profonda; lo storico ha una pagina sua.</item>
+        <item>Home: trascina le card per riordinarle e scegli fino a 8 azioni rapide.</item>
+        <item>Notifiche di aggiornamento: Able ti avvisa quando esce una nuova versione (attivale in Impostazioni → Aggiornamenti) e la mostra in cima alla Home.</item>
+        <item>Schermate più ordinate: filtri compatti in Spazio di archiviazione, un solo pulsante Filtri in App → Background, icone delle app nell\'uso della batteria, Diagnosi auto ricorda dove eri.</item>
+        <item>Correzioni: testi leggibili sulle card colorate, opzioni del Blocco schermo, pulsanti della modalità batteria e joystick del Fake GPS; tolti i filtri delle Fontanelle.</item>
     </string-array>
 </resources>

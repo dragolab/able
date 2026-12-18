@@ -15,7 +15,7 @@
     <string name="obd_section_info">Info veicolo</string>
     <string name="obd_section_ecus">Centraline</string>
     <string name="obd_section_mode06">Test dei monitor</string>
-    <string name="obd_section_custom">PID personalizzati</string>
+    <string name="obd_section_custom">PID personali</string>
     <string name="obd_section_garage">Garage</string>
     <string name="obd_section_terminal">Terminale e log</string>
     <string name="obd_home_diagnostics">Diagnosi</string>

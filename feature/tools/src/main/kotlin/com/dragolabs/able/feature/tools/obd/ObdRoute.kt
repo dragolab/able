@@ -299,6 +299,7 @@ private fun SectionGrid(items: List<ObdSection>, connected: Boolean, onOpen: (Ob
                 label = stringResource(s.titleRes),
                 onClick = { onOpen(s) },
                 enabled = connected || !s.needsConnection,
+                reserveTwoLabelLines = true,
                 modifier = Modifier.weight(1f),
             )
         }
