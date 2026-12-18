@@ -6,7 +6,6 @@ import com.dragolabs.able.core.designsystem.component.AbleTextButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,25 +20,18 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -62,7 +53,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -294,57 +284,10 @@ private fun FilterChipsRow(state: AppsUiState, actions: AppsListActions, onOpenS
             optionLabel = { stringResource(it.labelRes()) },
             onSelect = { haptics.tick(); actions.onTypeFilterChange(it) },
         )
-        val count = filters.sheetFilterCount + if (filters.protectedOnly) 1 else 0
-        FilterChip(
-            selected = count > 0,
-            onClick = { haptics.click(); onOpenSheet() },
-            label = {
-                Text(
-                    if (count > 0) stringResource(R.string.apps_filters_chip_count, count)
-                    else stringResource(R.string.apps_filters_chip),
-                )
-            },
-            leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+        FiltersSheetChip(
+            activeCount = filters.sheetFilterCount + if (filters.protectedOnly) 1 else 0,
+            onClick = onOpenSheet,
         )
-    }
-}
-
-/** Filter chip that opens a single-choice menu; the chip label shows the current choice. */
-@Composable
-private fun <T> MenuFilterChip(
-    label: String,
-    selected: Boolean,
-    options: List<T>,
-    selectedOption: T,
-    optionLabel: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val haptics = rememberAbleHaptics()
-    Box {
-        FilterChip(
-            selected = selected,
-            onClick = { haptics.click(); expanded = true },
-            label = { Text(label, maxLines = 1) },
-            trailingIcon = {
-                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
-            },
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { option ->
-                val isSelected = option == selectedOption
-                DropdownMenuItem(
-                    text = { Text(optionLabel(option)) },
-                    onClick = { expanded = false; onSelect(option) },
-                    leadingIcon = if (isSelected) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                    modifier = Modifier.semantics { this.selected = isSelected },
-                )
-            }
-        }
     }
 }
 
@@ -375,68 +318,54 @@ private fun ResultCountRow(shown: Int, total: Int, filtered: Boolean, onClear: (
 @Composable
 private fun MoreFiltersSheet(filters: AppFilters, actions: AppsListActions, onDismiss: () -> Unit) {
     val haptics = rememberAbleHaptics()
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = AbleSpacing.lg)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
-        ) {
-            Text(stringResource(R.string.apps_filters_sheet_title), style = MaterialTheme.typography.titleLarge)
-
-            SectionHeader(stringResource(R.string.apps_filters_show))
-            FilterChip(
-                selected = filters.protectedOnly,
-                onClick = { haptics.tick(); actions.onProtectedOnlyChange(!filters.protectedOnly) },
-                label = { Text(stringResource(R.string.apps_filter_protected)) },
-                leadingIcon = { Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
-            )
-
-            SectionHeader(stringResource(R.string.apps_filters_removal))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
-                RemovalFilter.entries.forEach { removal ->
-                    FilterChip(
-                        selected = removal in filters.removals,
-                        onClick = { haptics.tick(); actions.onToggleRemoval(removal) },
-                        label = { Text(stringResource(removal.labelRes())) },
-                        leadingIcon = {
-                            Icon(
-                                removal.level().statusLevel().icon(),
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
-                        },
-                    )
-                }
+    val hasActive = filters.sheetFilterCount > 0 || filters.protectedOnly
+    FiltersSheet(
+        title = stringResource(R.string.apps_filters_sheet_title),
+        onDismiss = onDismiss,
+        onClear = if (hasActive) {
+            {
+                filters.removals.forEach(actions.onToggleRemoval)
+                filters.lists.forEach(actions.onToggleList)
+                if (filters.protectedOnly) actions.onProtectedOnlyChange(false)
             }
+        } else {
+            null
+        },
+    ) {
+        SectionHeader(stringResource(R.string.apps_filters_show))
+        FilterChip(
+            selected = filters.protectedOnly,
+            onClick = { haptics.tick(); actions.onProtectedOnlyChange(!filters.protectedOnly) },
+            label = { Text(stringResource(R.string.apps_filter_protected)) },
+            leadingIcon = { Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+        )
 
-            SectionHeader(stringResource(R.string.apps_filters_list))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
-                UadList.entries.forEach { list ->
-                    FilterChip(
-                        selected = list in filters.lists,
-                        onClick = { haptics.tick(); actions.onToggleList(list) },
-                        label = { Text(stringResource(list.labelRes())) },
-                    )
-                }
+        SectionHeader(stringResource(R.string.apps_filters_removal))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
+            RemovalFilter.entries.forEach { removal ->
+                FilterChip(
+                    selected = removal in filters.removals,
+                    onClick = { haptics.tick(); actions.onToggleRemoval(removal) },
+                    label = { Text(stringResource(removal.labelRes())) },
+                    leadingIcon = {
+                        Icon(
+                            removal.level().statusLevel().icon(),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    },
+                )
             }
+        }
 
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = AbleSpacing.md),
-                horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm, Alignment.End),
-            ) {
-                if (filters.sheetFilterCount > 0 || filters.protectedOnly) {
-                    AbleTextButton(onClick = {
-                        filters.removals.forEach(actions.onToggleRemoval)
-                        filters.lists.forEach(actions.onToggleList)
-                        if (filters.protectedOnly) actions.onProtectedOnlyChange(false)
-                    }) { Text(stringResource(R.string.apps_filters_clear)) }
-                }
-                AbleTextButton(onClick = onDismiss) { Text(stringResource(R.string.apps_filters_done)) }
+        SectionHeader(stringResource(R.string.apps_filters_list))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
+            UadList.entries.forEach { list ->
+                FilterChip(
+                    selected = list in filters.lists,
+                    onClick = { haptics.tick(); actions.onToggleList(list) },
+                    label = { Text(stringResource(list.labelRes())) },
+                )
             }
         }
     }

@@ -186,6 +186,7 @@
     <string name="apps_bg_review_separator">, </string>
     <string name="apps_bg_change_review_restore">Restore reviewed settings</string>
     <string name="apps_bg_filter_hide_reviewed">Hide reviewed</string>
+    <string name="apps_bg_filters_sheet_title">Filter apps</string>
     <plurals name="apps_bg_changed_banner_title">
         <item quantity="one">%d reviewed app changed</item>
         <item quantity="other">%d reviewed apps changed</item>
