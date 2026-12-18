@@ -50,8 +50,15 @@ enum class TopLevelDestination(
 }
 
 /**
- * Deep-link keys accepted in the launch intent extra [EXTRA_ROUTE] (tiles, widgets, shortcuts):
- * "home", "battery", "apps", "tools", "settings", or "tool/<ToolId.key>".
+ * Settings opened at the Updates result (UPD-003), from the update notification. Not a
+ * navigation destination: [AbleApp] navigates to [SettingsRoute] and passes the focus on.
+ */
+data class SettingsUpdatesDeepLink(val download: Boolean)
+
+/**
+ * Deep-link keys accepted in the launch intent extra [EXTRA_ROUTE] (tiles, widgets, shortcuts,
+ * notifications): "home", "battery", "apps", "tools", "settings", "settings/updates",
+ * "settings/updates/download", or "tool/<ToolId.key>".
  */
 const val EXTRA_ROUTE = "route"
 
@@ -62,6 +69,8 @@ fun routeFromDeepLink(value: String?): Any? = when {
     value == "apps" -> AppsRoute
     value == "tools" -> ToolsRoute
     value == "settings" -> SettingsRoute
+    value == "settings/updates" -> SettingsUpdatesDeepLink(download = false)
+    value == "settings/updates/download" -> SettingsUpdatesDeepLink(download = true)
     value == "tiles" -> TilesWidgetsRoute
     value.startsWith("tool/") -> ToolId.fromKey(value.removePrefix("tool/"))?.let(::ToolDetailRoute)
     else -> null

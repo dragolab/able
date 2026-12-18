@@ -90,6 +90,12 @@ private enum class BundledComponent(
         Icons.Rounded.Code,
         listOf(LicenseDocument(R.string.settings_licenses_doc_apache, APACHE_LICENSE_ASSET)),
     ),
+    REORDERABLE(
+        R.string.settings_licenses_reorderable_name,
+        R.string.settings_licenses_reorderable_detail,
+        Icons.Rounded.Code,
+        listOf(LicenseDocument(R.string.settings_licenses_doc_apache, APACHE_LICENSE_ASSET)),
+    ),
     ANDROID_LIBRARIES(
         R.string.settings_licenses_libraries_name,
         R.string.settings_licenses_libraries_detail,

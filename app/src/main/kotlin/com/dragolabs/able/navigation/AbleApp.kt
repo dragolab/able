@@ -78,6 +78,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -103,6 +105,8 @@ import com.dragolabs.able.search.SearchDeepLink
 import com.dragolabs.able.core.designsystem.component.LocalAbleSearchAction
 import com.dragolabs.able.feature.settings.TourRoute as TourScreenRoute
 import com.dragolabs.able.feature.settings.SettingsRoute as SettingsScreenRoute
+import com.dragolabs.able.feature.settings.update.UpdatesFocus
+import com.dragolabs.able.feature.home.HomeUpdateNotice
 import com.dragolabs.able.feature.tools.ToolDetailRoute as ToolDetailScreenRoute
 import com.dragolabs.able.feature.tools.ToolsRoute as ToolsScreenRoute
 import kotlinx.coroutines.launch
@@ -122,6 +126,10 @@ fun AbleApp(
     /** UX-001: onboarding was completed earlier but the tour was neither finished nor skipped. */
     showTour: Boolean = false,
     onDeepLinkConsumed: () -> Unit,
+    /** UPD-003: newer release to announce on Home; null when none or hidden with "Later". */
+    updateNotice: HomeUpdateNotice? = null,
+    /** UPD-003: "Later" on the Home notice for this version. */
+    onDismissUpdateNotice: (String) -> Unit = {},
 ) {
     val navController = rememberNavController()
     // Decide the start destination once; finishing onboarding navigates explicitly.
@@ -140,10 +148,24 @@ fun AbleApp(
     }
     val railExpandedByDefault = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
 
+    // UPD-003: Settings opened from the update notice or notification shows the update first.
+    var updatesFocus by remember { mutableStateOf<UpdatesFocus?>(null) }
+    val openUpdates: (UpdatesFocus) -> Unit = { focus ->
+        updatesFocus = focus
+        navController.navigate(SettingsRoute) { launchSingleTop = true }
+    }
+
     LaunchedEffect(deepLink) {
-        if (deepLink != null) {
-            navController.navigate(deepLink) { launchSingleTop = true }
-            onDeepLinkConsumed()
+        when (deepLink) {
+            null -> Unit
+            is SettingsUpdatesDeepLink -> {
+                openUpdates(if (deepLink.download) UpdatesFocus.DOWNLOAD else UpdatesFocus.SHOW)
+                onDeepLinkConsumed()
+            }
+            else -> {
+                navController.navigate(deepLink) { launchSingleTop = true }
+                onDeepLinkConsumed()
+            }
         }
     }
 
@@ -192,6 +214,13 @@ fun AbleApp(
             startDestination = startDestination,
             searchInTopBar = searchInTopBar,
             modifier = modifier,
+            updates = UpdatesWiring(
+                notice = updateNotice,
+                focus = updatesFocus,
+                onOpen = { openUpdates(UpdatesFocus.SHOW) },
+                onDismiss = onDismissUpdateNotice,
+                onFocusConsumed = { updatesFocus = null },
+            ),
         )
         }
     }
@@ -320,6 +349,7 @@ private fun AbleNavHost(
     startDestination: Any,
     searchInTopBar: Boolean,
     modifier: Modifier = Modifier,
+    updates: UpdatesWiring = UpdatesWiring(),
 ) {
     val openSettings: () -> Unit = { navController.navigate(SettingsRoute) { launchSingleTop = true } }
     // Debounced: only the resumed (settled, on-screen) entry may open a tool, so a double tap or
@@ -396,6 +426,9 @@ private fun AbleNavHost(
                         onOpenTools = { navigateTopLevel(ToolsRoute) },
                         onOpenTool = { tool -> openTool(entry, tool, null) },
                         onOpenToolFrom = { tool, origin -> openTool(entry, tool, origin) },
+                        updateNotice = updates.notice,
+                        onOpenUpdates = updates.onOpen,
+                        onDismissUpdate = updates.onDismiss,
                     )
                 }
                 ableComposable<BatteryRoute>(visibleEntries) {
@@ -428,6 +461,8 @@ private fun AbleNavHost(
                         onOpenTour = { navController.navigate(TourRoute) { launchSingleTop = true } },
                         onOpenTilesWidgets = { navController.navigate(TilesWidgetsRoute) { launchSingleTop = true } },
                         onOpenLicenses = { navController.navigate(LicensesRoute) { launchSingleTop = true } },
+                        updatesFocus = updates.focus,
+                        onUpdatesFocusConsumed = updates.onFocusConsumed,
                     )
                 }
                 ableComposable<TilesWidgetsRoute>(visibleEntries) {
@@ -661,3 +696,12 @@ private fun TvShell(
         }
     }
 }
+
+/** UPD-003: update notice on Home and the Settings focus it opens. */
+private class UpdatesWiring(
+    val notice: HomeUpdateNotice? = null,
+    val focus: UpdatesFocus? = null,
+    val onOpen: () -> Unit = {},
+    val onDismiss: (String) -> Unit = {},
+    val onFocusConsumed: () -> Unit = {},
+)

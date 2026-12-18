@@ -197,6 +197,11 @@ data class HomeAppearanceSectionDto(
     val themeMode: String,
     /** BCP-47 tag (`it`, `en`) or null for "System default". */
     val languageTag: String? = null,
+    /**
+     * Home quick-action tools in order, as `ToolId` keys (`torch`, `gps`, …), at most 8 (0.11).
+     * Null in archives from older versions: the current quick actions are kept.
+     */
+    val quickTools: List<String>? = null,
 )
 
 @Serializable

@@ -206,9 +206,9 @@
 
     <!-- Home layout -->
     <string name="settings_home_reset_title">Reimposta layout Home</string>
-    <string name="settings_home_reset_supporting">Ripristina ordine e visibilità predefiniti delle schede</string>
+    <string name="settings_home_reset_supporting">Ripristina ordine e visibilità predefiniti delle schede e le azioni rapide</string>
     <string name="settings_home_reset_confirm_title">Reimpostare il layout Home?</string>
-    <string name="settings_home_reset_confirm_body">L\'ordine delle schede e le schede nascoste tornano ai valori predefiniti. Le altre impostazioni non cambiano.</string>
+    <string name="settings_home_reset_confirm_body">L\'ordine delle schede, le schede nascoste e le azioni rapide tornano ai valori predefiniti. Le altre impostazioni non cambiano.</string>
     <string name="settings_home_reset_confirm_action">Reimposta</string>
     <string name="settings_home_reset_done">Layout Home reimpostato</string>
 
@@ -346,5 +346,7 @@
     <string name="settings_licenses_haze_name">Haze</string>
     <string name="settings_licenses_haze_detail">Sfocatura dello sfondo della barra di navigazione · Apache License 2.0</string>
     <string name="settings_licenses_osm_name">osmdroid e OpenStreetMap</string>
+    <string name="settings_licenses_reorderable_name">Reorderable</string>
+    <string name="settings_licenses_reorderable_detail">Trascinamento per riordinare in Personalizza Home · Apache License 2.0</string>
     <string name="settings_licenses_osm_detail">Mappa del Fake GPS · osmdroid Apache License 2.0 · dati mappa © collaboratori di OpenStreetMap (ODbL)</string>
 </resources>

@@ -65,7 +65,18 @@
     <string name="settings_updates_install_generic">Android could not install the update.</string>
     <string name="settings_updates_install_detail">Android says: %1$s</string>
 
-    <string name="settings_help_updates">Able contacts only GitHub. A check reads the public release list of github.com/dragolab/able from raw.githubusercontent.com (or api.github.com). Only when you tap Download and install, Able downloads the release APK from github.com, which redirects to GitHub\'s download server (githubusercontent.com). The requests carry only what any connection needs (your IP address and the generic name “Able-Updater”): no account, device identifier, settings, apps or usage data are sent, and GitHub\'s privacy policy applies to them. The APK is saved in Able\'s cache, checked against the size GitHub publishes and installed only after you confirm in Android\'s dialog; Android accepts it only if it is signed with the same key as the installed Able. The automatic check runs at most once every 24 hours when you open Able, never downloads anything and can be turned off here.</string>
+    <string name="settings_help_updates">Able contacts only GitHub. A check reads the public release list of github.com/dragolab/able from raw.githubusercontent.com (or api.github.com). Only when you tap Download and install, Able downloads the release APK from github.com, which redirects to GitHub\'s download server (githubusercontent.com). The requests carry only what any connection needs (your IP address and the generic name “Able-Updater”): no account, device identifier, settings, apps or usage data are sent, and GitHub\'s privacy policy applies to them. The APK is saved in Able\'s cache, checked against the size GitHub publishes and installed only after you confirm in Android\'s dialog; Android accepts it only if it is signed with the same key as the installed Able. The automatic check runs at most once every 24 hours when you open Able and, with update notifications on, once a day in the background while you are online. It never downloads anything and can be turned off here.</string>
+
+    <!-- Update notifications (UPD-003) -->
+    <string name="settings_updates_notify_title">Notify me about updates</string>
+    <string name="settings_updates_notify_supporting">Once a day, when you are online, Able checks GitHub in the background and shows a notification when a new version is out. Each version is announced once. Nothing is downloaded.</string>
+    <string name="settings_updates_notify_needs_auto">Turn on Check automatically to get update notifications.</string>
+    <string name="settings_updates_notify_denied_title">Notifications are off for Able</string>
+    <string name="settings_updates_notify_denied_body">Able can\'t show update notifications without your permission. You can allow notifications in Android settings. New versions still appear on Home and here in Settings.</string>
+    <string name="settings_updates_channel">Updates</string>
+    <string name="settings_updates_channel_desc">New versions of Able</string>
+    <string name="settings_updates_notification_text">Tap to see what\'s new and update.</string>
+    <string name="settings_updates_notification_download">Download</string>
 
     <!-- App-start announcement -->
     <string name="settings_updates_snackbar">Able %1$s is available</string>

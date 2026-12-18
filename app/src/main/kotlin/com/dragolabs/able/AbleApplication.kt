@@ -5,7 +5,9 @@ import android.content.Context
 import com.dragolabs.able.core.data.AbleContainer
 import com.dragolabs.able.core.data.AbleContainerOwner
 import com.dragolabs.able.core.data.DefaultAbleContainer
+import com.dragolabs.able.feature.settings.update.UpdateCheckScheduler
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.acra.ACRA
@@ -36,6 +38,13 @@ class AbleApplication : Application(), AbleContainerOwner {
                 .map { it.telemetryOptIn }
                 .distinctUntilChanged()
                 .collect(::setCrashReportsEnabled)
+        }
+        // UPD-003: daily background update check, only while the user wants update notifications.
+        container.applicationScope.launch {
+            container.preferences.userPreferencesFlow
+                .map { Triple(it.onboardingCompleted, it.updateAutoCheck, it.updateNotifyEnabled) }
+                .distinctUntilChanged()
+                .collect { runCatching { UpdateCheckScheduler.sync(this@AbleApplication, container.preferences.userPreferencesFlow.first()) } }
         }
     }
 

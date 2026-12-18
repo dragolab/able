@@ -169,6 +169,7 @@ class BackupRepository(
                         .map { HomeCardDto(it.cardType, it.isVisible, it.displayOrder) },
                     themeMode = prefs.themeMode.name,
                     languageTag = prefs.languageOverride,
+                    quickTools = prefs.homeQuickTools.map { it.key },
                 )
             } else {
                 null
@@ -317,10 +318,12 @@ class BackupRepository(
                 if (s.cards.isNotEmpty() && s.cards != currentCards) conflicts++
                 if (s.themeMode != null && s.themeMode != prefs.themeMode) conflicts++
                 if (s.languageValid && s.languageTag != prefs.languageOverride) conflicts++
+                if (s.quickTools != null && s.quickTools != prefs.homeQuickTools) conflicts++
                 add(
                     SectionPreview(
                         BackupSection.HOME_APPEARANCE,
-                        items = s.cards.size + (if (s.themeMode != null) 1 else 0) + (if (s.languageValid) 1 else 0),
+                        items = s.cards.size + (if (s.themeMode != null) 1 else 0) + (if (s.languageValid) 1 else 0) +
+                            (if (s.quickTools != null) 1 else 0),
                         invalid = s.rejected,
                         conflicts = conflicts,
                         unresolved = 0,
@@ -563,6 +566,16 @@ class BackupRepository(
             } else if (useImported) {
                 preferences.setLanguageOverride(s.languageTag)
                 withContext(Dispatchers.Main) { language.apply(s.languageTag) }
+                applied++
+            } else {
+                skipped++
+            }
+        }
+        s.quickTools?.let { tools ->
+            if (tools == prefs.homeQuickTools) {
+                applied++
+            } else if (useImported) {
+                preferences.setHomeQuickTools(tools)
                 applied++
             } else {
                 skipped++

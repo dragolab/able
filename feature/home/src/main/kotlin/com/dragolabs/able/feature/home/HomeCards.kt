@@ -18,12 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -211,30 +206,22 @@ internal fun BatteryProfileCard(state: HomeUiState, onOpenBattery: () -> Unit) {
 // QUICK_ACTIONS (HOME-001)
 // ---------------------------------------------------------------------------------------------
 
-private data class QuickTool(val id: ToolId, val icon: ImageVector, val labelRes: Int)
-
-private val QuickTools = listOf(
-    QuickTool(ToolId.TORCH, Icons.Rounded.FlashlightOn, R.string.home_tool_torch),
-    QuickTool(ToolId.SCREEN_LOCK, Icons.Rounded.Lock, R.string.home_tool_lock),
-    QuickTool(ToolId.GPS, Icons.Rounded.MyLocation, R.string.home_tool_gps),
-    QuickTool(ToolId.STORAGE, Icons.Rounded.SdStorage, R.string.home_tool_storage),
-    QuickTool(ToolId.SYSTEM_TOGGLES, Icons.Rounded.ToggleOn, R.string.home_tool_toggles),
-)
-
+/** Quick actions chosen in Customize Home (HOME-002, 0.11); "All tools" is always the last tile. */
 @Composable
-internal fun QuickActionsCard(onOpenTool: (ToolId) -> Unit, onOpenTools: () -> Unit) {
+internal fun QuickActionsCard(tools: List<ToolId>, onOpenTool: (ToolId) -> Unit, onOpenTools: () -> Unit) {
     AbleCard(
         title = stringResource(R.string.home_card_quick_actions_title),
         icon = HomeCardType.QUICK_ACTIONS.icon(),
         iconShape = MaterialShapes.Clover4Leaf,
     ) {
         TileGrid(
-            tiles = QuickTools.map { tool ->
+            tiles = tools.map { tool ->
+                val presentation = tool.quickTool()
                 TileSpec(
-                    icon = tool.icon,
-                    label = stringResource(tool.labelRes),
-                    sharedKey = AbleSharedKeys.tool(HomeOrigins.QUICK, tool.id.key),
-                ) { onOpenTool(tool.id) }
+                    icon = presentation.icon,
+                    label = stringResource(presentation.labelRes),
+                    sharedKey = AbleSharedKeys.tool(HomeOrigins.QUICK, tool.key),
+                ) { onOpenTool(tool) }
             } + TileSpec(Icons.Rounded.Handyman, stringResource(R.string.home_tool_all), onClick = onOpenTools),
         )
     }

@@ -153,7 +153,8 @@ class AppUpdater internal constructor(
                 is CheckState.NoApk -> result.version
                 else -> null
             }
-            preferences.recordUpdateCheck(System.currentTimeMillis(), latest?.toString())
+            val excerpt = (result as? CheckState.Available)?.update?.notes?.let { UpdateNotifyPolicy.notesExcerpt(it) }
+            preferences.recordUpdateCheck(System.currentTimeMillis(), latest?.toString(), excerpt)
         }
         _state.update { it.copy(check = result) }
         return result
@@ -170,6 +171,39 @@ class AppUpdater internal constructor(
         val result = runCheck()
         val update = (result as? CheckState.Available)?.update ?: return null
         return update.takeIf { prefs.updateNotifiedVersion != it.version.toString() }
+    }
+
+    /**
+     * UPD-003: daily background check from [UpdateCheckWorker]. Skipped when a check ran in the
+     * last [UpdateNotifyPolicy.BACKGROUND_MIN_INTERVAL_MS] (for example at app start). Never
+     * downloads. Returns the update found, or null.
+     */
+    suspend fun backgroundCheck(nowMs: Long = System.currentTimeMillis()): AvailableUpdate? {
+        val prefs = preferences.userPreferencesFlow.first()
+        val due = isAutoCheckDue(
+            prefs.updateAutoCheck,
+            prefs.onboardingCompleted,
+            prefs.updateLastCheckEpochMs,
+            nowMs,
+            UpdateNotifyPolicy.BACKGROUND_MIN_INTERVAL_MS,
+        )
+        if (!due || checkJob?.isActive == true) return null
+        return (runCheck() as? CheckState.Available)?.update
+    }
+
+    /**
+     * UPD-003: opened from the Home notice or the notification. Runs a check unless the release
+     * details are already known or a check, download or installation is in progress.
+     */
+    fun ensureReleaseDetails() {
+        val current = _state.value
+        if (current.check is CheckState.Available || current.check == CheckState.Checking) return
+        if (current.install != InstallState.Idle) return
+        check()
+    }
+
+    fun setNotifyEnabled(enabled: Boolean) {
+        scope.launch { preferences.setUpdateNotifyEnabled(enabled) }
     }
 
     fun markNotified(update: AvailableUpdate) {
@@ -334,10 +368,16 @@ class AppUpdater internal constructor(
         }
 
         /** Pure gate for the app-start check; a clock moved backwards counts as due. */
-        fun isAutoCheckDue(enabled: Boolean, onboardingCompleted: Boolean, lastCheckEpochMs: Long, nowMs: Long): Boolean {
+        fun isAutoCheckDue(
+            enabled: Boolean,
+            onboardingCompleted: Boolean,
+            lastCheckEpochMs: Long,
+            nowMs: Long,
+            intervalMs: Long = AUTO_CHECK_INTERVAL_MS,
+        ): Boolean {
             if (!enabled || !onboardingCompleted) return false
             if (lastCheckEpochMs <= 0L || lastCheckEpochMs > nowMs) return true
-            return nowMs - lastCheckEpochMs >= AUTO_CHECK_INTERVAL_MS
+            return nowMs - lastCheckEpochMs >= intervalMs
         }
 
         fun installFailure(status: Int): InstallFailure = when (status) {

@@ -8,20 +8,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ComposeUiFlags
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -29,14 +20,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dragolabs.able.core.data.ableContainer
 import com.dragolabs.able.core.designsystem.theme.AbleTheme
 import com.dragolabs.able.core.model.ThemeMode
-import com.dragolabs.able.feature.settings.R as SettingsR
 import com.dragolabs.able.feature.settings.update.AppUpdater
+import com.dragolabs.able.feature.settings.update.UpdateCheckScheduler
+import com.dragolabs.able.feature.settings.update.UpdateNotifyPolicy
+import com.dragolabs.able.feature.home.HomeUpdateNotice
+import kotlinx.coroutines.flow.first
 import com.dragolabs.able.navigation.AbleApp
 import androidx.compose.runtime.rememberCoroutineScope
 import com.dragolabs.able.whatsnew.shouldShowWhatsNew
 import com.dragolabs.able.whatsnew.WhatsNewDialog
 import com.dragolabs.able.navigation.EXTRA_ROUTE
-import com.dragolabs.able.navigation.SettingsRoute
 import com.dragolabs.able.navigation.routeFromDeepLink
 import com.dragolabs.able.widget.BatteryWidget
 import com.dragolabs.able.widget.CustomActionsWidget
@@ -79,6 +72,12 @@ class MainActivity : ComponentActivity() {
                 haptics = it.hapticsEnabled,
                 hapticsIntensity = it.hapticsIntensity,
                 whatsNewSeenVersionCode = it.whatsNewSeenVersionCode,
+                // UPD-003: newer release for the Home notice, unless hidden with "Later".
+                updateNotice = UpdateNotifyPolicy.homeNoticeVersion(
+                    BuildConfig.VERSION_NAME,
+                    it.updateLatestSeenVersion,
+                    it.updateDismissedVersion,
+                )?.let { version -> HomeUpdateNotice(version, it.updateLatestNotesExcerpt) },
             )
         }
 
@@ -96,21 +95,19 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
                 } else {
                     val deepLink by pendingDeepLink
-                    val updateSnackbar = remember { SnackbarHostState() }
-                    Box(Modifier.fillMaxSize()) {
-                        AbleApp(
-                            isTv = isTv,
-                            showOnboarding = !loaded.onboardingCompleted && deepLink == null,
-                            showTour = loaded.onboardingCompleted && !loaded.tourCompleted && deepLink == null,
-                            deepLink = deepLink,
-                            onDeepLinkConsumed = { pendingDeepLink.value = null },
-                        )
-                        // UPD-001: non-intrusive, one-time notice after the app-start check.
-                        SnackbarHost(
-                            updateSnackbar,
-                            Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars),
-                        )
-                    }
+                    val noticeScope = rememberCoroutineScope()
+                    AbleApp(
+                        isTv = isTv,
+                        showOnboarding = !loaded.onboardingCompleted && deepLink == null,
+                        showTour = loaded.onboardingCompleted && !loaded.tourCompleted && deepLink == null,
+                        deepLink = deepLink,
+                        onDeepLinkConsumed = { pendingDeepLink.value = null },
+                        // UPD-003: the update found by a check is a card at the top of Home.
+                        updateNotice = loaded.updateNotice,
+                        onDismissUpdateNotice = { version ->
+                            noticeScope.launch { container.preferences.setUpdateDismissedVersion(version) }
+                        },
+                    )
                     // UPD-002: after an update, show once what changed. A fresh install (onboarding not
                     // done) only records the version, so the first "What's new" comes with the next update.
                     val currentVersionCode = BuildConfig.VERSION_CODE
@@ -136,16 +133,12 @@ class MainActivity : ComponentActivity() {
                     }
                     if (savedInstanceState == null) {
                         LaunchedEffect(Unit) {
+                            // UPD-001: app-start check (at most once every 24 h). A found update
+                            // shows up on Home through the preferences; it is marked as announced
+                            // so the background check does not notify it again (UPD-003).
                             val updater = AppUpdater.get(container)
                             val update = updater.autoCheckIfDue() ?: return@LaunchedEffect
                             updater.markNotified(update)
-                            val result = updateSnackbar.showSnackbar(
-                                message = getString(SettingsR.string.settings_updates_snackbar, update.version.toString()),
-                                actionLabel = getString(SettingsR.string.settings_updates_snackbar_action),
-                                withDismissAction = true,
-                                duration = SnackbarDuration.Long,
-                            )
-                            if (result == SnackbarResult.ActionPerformed) pendingDeepLink.value = SettingsRoute
                         }
                     }
                 }
@@ -162,6 +155,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Permission grants are not broadcast; re-read access state whenever Able returns (SET-002).
         ableContainer.capabilityStatus.refresh()
+        // UPD-003: notifications may have been allowed or blocked in Android settings meanwhile.
+        val container = ableContainer
+        container.applicationScope.launch {
+            runCatching { UpdateCheckScheduler.sync(applicationContext, container.preferences.userPreferencesFlow.first()) }
+        }
     }
 
     override fun onStop() {
@@ -186,4 +184,5 @@ private data class ShellPreferences(
     val haptics: Boolean,
     val hapticsIntensity: com.dragolabs.able.core.model.HapticsIntensity,
     val whatsNewSeenVersionCode: Int,
+    val updateNotice: HomeUpdateNotice?,
 )

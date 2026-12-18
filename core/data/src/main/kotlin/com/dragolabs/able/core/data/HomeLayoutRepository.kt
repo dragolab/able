@@ -4,6 +4,7 @@ import com.dragolabs.able.core.database.dao.HomeCardDao
 import com.dragolabs.able.core.database.entity.HomeCardConfigEntity
 import com.dragolabs.able.core.model.HomeCardConfig
 import com.dragolabs.able.core.model.HomeCardType
+import com.dragolabs.able.core.model.movedTo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -28,6 +29,12 @@ class HomeLayoutRepository(private val dao: HomeCardDao) {
         if (from < 0) return@update list
         val to = (from + offset).coerceIn(0, list.lastIndex)
         list.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
+    /** Moves [type] to position [to] (clamped), e.g. after a drag in Customize Home. */
+    suspend fun moveTo(type: HomeCardType, to: Int) = update { list ->
+        val from = list.indexOfFirst { it.cardType == type }
+        if (from < 0) list else list.movedTo(from, to)
     }
 
     suspend fun resetToDefault() {

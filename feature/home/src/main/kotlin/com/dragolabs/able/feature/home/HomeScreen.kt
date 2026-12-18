@@ -52,6 +52,14 @@ class HomeActions(
     val onOpenToolFrom: (ToolId, String) -> Unit = { tool, _ -> onOpenTool(tool) },
     /** Hides the failed-actions notice until a newer failure occurs. */
     val onDismissFailures: () -> Unit = {},
+    /** Drop after a drag in Customize Home: the card's new position (HOME-002, 0.11). */
+    val onMoveCardTo: (HomeCardType, Int) -> Unit = { _, _ -> },
+    /** Saves the quick-action tools in this order (HOME-002, 0.11). */
+    val onSetQuickTools: (List<ToolId>) -> Unit = {},
+    /** UPD-003: opens Settings → Updates from the update notice. */
+    val onOpenUpdates: () -> Unit = {},
+    /** UPD-003: "Later" on the update notice; hides it until a newer version. */
+    val onDismissUpdate: (String) -> Unit = {},
 )
 
 /** Shared-element origins of Home cards that open a tool (prefix [AbleSharedKeys.ORIGIN_HOME]). */
@@ -71,6 +79,8 @@ fun HomeScreen(
     actions: HomeActions,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null,
+    /** UPD-003: newer Able release to announce at the top of Home; null when none. */
+    updateNotice: HomeUpdateNotice? = null,
 ) {
     var showCustomize by rememberSaveable { mutableStateOf(false) }
     var showFailures by rememberSaveable { mutableStateOf(false) }
@@ -119,6 +129,18 @@ fun HomeScreen(
                 }
             }
 
+            // UPD-003: a newer release, after the safety banners and before the cards.
+            updateNotice?.let { notice ->
+                item(key = "notice_update", span = StaggeredGridItemSpan.FullLine) {
+                    UpdateNoticeCard(
+                        modifier = Modifier.animateItem(),
+                        notice = notice,
+                        onUpdate = actions.onOpenUpdates,
+                        onLater = { actions.onDismissUpdate(notice.version) },
+                    )
+                }
+            }
+
             if (visibleCards.isEmpty()) {
                 item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
                     EmptyState(
@@ -163,10 +185,15 @@ fun HomeScreen(
     if (showCustomize) {
         HomeCustomizeSheet(
             cards = state.cards,
+            quickTools = state.quickTools,
             onDismiss = { showCustomize = false },
-            onSetVisible = actions.onSetCardVisible,
-            onMove = actions.onMoveCard,
-            onReset = actions.onResetLayout,
+            actions = HomeCustomizeActions(
+                onSetVisible = actions.onSetCardVisible,
+                onMove = actions.onMoveCard,
+                onMoveTo = actions.onMoveCardTo,
+                onSetQuickTools = actions.onSetQuickTools,
+                onReset = actions.onResetLayout,
+            ),
         )
     }
 
@@ -203,7 +230,7 @@ private fun HomeSafetyAlert.key(): String = when (this) {
 private fun HomeCard(type: HomeCardType, state: HomeUiState, actions: HomeActions, onShowAllActions: () -> Unit) {
     when (type) {
         HomeCardType.BATTERY_PROFILE -> BatteryProfileCard(state, onOpenBattery = actions.onOpenBattery)
-        HomeCardType.QUICK_ACTIONS -> QuickActionsCard(onOpenTool = { actions.onOpenToolFrom(it, HomeOrigins.QUICK) }, onOpenTools = actions.onOpenTools)
+        HomeCardType.QUICK_ACTIONS -> QuickActionsCard(tools = state.quickTools, onOpenTool = { actions.onOpenToolFrom(it, HomeOrigins.QUICK) }, onOpenTools = actions.onOpenTools)
         HomeCardType.CAPABILITY_STATUS -> CapabilityStatusCard(state.access, onOpenSettings = actions.onOpenSettings)
         HomeCardType.STORAGE_SUMMARY -> StorageSummaryCard(state.storage, onOpenStorage = { actions.onOpenToolFrom(ToolId.STORAGE, HomeOrigins.STORAGE) })
         HomeCardType.FAVORITE_SHORTCUTS -> FavoriteShortcutsCard(
