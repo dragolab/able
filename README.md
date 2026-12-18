@@ -29,39 +29,134 @@
 
 <p align="center">
   <img src="docs/assets/screenshots/home.jpg" width="200" alt="Home dashboard">
-  <img src="docs/assets/screenshots/battery-dark.jpg" width="200" alt="Battery status in dark theme">
+  <img src="docs/assets/screenshots/battery.jpg" width="200" alt="Battery status">
   <img src="docs/assets/screenshots/apps.jpg" width="200" alt="Apps list with safety labels">
   <img src="docs/assets/screenshots/tools.jpg" width="200" alt="Tools list with search">
 </p>
 <p align="center">
-  <img src="docs/assets/screenshots/car-diagnostics.jpg" width="200" alt="Car diagnostics connected to the demo car">
-  <img src="docs/assets/screenshots/fault-codes.jpg" width="200" alt="Fault codes with descriptions and freeze frame">
+  <img src="docs/assets/screenshots/car-fault-codes.jpg" width="200" alt="Car diagnostics: fault codes and freeze frame">
+  <img src="docs/assets/screenshots/car-live-data.jpg" width="200" alt="Car diagnostics: live data chart">
   <img src="docs/assets/screenshots/fountains.jpg" width="200" alt="Drinking fountains map">
-  <img src="docs/assets/screenshots/torch.jpg" width="200" alt="Torch with modes and brightness">
+  <img src="docs/assets/screenshots/storage.jpg" width="200" alt="Storage overview">
 </p>
+
+<details>
+<summary><b>More screenshots</b> (20 more screens)</summary>
+<br>
+
+**Car diagnostics**
+
+<p align="center">
+  <img src="docs/assets/screenshots/car-diagnostics.jpg" width="180" alt="Car diagnostics connected to the demo car">
+  <img src="docs/assets/screenshots/car-adapters.jpg" width="180" alt="Choose an ELM327 adapter">
+  <img src="docs/assets/screenshots/car-readiness.jpg" width="180" alt="Readiness monitors">
+  <img src="docs/assets/screenshots/car-dashboard.jpg" width="180" alt="Dashboard gauges">
+</p>
+
+**Device and network**
+
+<p align="center">
+  <img src="docs/assets/screenshots/torch.jpg" width="180" alt="Torch">
+  <img src="docs/assets/screenshots/screen-lock.jpg" width="180" alt="Screen lock and double tap">
+  <img src="docs/assets/screenshots/system-toggles.jpg" width="180" alt="System toggles">
+  <img src="docs/assets/screenshots/button-shortcuts.jpg" width="180" alt="Volume-key shortcuts">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/app-lock.jpg" width="180" alt="App lock">
+  <img src="docs/assets/screenshots/speed-test.jpg" width="180" alt="Speed test">
+  <img src="docs/assets/screenshots/hotspot.jpg" width="180" alt="Hotspot">
+  <img src="docs/assets/screenshots/private-dns.jpg" width="180" alt="Private DNS">
+</p>
+
+**Files, apps and system**
+
+<p align="center">
+  <img src="docs/assets/screenshots/ram.jpg" width="180" alt="RAM and processes">
+  <img src="docs/assets/screenshots/activity-launcher.jpg" width="180" alt="Activity Launcher">
+  <img src="docs/assets/screenshots/downdetector.jpg" width="180" alt="Downdetector">
+  <img src="docs/assets/screenshots/settings.jpg" width="180" alt="Settings">
+</p>
+
+**Measure and location**
+
+<p align="center">
+  <img src="docs/assets/screenshots/fake-gps.jpg" width="180" alt="Fake GPS">
+  <img src="docs/assets/screenshots/level.jpg" width="180" alt="Spirit level">
+  <img src="docs/assets/screenshots/compass.jpg" width="180" alt="Compass">
+  <img src="docs/assets/screenshots/ruler.jpg" width="180" alt="Screen ruler">
+</p>
+
+</details>
 
 ## Features
 
-**Home** · a modular dashboard: battery and active profiles, quick actions, access status, storage, favourite shortcuts and recent actions — reorder or hide any card.
+Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Accessibility service · 🌐 uses the internet. Everything else works out of the box. Able never needs root, and asks for each access only when you open the feature that uses it.
 
-**Battery** · custom battery profiles you create from scratch (several can be active together; nothing triggers until you enable it), live monitor with screen-on/off drain, charging diary, battery health (cycles, capacity, dates), diagnostics checklist.
+### Home
+- Modular dashboard: show, hide and reorder cards.
+- Battery and active profile, quick actions (Torch, Screen lock, Save position, Storage, System toggles, All tools).
+- Access status (Shizuku, Accessibility, Usage access, Notifications), storage, favourite shortcuts, sensors and saved position.
+- Recent actions with their real outcome: applied, not confirmed, skipped or failed.
 
-**Apps** · every installed package with descriptions and safety levels (Universal Android Debloater list), filters, disable / uninstall with an archive and one-tap restore, background-activity restrictions, force stop, per-profile rules.
+### Battery
+- **Status:** level, temperature, voltage, current with direction, power, time to full, Android health.
+- **Monitor:** optional live notification, charging speed, screen-on/screen-off drain, your usual idle range with alerts, charging diary with temperature, current and power, notes and tags per session.
+- **Health:** charge cycles, capacity versus design capacity, manufacture and first-use dates and charging policy (🔧 for kernel values).
+- **Checks:** anomaly checklist (drain, signal, hotspot, screen time, background apps) and 24-hour battery use by app.
+- **Profiles (preview):** built-in and custom profiles with level, schedule, screen-off and charging triggers and per-app rules. In this version profiles only show what would apply; they don't change any app yet.
 
-**Tools**
-- Torch with brightness, SOS and Morse · Hotspot control, QR and connected devices
-- Storage overview, system cache cleanup and a large-file finder · RAM and running apps
-- Double tap to turn the screen off (home screen, lock screen, widget) · App lock with the system fingerprint/face/PIN prompt
-- Volume-key shortcuts · System toggles (NFC, auto-brightness, USB/wireless debugging, Private DNS)
-- Shortcut Maker · Activity Launcher · Command shell
-- Speed test · Downdetector shortcut · Drinking fountains map (offline for Italy, OpenStreetMap data)
-- GPS points catalog · Fake GPS on a map · Spirit level · Screen ruler · Compass
+### Apps
+- Every installed package with search, filters by type, state and package list, and safety labels from the Universal Android Debloater list (Recommended, Advanced, Expert, Unsafe) with descriptions and dependencies.
+- App detail with 7-day usage and last used time.
+- 🔧 Force stop, stop, disable/enable, uninstall for this user with APK backup, and one-tap restore from the Able archive. Every action is confirmed first and checked afterwards.
+- 🔧 Background activity: battery mode (restricted, optimized, unrestricted), background run and data, standby bucket, bulk changes, and a warning when an update or Android changes settings you reviewed.
 
-**Car diagnostics** · OBD-II with an ELM327 adapter over Bluetooth, BLE or Wi-Fi: fault codes from every control unit with freeze frame, readiness monitors, live data and charts, dashboard and HUD, CSV recordings, performance tests, trip computer and custom PIDs. A demo car lets you try it without an adapter.
+### Tools
 
-**Everywhere** · custom Quick Settings tiles and widgets, app-wide search, in-app updates from GitHub, Material 3 Expressive design with dynamic colors, haptics, Italian and English, phone / tablet / Android TV layouts, local `.ablebackup` export and import.
+**Device**
+- **Torch:** steady, SOS, Morse and strobe, brightness levels where the flash supports them.
+- **Screen lock** ♿: double tap on the lock screen, on the home screen (invisible widget or launcher-wide), or on the status bar, with sensitivity settings, a practice area and a Quick Settings tile.
+- **App lock** ♿: ask for fingerprint, face or PIN before chosen apps open, with a grace period.
+- **Button shortcuts** ♿: volume-key gestures (both keys, double press, long press) that run Able actions, apps or activities, also on the lock screen.
+- **System toggles:** NFC, auto-brightness, USB and wireless debugging, controlled directly with Shizuku or a one-time ADB grant, otherwise opening the right Android page.
 
-> Some features need [Shizuku](https://shizuku.rikka.app/) or an Accessibility service. Able asks only when you open the feature that needs it, and tells you honestly when a device or Android version doesn't support something.
+**Network**
+- **Speed test** 🌐: ping, jitter, download and upload via Cloudflare, with data used and the last 20 results.
+- **Hotspot:** status, and with 🔧 on/off, name, password, security, band, QR code to join, connected devices and blocking.
+- **Private DNS:** Quad9, Cloudflare, AdGuard, Google or your own hostnames, applied in one tap.
+- **Downdetector** 🌐: check whether a service is down for everyone, with your country detected and favourites.
+
+**Vehicle**
+- **Car diagnostics (OBD-II)** with an ELM327 adapter over Bluetooth, Bluetooth LE or Wi-Fi, plus a demo car to try it without one:
+  - stored, pending and permanent fault codes with descriptions and freeze frame, from the engine and from every other control unit (UDS), with verified clearing;
+  - readiness monitors, Mode 06 monitor tests, vehicle info (VIN decode, calibration IDs, control units);
+  - live data with min/avg/max and charts, dashboard with up to 6 pages of gauges and a mirrored HUD;
+  - trip and fuel computer, performance timing (0–100, 80–120, quarter mile, braking), CSV recordings with GPS;
+  - garage with several cars, custom PIDs with CSV import, and a terminal with a safe mode.
+  - Not included: coding, adaptations, DPF regeneration, service resets, actuator tests and ECU programming.
+
+**Files and apps**
+- **Storage:** used and free space by category, largest apps, review and delete large or old files, clear Able's cache, and with 🔧 clear app caches with the freed space measured.
+- **RAM and processes:** memory, swap and low-memory threshold, and with 🔧 running apps and stopping them.
+- **Shortcut Maker:** home-screen shortcuts to apps, app screens, Android settings, files, folders, websites and Able tools, with custom icons, shapes and colours, favourites and collections.
+- **Activity Launcher:** every exported screen of every app, to open directly or pin as a shortcut.
+- **Command shell** 🔧: run shell commands with live output, history, snippets and a warning before risky commands.
+
+**Measure and location**
+- **GPS coordinates:** one-shot position, saved points with tags and notes, copy as decimal or DMS, share or open in a map app.
+- **Fake GPS:** simulate a location on a map as a fixed point, with a joystick or along a route at walking, cycling or driving speed.
+- **Drinking fountains** 🌐: nearest fountains on an OpenStreetMap map with bottle-refill and wheelchair filters, and an offline map of Italy (1.1 MB, refreshed weekly).
+- **Spirit level**, **Screen ruler** (cm or inch, calibrated against a bank card) and **Compass** (magnetic or true north).
+
+### Everywhere
+- **Quick Settings tiles:** Torch, Screen lock, NFC, Auto-brightness, USB debugging, Wireless debugging, Private DNS, and 4 slots for any Able action.
+- **Widgets:** battery and profile, quick actions, custom actions (up to 8) and an invisible double-tap-to-lock area.
+- **Search** across about 90 tools and settings, in English and Italian.
+- **Settings:** light, dark or system theme, wallpaper colours, haptic strength, English or Italian, a permissions checklist with a Shizuku setup guide.
+- **Backup:** export and import a local `.ablebackup` file (profiles, Home layout, GPS points, DNS profiles, shortcuts), with preview, merge or replace, and undo.
+- **Updates** 🌐 from GitHub inside the app, with the download checked before install.
+- **Privacy:** no account, no analytics; crash reports are off by default and only sent if you choose to email them.
+- Phone, tablet and Android TV layouts. Android 13 or newer.
 
 ## Download
 
