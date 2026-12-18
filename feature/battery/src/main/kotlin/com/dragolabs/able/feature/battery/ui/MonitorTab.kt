@@ -105,6 +105,11 @@ import com.dragolabs.able.feature.battery.domain.BatteryFormat
 import com.dragolabs.able.feature.battery.domain.DrainMath
 import com.dragolabs.able.feature.battery.domain.IdleBaseline
 import com.dragolabs.able.feature.battery.monitor.ResetReason
+import com.dragolabs.able.feature.battery.monitor.MonitorItem
+import com.dragolabs.able.feature.battery.domain.SleepMath
+import com.dragolabs.able.core.designsystem.component.AbleIconButton
+import com.dragolabs.able.core.designsystem.component.ActionRow
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.abs
@@ -124,6 +129,7 @@ internal fun MonitorTab(
     onOpenDiagnostics: () -> Unit,
 ) {
     var detailSessionId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var customizing by rememberSaveable { mutableStateOf(false) }
 
     BatteryCardGrid(contentPadding, state = gridState) {
         if (state.interrupted) {
@@ -152,12 +158,12 @@ internal fun MonitorTab(
                 )
             }
         }
-        card("live") { LiveMonitorCard(state, onEvent) }
+        card("live") { LiveMonitorCard(state, onEvent, onCustomize = { customizing = true }) }
         card("stats") { StatisticsCard(state, onEvent) }
         card("baseline") { BaselineCard(state.baseline, onOpenDiagnostics) }
 
-        fullLine("sessions-header") { SessionsHeader(state, onEvent) }
-        if (state.sessions.isEmpty()) {
+        fullLine("sessions-header") { SessionsHeader(state) }
+        if (state.allSessions.isEmpty()) {
             fullLine("sessions-empty") {
                 EmptyState(
                     title = stringResource(R.string.battery_history_empty_title),
@@ -166,28 +172,72 @@ internal fun MonitorTab(
                 )
             }
         } else {
-            state.sessions.forEach { item ->
+            // Only the latest sessions here; the full list with filters is a separate screen.
+            state.allSessions.take(RECENT_SESSIONS).forEach { item ->
                 card("session-${item.session.id}") {
                     SessionRow(item, onClick = { detailSessionId = item.session.id })
                 }
             }
+            fullLine("sessions-all") {
+                AbleOutlinedButton(
+                    onClick = { onEvent(BatteryEvent.OpenSessionHistory) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRing(),
+                ) {
+                    Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        stringResource(R.string.battery_sessions_show_all, state.totalSessions),
+                        modifier = Modifier.padding(start = AbleSpacing.sm),
+                    )
+                }
+            }
         }
 
-        fullLine("settings") { MonitorSettingsSection(state, onEvent) }
+        fullLine("settings") { MonitorSettingsSection(state, onEvent, onCustomize = { customizing = true }) }
     }
 
-    val detail = detailSessionId?.let { id -> state.sessions.firstOrNull { it.session.id == id } }
+    if (customizing) {
+        MonitorCustomizeSheet(
+            layout = state.settings.layout,
+            customized = state.settings.layoutCustomized,
+            onChange = { onEvent(BatteryEvent.SetMonitorLayout(it)) },
+            onDismiss = { customizing = false },
+        )
+    }
+
+    SessionDetailHost(
+        sessions = state.allSessions,
+        detailSessionId = detailSessionId,
+        settings = state.settings,
+        onDetailChange = { detailSessionId = it },
+        onEvent = onEvent,
+    )
+}
+
+private const val RECENT_SESSIONS = 3
+
+/** Session detail sheet for [detailSessionId]; closes itself when the session disappears. */
+@Composable
+internal fun SessionDetailHost(
+    sessions: List<SessionItem>,
+    detailSessionId: Long?,
+    settings: MonitorSettingsUi,
+    onDetailChange: (Long?) -> Unit,
+    onEvent: (BatteryEvent) -> Unit,
+) {
+    val detail = detailSessionId?.let { id -> sessions.firstOrNull { it.session.id == id } }
     // The session was deleted (retention, history deleted): close the sheet.
     LaunchedEffect(detailSessionId, detail) {
-        if (detailSessionId != null && detail == null) detailSessionId = null
+        if (detailSessionId != null && detail == null) onDetailChange(null)
     }
     if (detail != null) {
         SessionDetailSheet(
             item = detail,
-            settings = state.settings,
-            onDismiss = { detailSessionId = null },
+            settings = settings,
+            onDismiss = { onDetailChange(null) },
             onEditNote = {
-                detailSessionId = null
+                onDetailChange(null)
                 onEvent(BatteryEvent.EditSession(detail.session.id))
             },
         )
@@ -215,7 +265,7 @@ internal fun MonitorDialogs(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
 // Live status
 
 @Composable
-private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Unit) {
+private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Unit, onCustomize: () -> Unit) {
     val haptics = rememberAbleHaptics()
     val status = state.status
     val title = stringResource(R.string.battery_monitor_title)
@@ -229,7 +279,12 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
         title = title,
         icon = Icons.Rounded.MonitorHeart,
         iconShape = MaterialShapes.Cookie12Sided,
-        trailing = { HelpButton(title = title, text = help) },
+        trailing = {
+            AbleIconButton(onClick = onCustomize, modifier = Modifier.focusRing()) {
+                Icon(Icons.Rounded.DashboardCustomize, contentDescription = stringResource(R.string.battery_customize_title))
+            }
+            HelpButton(title = title, text = help)
+        },
         status = {
             StatusPill(
                 text = stringResource(if (state.running) R.string.battery_monitor_running else R.string.battery_monitor_stopped),
@@ -276,64 +331,7 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
             SupportingText(stringResource(R.string.battery_monitor_off_hint))
         }
 
-        // Current with an explicit direction; hidden when Android's state does not say where it goes.
-        val current = directedCurrent(status)
-        val power = status.powerMilliWatts?.takeIf { current != null }
-            ?.let { stringResource(R.string.battery_w_estimate, BatteryFormat.decimal(it / 1000f, 2)) }
-        val today = state.screenToday
-        val notRecorded = stringResource(R.string.battery_not_recorded)
-        val metrics = buildList {
-            add(
-                Metric(
-                    label = stringResource(R.string.battery_live_battery_current),
-                    value = when {
-                        current == null -> stringResource(R.string.battery_value_dash)
-                        current.direction == CurrentDirection.INTO_BATTERY -> stringResource(R.string.battery_ma_into, current.milliAmperes)
-                        else -> stringResource(R.string.battery_ma_from, current.milliAmperes)
-                    },
-                    supporting = when {
-                        current == null && status.currentMicroAmperes == null -> unavailable()
-                        current == null -> stringResource(R.string.battery_current_unreliable)
-                        else -> listOfNotNull(
-                            stringResource(
-                                if (current.direction == CurrentDirection.INTO_BATTERY) R.string.battery_flow_charging else R.string.battery_flow_from_battery,
-                            ),
-                            power,
-                        ).joinToString(" · ")
-                    },
-                ),
-            )
-            add(
-                Metric(
-                    label = stringResource(R.string.battery_metric_level),
-                    value = status.levelPercent?.let { stringResource(R.string.battery_percent_value, it) } ?: unavailable(),
-                    supporting = temperatureText(status.temperatureCelsius, state.settings.temperatureUnit),
-                ),
-            )
-            add(
-                Metric(
-                    label = stringResource(R.string.battery_screen_on_today),
-                    value = today?.let { durationText(it.screenOnMs) } ?: notRecorded,
-                    supporting = today?.let { stringResource(R.string.battery_today_estimate) },
-                ),
-            )
-            add(
-                Metric(
-                    label = stringResource(R.string.battery_screen_off_today),
-                    value = today?.let { durationText(it.screenOffMs) } ?: notRecorded,
-                    supporting = today?.let { stringResource(R.string.battery_today_estimate) },
-                ),
-            )
-            if (status.isCharging) {
-                add(
-                    Metric(
-                        label = stringResource(R.string.battery_metric_time_to_full),
-                        value = status.chargeTimeRemainingMs?.let { durationText(it) } ?: unavailable(),
-                    ),
-                )
-            }
-        }
-        MetricTiles(metrics)
+        MetricTiles(state.settings.layout.tiles.mapNotNull { liveTile(it, state) })
 
         state.currentSession?.let { session ->
             Text(
@@ -354,6 +352,115 @@ private fun LiveMonitorCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Un
                 ),
             )
         }
+    }
+}
+
+/**
+ * One live-card tile for a chosen reading, or null when it does not apply right now (time to full
+ * while not charging) or its values look invalid (awake / deep sleep).
+ */
+@Composable
+private fun liveTile(item: MonitorItem, state: MonitorUiState): Metric? {
+    val status = state.status
+    val live = state.live
+    val notRecorded = stringResource(R.string.battery_not_recorded)
+    return when (item) {
+        MonitorItem.CURRENT -> {
+            // Current with an explicit direction; hidden when Android's state does not say where it goes.
+            val current = directedCurrent(status)
+            val power = status.powerMilliWatts?.takeIf { current != null }
+                ?.let { stringResource(R.string.battery_w_estimate, BatteryFormat.decimal(it / 1000f, 2)) }
+            Metric(
+                label = stringResource(R.string.battery_live_battery_current),
+                value = when {
+                    current == null -> stringResource(R.string.battery_value_dash)
+                    current.direction == CurrentDirection.INTO_BATTERY -> stringResource(R.string.battery_ma_into, current.milliAmperes)
+                    else -> stringResource(R.string.battery_ma_from, current.milliAmperes)
+                },
+                supporting = when {
+                    current == null && status.currentMicroAmperes == null -> unavailable()
+                    current == null -> stringResource(R.string.battery_current_unreliable)
+                    else -> listOfNotNull(
+                        stringResource(
+                            if (current.direction == CurrentDirection.INTO_BATTERY) R.string.battery_flow_charging else R.string.battery_flow_from_battery,
+                        ),
+                        power,
+                    ).joinToString(" · ")
+                },
+            )
+        }
+        MonitorItem.LEVEL -> Metric(
+            label = stringResource(R.string.battery_metric_level),
+            value = status.levelPercent?.let { stringResource(R.string.battery_percent_value, it) } ?: unavailable(),
+            supporting = temperatureText(status.temperatureCelsius, state.settings.temperatureUnit),
+        )
+        MonitorItem.STATE -> Metric(label = stringResource(R.string.battery_customize_item_state), value = stateLabel(status))
+        MonitorItem.TEMPERATURE -> Metric(
+            label = stringResource(R.string.battery_metric_temperature),
+            value = temperatureText(status.temperatureCelsius, state.settings.temperatureUnit),
+        )
+        MonitorItem.TIME_TO_FULL -> if (status.isCharging) {
+            Metric(
+                label = stringResource(R.string.battery_metric_time_to_full),
+                value = status.chargeTimeRemainingMs?.let { durationText(it) } ?: unavailable(),
+            )
+        } else {
+            null
+        }
+        MonitorItem.SCREEN_ON_TODAY -> Metric(
+            label = stringResource(R.string.battery_screen_on_today),
+            value = state.screenToday?.let { durationText(it.screenOnMs) } ?: notRecorded,
+            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) },
+        )
+        MonitorItem.SCREEN_OFF_TODAY -> Metric(
+            label = stringResource(R.string.battery_screen_off_today),
+            value = state.screenToday?.let { durationText(it.screenOffMs) } ?: notRecorded,
+            supporting = state.screenToday?.let { stringResource(R.string.battery_today_estimate) },
+        )
+        MonitorItem.SCREEN_ON -> Metric(
+            label = stringResource(R.string.battery_tile_screen_on_reset),
+            value = live?.let { durationText(it.screenOnMs) } ?: notRecorded,
+            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOnDropPercent) },
+        )
+        MonitorItem.SCREEN_OFF -> Metric(
+            label = stringResource(R.string.battery_tile_screen_off_reset),
+            value = live?.let { durationText(it.screenOffMs) } ?: notRecorded,
+            supporting = live?.let { stringResource(R.string.battery_percent_used, it.screenOffDropPercent) },
+        )
+        MonitorItem.ACTIVE_DRAIN -> {
+            val rate = live?.let { DrainMath.ratePerHour(it.screenOnDropPercent, it.screenOnMs) }
+            Metric(
+                label = stringResource(R.string.battery_active_drain),
+                value = if (live == null) notRecorded else rateShort(rate),
+                supporting = stringResource(R.string.battery_tile_drain_since_reset),
+            )
+        }
+        MonitorItem.IDLE_DRAIN -> {
+            val rate = live?.let { DrainMath.ratePerHour(it.screenOffDropPercent, it.screenOffMs) }
+            Metric(
+                label = stringResource(R.string.battery_idle_drain),
+                value = if (live == null) notRecorded else rateShort(rate),
+                supporting = stringResource(R.string.battery_tile_drain_since_reset),
+            )
+        }
+        MonitorItem.AWAKE, MonitorItem.DEEP_SLEEP -> {
+            val sleep = live?.sleep
+            val screenOffMs = live?.screenOffMs ?: 0L
+            // Hidden when a reading was inconsistent or exceeds the recorded screen-off time.
+            if (sleep != null && (sleep.invalid || sleep.totalMs > screenOffMs + SleepMath.TOLERANCE_MS)) return null
+            val label = stringResource(if (item == MonitorItem.AWAKE) R.string.battery_awake else R.string.battery_deep_sleep)
+            if (sleep == null || !SleepMath.isDisplayable(sleep, screenOffMs)) {
+                Metric(label, if (live == null) notRecorded else stringResource(R.string.battery_not_enough_data), stringResource(R.string.battery_sleep_screen_off_only))
+            } else {
+                val awake = item == MonitorItem.AWAKE
+                Metric(
+                    label = label,
+                    value = durationText(if (awake) sleep.awakeMs else sleep.deepSleepMs),
+                    supporting = stringResource(R.string.battery_sleep_share, (if (awake) sleep.awakePercent else sleep.deepSleepPercent) ?: 0),
+                )
+            }
+        }
+        MonitorItem.PROFILE -> null
     }
 }
 
@@ -378,7 +485,7 @@ private fun StatisticsCard(state: MonitorUiState, onEvent: (BatteryEvent) -> Uni
     val title = stringResource(R.string.battery_stats_title)
     val help = listOf(
         stringResource(R.string.battery_stats_note),
-        stringResource(R.string.battery_deep_sleep_unavailable),
+        stringResource(R.string.battery_deep_sleep_help),
     ).joinToString("\n\n")
     AbleCard(
         title = title,
@@ -506,19 +613,32 @@ private fun BaselineCard(baseline: IdleBaseline, onOpenDiagnostics: () -> Unit) 
 // Sessions timeline (MON-009, BAT-CHG-001, BAT-NOTE-001)
 
 @Composable
-private fun SessionsHeader(state: MonitorUiState, onEvent: (BatteryEvent) -> Unit) {
+private fun SessionsHeader(state: MonitorUiState) {
     Column(
         modifier = Modifier.padding(top = AbleSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs),
     ) {
         SectionHeader(stringResource(R.string.battery_sessions_header))
-        SupportingText(stringResource(R.string.battery_sessions_count, state.totalSessions))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs),
-        ) {
+        SupportingText(
+            if (state.totalSessions > RECENT_SESSIONS) {
+                stringResource(R.string.battery_sessions_recent, RECENT_SESSIONS, state.totalSessions)
+            } else {
+                stringResource(R.string.battery_sessions_count, state.totalSessions)
+            },
+        )
+    }
+}
+
+/** All / On battery / Charging filter for the session history. */
+@Composable
+internal fun SessionFilterChips(filter: SessionFilter, onEvent: (BatteryEvent) -> Unit, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs),
+    ) {
             SessionFilter.entries.forEach { option ->
-                val selected = state.filter == option
+                val selected = filter == option
                 AbleFilterChip(
                     selected = selected,
                     onClick = { onEvent(BatteryEvent.SetSessionFilter(option)) },
@@ -540,7 +660,6 @@ private fun SessionsHeader(state: MonitorUiState, onEvent: (BatteryEvent) -> Uni
                     },
                 )
             }
-        }
     }
 }
 
@@ -556,7 +675,7 @@ internal fun tagLabel(tag: SessionTag): String = stringResource(
 
 /** One timeline row: kind and time, a mini bar of the level range, levels, duration and rate. */
 @Composable
-private fun SessionRow(item: SessionItem, onClick: () -> Unit) {
+internal fun SessionRow(item: SessionItem, onClick: () -> Unit) {
     val session = item.session
     val shape = MaterialTheme.shapes.large
     val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(session.startTimeEpochMs))
@@ -640,7 +759,7 @@ private fun LevelRangeBar(start: Int, end: Int, charging: Boolean) {
 }
 
 @Composable
-private fun SessionDetailSheet(
+internal fun SessionDetailSheet(
     item: SessionItem,
     settings: MonitorSettingsUi,
     onDismiss: () -> Unit,
@@ -731,6 +850,16 @@ private fun sessionMetrics(item: SessionItem, settings: MonitorSettingsUi): List
                 ),
             )
         }
+        if (!session.isCharging && session.deepSleepDurationMs > 0 && session.screenOffDurationMs > 0) {
+            val percent = (session.deepSleepDurationMs * 100 / session.screenOffDurationMs).toInt().coerceIn(0, 100)
+            add(
+                Metric(
+                    stringResource(R.string.battery_deep_sleep),
+                    durationText(session.deepSleepDurationMs),
+                    stringResource(R.string.battery_sleep_share, percent),
+                ),
+            )
+        }
         session.avgCurrentMilliAmperes?.let { add(Metric(stringResource(R.string.battery_avg_current), stringResource(R.string.battery_ma_value, it.roundToInt()))) }
         session.avgVoltageMillivolts?.let { add(Metric(stringResource(R.string.battery_avg_voltage), stringResource(R.string.battery_mv_value, it.roundToInt()))) }
         session.avgPowerMilliWatts?.let { add(Metric(stringResource(R.string.battery_avg_power), stringResource(R.string.battery_w_estimate, BatteryFormat.decimal(it / 1000f, 2)))) }
@@ -793,7 +922,7 @@ private fun NoteEditorDialog(item: SessionItem, onEvent: (BatteryEvent) -> Unit)
 // Monitor settings: one collapsed group, each row summarising its current value.
 
 @Composable
-private fun MonitorSettingsSection(state: MonitorUiState, onEvent: (BatteryEvent) -> Unit) {
+private fun MonitorSettingsSection(state: MonitorUiState, onEvent: (BatteryEvent) -> Unit, onCustomize: () -> Unit) {
     val settings = state.settings
     Column(
         modifier = Modifier.padding(top = AbleSpacing.sm),
@@ -801,6 +930,17 @@ private fun MonitorSettingsSection(state: MonitorUiState, onEvent: (BatteryEvent
     ) {
         SectionHeader(stringResource(R.string.battery_settings_title))
         ListGroup {
+            item { shape ->
+                ActionRow(
+                    title = stringResource(R.string.battery_customize_title),
+                    supportingText = stringResource(
+                        if (settings.layoutCustomized) R.string.battery_customize_summary_custom else R.string.battery_customize_summary_default,
+                    ),
+                    icon = Icons.Rounded.DashboardCustomize,
+                    shape = shape,
+                    onClick = onCustomize,
+                )
+            }
             item { shape ->
                 ExpandableRow(
                     title = stringResource(R.string.battery_settings_notification),
@@ -852,10 +992,7 @@ private fun layoutNameRes(layout: MonitorNotificationLayout) =
     if (layout == MonitorNotificationLayout.COMPACT) R.string.battery_notif_layout_compact else R.string.battery_notif_layout_detailed
 
 @Composable
-private fun notificationSummary(settings: MonitorSettingsUi): String {
-    val layout = stringResource(layoutNameRes(settings.notificationLayout))
-    return if (settings.notificationShowPower) stringResource(R.string.battery_notif_summary_power, layout) else layout
-}
+private fun notificationSummary(settings: MonitorSettingsUi): String = stringResource(layoutNameRes(settings.notificationLayout))
 
 @Composable
 private fun resetSummary(settings: MonitorSettingsUi): String {
@@ -901,17 +1038,9 @@ private fun NotificationSettings(settings: MonitorSettingsUi, onEvent: (BatteryE
             )
         }
     }
-    ListGroup {
-        item { shape ->
-            SwitchRow(
-                title = stringResource(R.string.battery_notif_show_power),
-                supportingText = stringResource(R.string.battery_notif_show_power_body),
-                checked = settings.notificationShowPower,
-                onCheckedChange = { onEvent(BatteryEvent.SetNotificationShowPower(it)) },
-                shape = shape,
-            )
-        }
-    }
+    // Which readings the notification shows (formerly "Show current and power") is chosen in
+    // "Customize monitor", together with the live card.
+    SupportingText(stringResource(R.string.battery_notif_customize_hint))
 }
 
 @Composable

@@ -5,6 +5,8 @@ import com.dragolabs.able.core.database.entity.BatterySessionEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.dragolabs.able.feature.battery.domain.SleepMath
+import com.dragolabs.able.feature.battery.domain.SleepTotals
 import org.json.JSONObject
 
 /** Why the live statistics were last reset (MON-005). */
@@ -23,6 +25,8 @@ data class LiveStats(
     val screenOnDropPercent: Int = 0,
     val screenOffDropPercent: Int = 0,
     val chargedPercent: Int = 0,
+    /** Screen-off time on battery split into awake and deep sleep (see [SleepMath]). */
+    val sleep: SleepTotals = SleepTotals(),
 ) {
     fun toJson(): String = JSONObject()
         .put("since", sinceEpochMs)
@@ -32,6 +36,9 @@ data class LiveStats(
         .put("onDrop", screenOnDropPercent)
         .put("offDrop", screenOffDropPercent)
         .put("charged", chargedPercent)
+        .put("awake", sleep.awakeMs)
+        .put("deep", sleep.deepSleepMs)
+        .put("sleepInvalid", sleep.invalid)
         .toString()
 
     companion object {
@@ -45,6 +52,7 @@ data class LiveStats(
                 screenOnDropPercent = o.optInt("onDrop"),
                 screenOffDropPercent = o.optInt("offDrop"),
                 chargedPercent = o.optInt("charged"),
+                sleep = SleepTotals(o.optLong("awake"), o.optLong("deep"), o.optBoolean("sleepInvalid")),
             )
         }.getOrNull()
     }
@@ -74,6 +82,7 @@ data class SessionAccumulator(
     val powerSumMw: Double = 0.0,
     val powerCount: Int = 0,
     val thermalAlertSent: Boolean = false,
+    val sleep: SleepTotals = SleepTotals(),
 ) {
     val durationMs: Long get() = (lastUpdateEpochMs - startEpochMs).coerceAtLeast(0)
 
@@ -93,8 +102,9 @@ data class SessionAccumulator(
         avgPowerMilliWatts = if (powerCount > 0) (powerSumMw / powerCount).toFloat() else null,
         screenOnDurationMs = screenOnMs,
         screenOffDurationMs = screenOffMs,
-        // MON-003: no deep-sleep source is read; the UI labels it unavailable instead of deriving it.
-        deepSleepDurationMs = 0L,
+        // MON-003: deep sleep measured from the elapsed/uptime clocks while the screen was off on
+        // battery; 0 when it could not be measured reliably.
+        deepSleepDurationMs = if (!isCharging && SleepMath.isDisplayable(sleep, screenOffMs)) sleep.deepSleepMs else 0L,
         hasThermalAlert = (temperatureMax ?: 0f) >= thermalThresholdC,
         isPartial = partial,
         screenOnDropPercent = if (isCharging) null else screenOnDrop,
@@ -121,6 +131,9 @@ data class SessionAccumulator(
         .put("pSum", powerSumMw)
         .put("pCount", powerCount)
         .put("thermal", thermalAlertSent)
+        .put("awake", sleep.awakeMs)
+        .put("deep", sleep.deepSleepMs)
+        .put("sleepInvalid", sleep.invalid)
         .toString()
 
     companion object {
@@ -146,6 +159,7 @@ data class SessionAccumulator(
                 powerSumMw = o.optDouble("pSum", 0.0),
                 powerCount = o.optInt("pCount"),
                 thermalAlertSent = o.optBoolean("thermal"),
+                sleep = SleepTotals(o.optLong("awake"), o.optLong("deep"), o.optBoolean("sleepInvalid")),
             )
         }.getOrNull()
     }

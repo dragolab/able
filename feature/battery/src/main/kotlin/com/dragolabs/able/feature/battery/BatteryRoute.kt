@@ -19,6 +19,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +33,7 @@ import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import com.dragolabs.able.feature.battery.editor.EditorResult
 import com.dragolabs.able.feature.battery.editor.ProfileEditorRoute
 import com.dragolabs.able.feature.battery.ui.BatteryScreen
+import com.dragolabs.able.feature.battery.ui.SessionHistoryScreen
 import java.util.UUID
 
 /**
@@ -55,9 +58,14 @@ fun BatteryRoute(
     var editorToken by rememberSaveable { mutableStateOf<String?>(null) }
     var editorProfileId by rememberSaveable { mutableStateOf<String?>(null) }
     var scrollToTop by rememberSaveable { mutableIntStateOf(0) }
+    // Full session history: an in-destination sub-screen with its own back handling.
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    val tabsStateHolder = rememberSaveableStateHolder()
 
     OnTopLevelReselect("battery") {
-        if (editorToken != null) {
+        if (showHistory) {
+            showHistory = false
+        } else if (editorToken != null) {
             // Closing the editor recreates the tabs at the first page.
             editorToken = null
             tab = BatteryTab.OVERVIEW
@@ -112,16 +120,7 @@ fun BatteryRoute(
         return
     }
 
-    BatteryScreen(
-        state = state,
-        monitor = monitor,
-        selectedTab = tab,
-        onSelectTab = { tab = it },
-        scrollToTopRequests = scrollToTop,
-        onOpenSettings = onOpenSettings,
-        snackbarHostState = snackbarHostState,
-        modifier = modifier,
-        onEvent = { event ->
+    val onEvent: (BatteryEvent) -> Unit = { event ->
             when (event) {
                 is BatteryEvent.SetProfileEnabled -> viewModel.setProfileEnabled(event.profileId, event.enabled)
                 is BatteryEvent.SetManualActive -> viewModel.setManualActive(event.profileId, event.active)
@@ -175,9 +174,37 @@ fun BatteryRoute(
 
                 is BatteryEvent.ToggleReviewed -> viewModel.toggleReviewed(event.item)
                 BatteryEvent.RefreshUsage -> viewModel.refreshUsage()
+                BatteryEvent.OpenSessionHistory -> showHistory = true
+                is BatteryEvent.SetMonitorLayout -> monitorViewModel.setMonitorLayout(event.layout)
             }
-        },
-    )
+        }
+
+    if (showHistory) {
+        BackHandler { showHistory = false }
+        SessionHistoryScreen(
+            state = monitor,
+            onEvent = onEvent,
+            onBack = { showHistory = false },
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+        )
+        return
+    }
+
+    // Keeps the tabs' saved scroll positions while the history sub-screen replaces them.
+    tabsStateHolder.SaveableStateProvider("battery-tabs") {
+        BatteryScreen(
+            state = state,
+            monitor = monitor,
+            selectedTab = tab,
+            onSelectTab = { tab = it },
+            scrollToTopRequests = scrollToTop,
+            onOpenSettings = onOpenSettings,
+            snackbarHostState = snackbarHostState,
+            modifier = modifier,
+            onEvent = onEvent,
+        )
+    }
 }
 
 private fun EditorResult.messageOrNull(): BatteryMessage? = when (this) {

@@ -19,12 +19,14 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
@@ -179,12 +181,32 @@ internal fun SectionTitle(text: String, helpText: String? = null, modifier: Modi
     }
 }
 
+/**
+ * Secondary text that stays readable on any card style. On plain surfaces it uses
+ * `onSurfaceVariant`; on Hero/Tonal containers (where `onSurfaceVariant` fell to ~2:1 in dark
+ * theme) it derives from the container's content colour at reduced emphasis instead.
+ */
 @Composable
 internal fun SupportingText(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         modifier = modifier,
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = supportingTextColor(),
     )
 }
+
+/** See [SupportingText]: reduced-emphasis variant of the current content colour. */
+@Composable
+internal fun supportingTextColor(): Color {
+    val content = LocalContentColor.current
+    val scheme = MaterialTheme.colorScheme
+    return if (content == scheme.onSurface || content == Color.Unspecified) {
+        scheme.onSurfaceVariant
+    } else {
+        content.copy(alpha = content.alpha * SUPPORTING_ALPHA)
+    }
+}
+
+/** Same emphasis as card subtitles on Hero/Tonal cards (`AbleCard`). */
+private const val SUPPORTING_ALPHA = 0.8f

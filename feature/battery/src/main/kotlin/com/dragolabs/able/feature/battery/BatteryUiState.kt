@@ -17,6 +17,7 @@ import com.dragolabs.able.feature.battery.domain.IdleBaseline
 import com.dragolabs.able.feature.battery.domain.ScreenTimeToday
 import com.dragolabs.able.feature.battery.domain.SessionRates
 import com.dragolabs.able.feature.battery.monitor.LiveStats
+import com.dragolabs.able.feature.battery.monitor.MonitorLayout
 import com.dragolabs.able.feature.battery.monitor.SessionAccumulator
 
 enum class BatteryTab { OVERVIEW, MONITOR, HEALTH, DIAGNOSTICS }
@@ -138,6 +139,10 @@ data class MonitorSettingsUi(
     val baselineAlertEnabled: Boolean = false,
     val baselineOfferDismissed: Boolean = false,
     val baselineMinDifference: Float = 0.5f,
+    /** Readings on the live card and in the notification, in the user's order. */
+    val layout: MonitorLayout = MonitorLayout.defaults(),
+    /** False while the defaults apply (the user never customised the monitor). */
+    val layoutCustomized: Boolean = false,
 )
 
 data class MonitorUiState(
@@ -150,7 +155,10 @@ data class MonitorUiState(
     val currentSession: SessionAccumulator? = null,
     val settings: MonitorSettingsUi = MonitorSettingsUi(),
     val baseline: IdleBaseline = IdleBaseline.Empty,
+    /** Sessions matching [filter], newest first (history screen). */
     val sessions: List<SessionItem> = emptyList(),
+    /** All sessions, newest first, regardless of [filter] (Monitor tab preview, detail lookup). */
+    val allSessions: List<SessionItem> = emptyList(),
     val totalSessions: Int = 0,
     /** Screen time recorded by the monitor since local midnight; null when nothing was recorded. */
     val screenToday: ScreenTimeToday? = null,
@@ -201,6 +209,10 @@ sealed interface BatteryEvent {
     data class SetBaselineMinDifference(val percentPerHour: Float) : BatteryEvent
     data object DismissBaselineOffer : BatteryEvent
     data class SetSessionFilter(val filter: SessionFilter) : BatteryEvent
+    data object OpenSessionHistory : BatteryEvent
+
+    /** Saves the monitor layout; null restores the defaults. */
+    data class SetMonitorLayout(val layout: MonitorLayout?) : BatteryEvent
     data class EditSession(val sessionId: Long) : BatteryEvent
     data object DismissNoteEditor : BatteryEvent
     data class SaveNote(val sessionId: Long, val text: String, val tags: Set<SessionTag>) : BatteryEvent

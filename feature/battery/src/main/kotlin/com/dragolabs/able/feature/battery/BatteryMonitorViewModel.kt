@@ -12,6 +12,8 @@ import com.dragolabs.able.feature.battery.data.SessionTag
 import com.dragolabs.able.feature.battery.domain.IdleBaselineCalculator
 import com.dragolabs.able.feature.battery.domain.rates
 import com.dragolabs.able.feature.battery.monitor.BatteryMonitorController
+import com.dragolabs.able.feature.battery.monitor.MonitorLayout
+import com.dragolabs.able.feature.battery.monitor.MonitorLayoutStore
 import com.dragolabs.able.feature.battery.monitor.MonitorStateStore
 import com.dragolabs.able.feature.battery.monitor.ResetReason
 import com.dragolabs.able.feature.battery.monitor.SessionAccumulator
@@ -35,6 +37,7 @@ class BatteryMonitorViewModel(
     private val history: BatteryHistoryRepository,
     private val controller: BatteryMonitorController,
     private val store: MonitorStateStore,
+    private val layoutStore: MonitorLayoutStore,
 ) : ViewModel() {
 
     private data class LocalState(
@@ -54,13 +57,15 @@ class BatteryMonitorViewModel(
         items to IdleBaselineCalculator.calculate(sessions, System.currentTimeMillis())
     }
 
+    private val prefsAndLayout = combine(preferences.userPreferencesFlow, layoutStore.encoded) { prefs, encoded -> prefs to encoded }
+
     private val base = combine(
         controller.running,
         store.state,
-        preferences.userPreferencesFlow,
+        prefsAndLayout,
         battery.status,
         sessionItems,
-    ) { running, stored, prefs, status, (items, baseline) ->
+    ) { running, stored, (prefs, encodedLayout), status, (items, baseline) ->
         MonitorUiState(
             loading = false,
             running = running,
@@ -82,9 +87,12 @@ class BatteryMonitorViewModel(
                 baselineAlertEnabled = prefs.baselineAlertEnabled,
                 baselineOfferDismissed = prefs.baselineAlertOfferDismissed,
                 baselineMinDifference = prefs.baselineAlertMinDifferencePercentPerHour,
+                layout = MonitorLayoutStore.resolve(encodedLayout, prefs.monitorNotificationShowPower),
+                layoutCustomized = encodedLayout != null,
             ),
             baseline = baseline,
             sessions = items,
+            allSessions = items,
             totalSessions = items.size,
             screenToday = screenTimeToday(items, if (running) stored.session else null),
             latestCharging = items.filter { it.session.isCharging }.maxByOrNull { it.session.endTimeEpochMs },
@@ -100,7 +108,7 @@ class BatteryMonitorViewModel(
         state.copy(
             sessions = filtered,
             filter = l.filter,
-            editingSession = l.editingSessionId?.let { id -> state.sessions.firstOrNull { it.session.id == id } },
+            editingSession = l.editingSessionId?.let { id -> state.allSessions.firstOrNull { it.session.id == id } },
             confirmDeleteHistory = l.confirmDelete,
             message = l.message,
         )
@@ -202,6 +210,8 @@ class BatteryMonitorViewModel(
 
     fun dismissBaselineOffer() = viewModelScope.launch { preferences.dismissBaselineAlertOffer() }
 
+    fun setMonitorLayout(layout: MonitorLayout?) = layoutStore.save(layout)
+
     fun setFilter(filter: SessionFilter) {
         local.value = local.value.copy(filter = filter)
     }
@@ -241,6 +251,7 @@ class BatteryMonitorViewModel(
                 history = BatteryHistoryRepository(container.database.batteryDao(), container.preferences),
                 controller = BatteryMonitorController(container.appContext),
                 store = MonitorStateStore.get(container.appContext),
+                layoutStore = MonitorLayoutStore.get(container.appContext),
             )
         }
     }
