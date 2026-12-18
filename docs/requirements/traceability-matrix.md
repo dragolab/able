@@ -53,6 +53,10 @@ This matrix connects functional requirements (FR) to use cases (UC), stories (US
 | CUST-001, CUST-002 | UC-29 | US-CUST-01 | T-CUST-01, T-BRAND-01 |
 | CFG-001–CFG-003 (revised 2026-11-23: profile section, optional battery history, schema 2, ADR-046) | UC-14 | US-CFG-01, US-CFG-03 | T-EXPORT-01, T-EXPORT-02 |
 | CFG-004–CFG-007 (CFG-004 battery-history validation and dedup revised 2026-11-23) | UC-15 | US-CFG-02, US-CFG-03 | T-IMPORT-01, T-IMPORT-02, T-IMPORT-03, T-IMPORT-04 |
+| OBD-013, UX-007, STO-004 (added 2026-12-18, v0.27) | UC-54 | US-UI-04 | T-UI-011-01 |
+| HOME-004, HOME-005 (added 2026-12-18, v0.27) | UC-55 | US-HOME-02 | T-HOME-04 |
+| MON-010, MON-011 (added 2026-12-18, v0.27) | UC-56 | US-MON-04 | T-MON-10 |
+| UPD-003, UPD-004 (added 2026-12-18, v0.27) | UC-57 | US-UPD-02 | T-UPD-03 |
 
 ## Non-functional traceability
 

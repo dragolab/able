@@ -763,3 +763,46 @@ Use case IDs are stable. Android, the launcher, and Shizuku are external actors:
 
 **Alternatives:** Installed version is current → "Able is up to date" with the newest GitHub version. Offline, timeout, rate limit (403/429), other HTTP error, or unreadable response → specific message and "Try again"; nothing is stored except the last successful check. Newest release has no APK → message and "Open on GitHub". Download cancelled, incomplete, or not an Able APK → file deleted, nothing installed. User cancels the Android dialog → "Installation cancelled". Different signature or older build (`STATUS_FAILURE_CONFLICT` / `STATUS_FAILURE_INCOMPATIBLE`) → Able explains that the APK is signed with a different key and that a backup, uninstall, and reinstall are needed. Automatic check turned off → no network request at app start.  
 **Postconditions:** Only GitHub was contacted and no user data was sent; the installed app changes only after the Android confirmation; downloaded APKs are deleted after the result.
+
+## UC-54 — Browse long tool screens without losing my place
+
+**Primary actor:** End user. Related: OBD-013, STO-004, UX-007 (added 2026-12-18).
+
+1. User scrolls Car diagnostics, opens a sub-screen (e.g. Recordings) and goes back; Able shows the same scroll position, with a transition.
+2. User opens Storage → file review, picks a Type and a Sort order from menus and sets Size/Age/Location in the Filters sheet; active filters appear as removable chips; the first 50 files show, then "Show more".
+
+**Alternatives:** Reduced motion → no transition. No files match → empty state with "Clear filters".
+**Postconditions:** No file is changed by filtering.
+
+## UC-55 — Arrange Home and its quick actions
+
+**Primary actor:** End user. Related: HOME-004, HOME-005 (added 2026-12-18).
+
+1. User opens Customize Home and drags a card by its handle to a new place.
+2. In Quick actions, user adds tools (up to 8), removes some and drags them into order.
+3. Home shows the new order and quick actions immediately and after restart.
+
+**Alternatives:** TalkBack user moves items with the "Move up/down" actions. Eighth tool added → "Add tool" disabled with the limit explained.
+**Postconditions:** The layout is saved locally and included in the Home layout backup section.
+
+## UC-56 — Read and customise the battery monitor
+
+**Primary actor:** End user. Related: MON-003 rev., MON-010, MON-011 (added 2026-12-18).
+
+1. User opens Battery → Monitor; the live card shows the chosen tiles, including active and idle drain.
+2. User opens "Customize monitor", chooses and orders tiles and notification lines.
+3. User taps "Show all sessions" to open the History screen with filters.
+
+**Alternatives:** Too little data → drain shows "Not enough data yet". Device reports implausible awake/deep-sleep values → those readings are hidden.
+**Postconditions:** Preferences saved locally; no data leaves the device.
+
+## UC-57 — Get told about a new Able version
+
+**Primary actor:** End user; WorkManager; GitHub Releases. Related: UPD-003, UPD-004 (added 2026-12-18).
+
+1. User turns on "Notify me about updates"; Android asks for notification permission if not granted.
+2. Once a day, with network, Able checks GitHub; a new version posts one notification.
+3. User taps it and lands in Settings → Updates; or opens Able and sees the update card at the top of Home with "Update" and "Later".
+
+**Alternatives:** Permission denied → the option stays off with an explanation. Offline or rate-limited → retry next day, no notification. "Later" → card hidden until a newer version.
+**Postconditions:** Only GitHub contacted; nothing installed without the Android confirmation (UC-53).

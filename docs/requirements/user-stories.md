@@ -737,3 +737,45 @@ As a user, I want to validate and preview a backup before applying it, so that I
 - Given apps/activities are missing on this device, when import completes, then Able marks those items unresolved and does not install or disable anything.
 
 **Links:** UC-15; CFG-004–CFG-007.
+
+### US-UI-04 — Long tool screens stay usable (added 2026-12-18)
+
+As a user, I want screens to remember where I was and filters to stay compact, so that I don't have to scroll through everything again.
+
+- Given I scrolled Car diagnostics and opened a sub-screen, when I go back, then I see the same position.
+- Given I open Storage file review, when the page loads, then the first files are visible below one row of filter controls.
+- Given dark theme or a large font, when I read a tinted card or a Screen lock option, then all text is readable and no word is broken.
+- Unsupported/error states: no matching files → "Clear filters"; reduced motion → no transitions.
+
+**Links:** UC-54; OBD-013, STO-004, UX-007.
+
+### US-HOME-02 — Arrange Home my way (added 2026-12-18)
+
+As a user, I want to drag Home cards and pick my quick actions, so that the tools I use are one tap away.
+
+- Given Customize Home is open, when I long-press a handle and drag, then the card moves and the order is saved.
+- Given I add, remove or reorder quick actions, when I close the sheet, then Home shows them, with "All tools" last.
+- Unsupported/error states: more than 8 tools → limit explained; a restored backup with unknown tools → those are skipped.
+
+**Links:** UC-55; HOME-004, HOME-005.
+
+### US-MON-04 — See drain at a glance and keep history tidy (added 2026-12-18)
+
+As a user, I want active and idle drain on the monitor and a short history, so that I can judge battery use quickly.
+
+- Given the monitor runs, when I open Monitor, then I see active and idle drain in %/h, labelled as estimates.
+- Given I customise the monitor, when I hide a reading, then it disappears from the card (and from the notification if I chose so).
+- Given many sessions, when I open Monitor, then only the latest 3 show and "Show all sessions" opens History.
+- Unsupported/error states: not enough data → "Not enough data yet"; awake/deep-sleep unavailable → hidden.
+
+**Links:** UC-56; MON-003, MON-010, MON-011.
+
+### US-UPD-02 — Be notified about updates (added 2026-12-18)
+
+As a user, I want a notification when a new version is out, so that I don't have to check manually.
+
+- Given I turned on update notifications, when a new version is released, then I get one notification within a day.
+- Given I open Able when an update exists, then a card at the top of Home offers "Update" and "Later".
+- Unsupported/error states: notifications denied → no prompt again unless I turn the option on; offline → no notification.
+
+**Links:** UC-57; UPD-003, UPD-004.
