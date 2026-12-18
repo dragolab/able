@@ -93,14 +93,14 @@
 Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Accessibility service · 🌐 uses the internet. Everything else works out of the box. Able never needs root, and asks for each access only when you open the feature that uses it.
 
 ### Home
-- Modular dashboard: show, hide and reorder cards.
-- Battery and active profile, quick actions (Torch, Screen lock, Save position, Storage, System toggles, All tools).
+- Modular dashboard: show, hide and drag cards into any order; an update card appears when a new version is out.
+- Battery and active profile, and up to 8 quick actions you choose.
 - Access status (Shizuku, Accessibility, Usage access, Notifications), storage, favourite shortcuts, sensors and saved position.
 - Recent actions with their real outcome: applied, not confirmed, skipped or failed.
 
 ### Battery
 - **Status:** level, temperature, voltage, current with direction, power, time to full, Android health.
-- **Monitor:** optional live notification, charging speed, screen-on/screen-off drain, your usual idle range with alerts, charging diary with temperature, current and power, notes and tags per session.
+- **Monitor:** optional live notification and card you can customise (current, active and idle drain, screen-on/off time with % used, awake and deep-sleep time…), charging speed, your usual idle range with alerts, a history screen and charging diary with temperature, current and power, notes and tags per session.
 - **Health:** charge cycles, capacity versus design capacity, manufacture and first-use dates and charging policy (🔧 for kernel values).
 - **Checks:** anomaly checklist (drain, signal, hotspot, screen time, background apps) and 24-hour battery use by app.
 - **Profiles (preview):** built-in and custom profiles with level, schedule, screen-off and charging triggers and per-app rules. In this version profiles only show what would apply; they don't change any app yet.
@@ -136,7 +136,7 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
   - Not included: coding, adaptations, DPF regeneration, service resets, actuator tests and ECU programming.
 
 **Files and apps**
-- **Storage:** used and free space by category, largest apps, review and delete large or old files, clear Able's cache, and with 🔧 clear app caches with the freed space measured.
+- **Storage:** used and free space by category, largest apps, review and delete large or old files with compact filters, clear Able's cache, and with 🔧 clear app caches with the freed space measured.
 - **RAM and processes:** memory, swap and low-memory threshold, and with 🔧 running apps and stopping them.
 - **Shortcut Maker:** home-screen shortcuts to apps, app screens, Android settings, files, folders, websites and Able tools, with custom icons, shapes and colours, favourites and collections.
 - **Activity Launcher:** every exported screen of every app, to open directly or pin as a shortcut.
@@ -145,7 +145,7 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 **Measure and location**
 - **GPS coordinates:** one-shot position, saved points with tags and notes, copy as decimal or DMS, share or open in a map app.
 - **Fake GPS:** simulate a location on a map as a fixed point, with a joystick or along a route at walking, cycling or driving speed.
-- **Drinking fountains** 🌐: nearest fountains on an OpenStreetMap map with bottle-refill and wheelchair filters, and an offline map of Italy (1.1 MB, refreshed weekly).
+- **Drinking fountains** 🌐: nearest fountains on an OpenStreetMap map, and an offline map of Italy (1.1 MB, refreshed weekly).
 - **Spirit level**, **Screen ruler** (cm or inch, calibrated against a bank card) and **Compass** (magnetic or true north).
 
 ### Everywhere
@@ -154,7 +154,7 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 - **Search** across about 90 tools and settings, in English and Italian.
 - **Settings:** light, dark or system theme, wallpaper colours, haptic strength, English or Italian, a permissions checklist with a Shizuku setup guide.
 - **Backup:** export and import a local `.ablebackup` file (profiles, Home layout, GPS points, DNS profiles, shortcuts), with preview, merge or replace, and undo.
-- **Updates** 🌐 from GitHub inside the app, with the download checked before install.
+- **Updates** 🌐 from GitHub inside the app, with an optional daily notification and the download checked before install.
 - **Privacy:** no account, no analytics; crash reports are off by default and only sent if you choose to email them.
 - Phone, tablet and Android TV layouts. Android 13 or newer.
 
