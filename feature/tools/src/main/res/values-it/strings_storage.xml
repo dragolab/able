@@ -133,4 +133,20 @@
     <string name="storage_selected_apps_cache">%1$s di cache</string>
     <string name="storage_clear_cache_action">Svuota cache</string>
     <string name="storage_clear_progress">Pulizia %1$d di %2$d…</string>
+
+    <!-- Filtri file compatti (0.11) -->
+    <string name="storage_type_chip_many">%1$d tipi</string>
+    <string name="storage_sort_chip">Ordina: %1$s</string>
+    <string name="storage_filters_chip">Filtri</string>
+    <plurals name="storage_filters_active_cd">
+        <item quantity="one">Filtri, %1$d attivo</item>
+        <item quantity="other">Filtri, %1$d attivi</item>
+    </plurals>
+    <string name="storage_filters_sheet_title">Filtri dei file</string>
+    <string name="storage_filters_clear">Rimuovi filtri</string>
+    <string name="storage_filters_done">Fatto</string>
+    <string name="storage_filter_remove_cd">Rimuovi filtro: %1$s</string>
+    <string name="storage_age_chip_year">Più vecchi di 1 anno</string>
+    <string name="storage_show_more">Mostra altri</string>
+    <string name="storage_showing">Mostrati %1$d di %2$d file</string>
 </resources>

@@ -58,9 +58,15 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalFloatingToolbar
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -192,10 +198,13 @@ internal fun FakeGpsScreen(
         },
         sheetContent = { ControlsSheet(state, events, bottomInset) },
     ) { padding ->
+        val topPadding = padding.calculateTopPadding()
+        var mapAreaHeight by remember { mutableIntStateOf(0) }
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(top = padding.calculateTopPadding()),
+                .padding(top = topPadding)
+                .onSizeChanged { mapAreaHeight = it.height },
         ) {
             val mapDescription = state.config.target?.let { stringResource(R.string.fakegps_map_cd_position, it.format()) }
                 ?: stringResource(R.string.fakegps_map_cd_empty)
@@ -264,8 +273,29 @@ internal fun FakeGpsScreen(
                     onNudge = events.onNudge,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = AbleSpacing.lg, bottom = SheetPeekHeight + AbleSpacing.lg),
+                        .padding(start = AbleSpacing.lg)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                // Keep the joystick just above the sheet's real top edge (peek plus
+                                // bottom bar inset, or wherever the user dragged it), never off the map.
+                                val gap = AbleSpacing.lg.roundToPx()
+                                val sheetTop = runCatching { sheetState.bottomSheetState.requireOffset() }.getOrNull()
+                                val covered = if (sheetTop != null) {
+                                    (topPadding.roundToPx() + mapAreaHeight - sheetTop.roundToInt()).coerceAtLeast(0)
+                                } else {
+                                    (SheetPeekHeight + bottomInset).roundToPx()
+                                }
+                                val maxLift = (mapAreaHeight - placeable.height - gap).coerceAtLeast(0)
+                                placeable.place(0, -(covered + gap).coerceAtMost(maxLift))
+                            }
+                        },
                 )
+            }
+            // Starting the joystick collapses the sheet to its peek so the stick and the map are visible.
+            val joystickActive = state.config.mode == FakeMode.JOYSTICK && running
+            LaunchedEffect(joystickActive) {
+                if (joystickActive) sheetState.bottomSheetState.partialExpand()
             }
         }
     }

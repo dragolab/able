@@ -11,10 +11,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -31,8 +33,6 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -421,43 +422,43 @@ private fun PlacesCard(state: ScreenLockUiState, actions: ScreenLockActions) {
                 )
             }
             item { shape ->
-                ListItem(
-                    modifier = Modifier.fillMaxWidth().clip(shape),
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    leadingContent = { Icon(Icons.Rounded.Widgets, contentDescription = null) },
-                    headlineContent = { Text(stringResource(R.string.lock_option_home_title)) },
-                    supportingContent = {
-                        Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
-                            Text(
-                                if (state.widgetCount > 0) {
-                                    pluralStringResource(R.plurals.lock_home_count, state.widgetCount, state.widgetCount)
-                                } else {
-                                    stringResource(R.string.lock_home_none)
-                                },
-                            )
-                            if (state.canPinWidget) {
-                                OutlinedButton(onClick = { haptics.click(); actions.onAddWidget() }, modifier = Modifier.focusRing()) {
-                                    Icon(Icons.Rounded.Home, contentDescription = null)
-                                    Text(stringResource(R.string.lock_home_add), modifier = Modifier.padding(start = AbleSpacing.sm))
-                                }
-                            } else {
-                                Text(stringResource(R.string.lock_home_manual), style = MaterialTheme.typography.bodySmall)
-                            }
+                LockOptionRow(
+                    title = stringResource(R.string.lock_option_home_title),
+                    icon = Icons.Rounded.Widgets,
+                    shape = shape,
+                    recommended = true,
+                    helpTitle = stringResource(R.string.lock_help_home_title),
+                    helpText = stringResource(R.string.lock_help_home_text),
+                ) {
+                    OptionStatusLine(
+                        text = if (state.widgetCount > 0) {
+                            pluralStringResource(R.plurals.lock_home_count, state.widgetCount, state.widgetCount)
+                        } else {
+                            stringResource(R.string.lock_home_none)
+                        },
+                        level = if (state.widgetCount > 0) StatusLevel.SUCCESS else null,
+                    )
+                    if (state.canPinWidget) {
+                        OutlinedButton(
+                            onClick = { haptics.click(); actions.onAddWidget() },
+                            modifier = Modifier.fillMaxWidth().focusRing(),
+                        ) {
+                            Icon(Icons.Rounded.Home, contentDescription = null)
+                            Text(stringResource(R.string.lock_home_add), modifier = Modifier.padding(start = AbleSpacing.sm))
                         }
-                    },
-                    trailingContent = {
-                        HelpButton(
-                            title = stringResource(R.string.lock_help_home_title),
-                            text = stringResource(R.string.lock_help_home_text),
+                    } else {
+                        Text(
+                            stringResource(R.string.lock_home_manual),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    },
-                )
+                    }
+                }
             }
             item { shape ->
                 GestureToggleRow(
                     title = stringResource(R.string.lock_option_home_tap_title),
-                    summary = stringResource(R.string.lock_option_home_tap_summary) + "\n" + homeStatusText(state.config) +
-                        homeAttemptText(state.config)?.let { "\n" + it }.orEmpty(),
+                    summary = stringResource(R.string.lock_option_home_tap_summary),
                     icon = Icons.Rounded.Home,
                     checked = state.config.homeEnabled,
                     enabled = state.serviceEnabled,
@@ -465,7 +466,10 @@ private fun PlacesCard(state: ScreenLockUiState, actions: ScreenLockActions) {
                     helpTitle = stringResource(R.string.lock_help_home_tap_title),
                     helpText = stringResource(R.string.lock_help_home_tap_text),
                     shape = shape,
-                )
+                ) {
+                    OptionStatusLine(homeStatusText(state.config), homeStatusLevel(state.config))
+                    homeAttemptText(state.config)?.let { OptionStatusLine(it, level = null) }
+                }
             }
             if (state.config.homeEnabled) {
                 item { shape ->
@@ -532,6 +536,13 @@ private fun homeStatusText(config: LockGestureConfig): String {
             else -> R.string.lock_home_tap_status_unknown
         },
     )
+}
+
+private fun homeStatusLevel(config: LockGestureConfig): StatusLevel? = when {
+    !config.homeEnabled -> null
+    config.homeStatus == HomeDoubleTapStatus.WATCHING -> StatusLevel.SUCCESS
+    config.homeStatus == HomeDoubleTapStatus.NO_LAUNCHER || config.homeStatus == HomeDoubleTapStatus.FAILED -> StatusLevel.WARNING
+    else -> null
 }
 
 /** Why the last home double tap did (not) lock, so the user can adjust the time or the spot. */
@@ -656,7 +667,7 @@ private fun PracticeArea(timeoutMs: Int) {
     }
 }
 
-/** Switch row with a "?" help button; the whole row toggles for TalkBack and D-pad. */
+/** Switch option row (see [LockOptionRow]); the whole row toggles for TalkBack and D-pad. */
 @Composable
 private fun GestureToggleRow(
     title: String,
@@ -668,28 +679,129 @@ private fun GestureToggleRow(
     shape: Shape,
     helpTitle: String? = null,
     helpText: String? = null,
+    extra: @Composable ColumnScope.() -> Unit = {},
+) {
+    LockOptionRow(
+        title = title,
+        icon = icon,
+        shape = shape,
+        summary = summary,
+        helpTitle = helpTitle,
+        helpText = helpText,
+        toggle = OptionToggle(checked, enabled, onCheckedChange),
+        extra = extra,
+    )
+}
+
+private class OptionToggle(val checked: Boolean, val enabled: Boolean, val onCheckedChange: (Boolean) -> Unit)
+
+/**
+ * Option row of the Screen lock tool (0.11): leading icon; title with its "?" help button right
+ * after the text; the switch alone at the end; summary, status lines and actions below at the
+ * full width of the text column, so nothing is squeezed between the trailing controls (also at
+ * large font scales). "Recommended" is a small pill, not part of the title.
+ */
+@Composable
+private fun LockOptionRow(
+    title: String,
+    icon: ImageVector,
+    shape: Shape,
+    summary: String? = null,
+    recommended: Boolean = false,
+    helpTitle: String? = null,
+    helpText: String? = null,
+    toggle: OptionToggle? = null,
+    extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val haptics = rememberAbleHaptics()
-    ListItem(
+    val interaction = if (toggle != null) {
+        Modifier
+            .toggleable(value = toggle.checked, enabled = toggle.enabled, role = Role.Switch) {
+                haptics.toggle(it)
+                toggle.onCheckedChange(it)
+            }
+            .focusRing(shape)
+    } else {
+        Modifier
+    }
+    val contentAlpha = if (toggle == null || toggle.enabled) 1f else DisabledAlpha
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
-                haptics.toggle(it)
-                onCheckedChange(it)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .then(interaction)
+            .padding(start = AbleSpacing.lg, end = AbleSpacing.md, top = AbleSpacing.sm, bottom = AbleSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp).size(24.dp).alpha(contentAlpha),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f, fill = false).alpha(contentAlpha),
+                    )
+                    if (helpTitle != null && helpText != null) HelpButton(title = helpTitle, text = helpText)
+                }
+                if (toggle != null) {
+                    Switch(
+                        checked = toggle.checked,
+                        onCheckedChange = null,
+                        enabled = toggle.enabled,
+                        modifier = Modifier.padding(start = AbleSpacing.sm),
+                    )
+                }
             }
-            .focusRing(shape),
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(title) },
-        supportingContent = { Text(summary) },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (helpTitle != null && helpText != null) HelpButton(title = helpTitle, text = helpText)
-                Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+            if (recommended) StatusPill(stringResource(R.string.lock_recommended), StatusLevel.SUCCESS)
+            if (summary != null) {
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.alpha(contentAlpha),
+                )
             }
-        },
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+                modifier = Modifier.padding(top = AbleSpacing.xs),
+                content = extra,
+            )
+        }
+    }
+}
+
+/** Short status line under an option: a tinted dot-less chip with one sentence. */
+@Composable
+private fun OptionStatusLine(text: String, level: StatusLevel?) {
+    val container = when (level) {
+        StatusLevel.SUCCESS -> MaterialTheme.colorScheme.secondaryContainer
+        StatusLevel.WARNING, StatusLevel.CRITICAL -> MaterialTheme.colorScheme.errorContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val content = when (level) {
+        StatusLevel.SUCCESS -> MaterialTheme.colorScheme.onSecondaryContainer
+        StatusLevel.WARNING, StatusLevel.CRITICAL -> MaterialTheme.colorScheme.onErrorContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = content,
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(container)
+            .padding(horizontal = AbleSpacing.sm, vertical = AbleSpacing.xs),
     )
 }
+
+private const val DisabledAlpha = 0.38f
 
 private const val TIMEOUT_STEP = 50

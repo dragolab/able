@@ -98,8 +98,6 @@ fun FountainsRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
             },
             onRefresh = viewModel::refresh,
-            onBottleOnly = viewModel::setBottleOnly,
-            onWheelchairOnly = viewModel::setWheelchairOnly,
             onDownloadDataset = viewModel::downloadDataset,
             onDismissDataset = viewModel::dismissOffer,
             onOfferDataset = viewModel::offerDataset,

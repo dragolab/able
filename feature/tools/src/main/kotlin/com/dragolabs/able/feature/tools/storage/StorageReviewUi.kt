@@ -6,6 +6,37 @@ import android.net.Uri
 import android.util.LruCache
 import android.util.Size
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import com.dragolabs.able.core.designsystem.component.AbleHaptic
+import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,11 +94,11 @@ import java.text.DateFormat
 import java.util.Date
 import com.dragolabs.able.core.designsystem.R as DsR
 
-/** One labelled group of filter chips. */
+/** One labelled group of filter chips (inside the filters sheet). */
 @Composable
 private fun FilterGroup(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -75,88 +106,70 @@ private fun FilterGroup(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Type, size, age, location and sort filters of the review list (STO-001). */
+/** True when the location filter applies (media library only; a picked folder is a location). */
+private fun StorageUiState.locationFilterable(): Boolean = source == StorageSource.MediaLibrary
+
+/** Filters kept in the sheet that currently narrow the list (size, age, location). */
+private fun StorageUiState.sheetFilterCount(): Int =
+    (if (filters.size != SizeThreshold.ANY) 1 else 0) +
+        (if (filters.age != AgeThreshold.ANY) 1 else 0) +
+        (if (locationFilterable() && filters.location != FileLocation.ALL) 1 else 0)
+
+@Composable
+private fun sizeLabel(filters: FileFilters): String = when (filters.size) {
+    SizeThreshold.ANY -> stringResource(R.string.storage_size_any)
+    else -> stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(filters.minSizeBytes))
+}
+
+@Composable
+private fun ageLabel(age: AgeThreshold): String = when (val days = age.days) {
+    null -> stringResource(R.string.storage_age_any)
+    365 -> stringResource(R.string.storage_age_year)
+    else -> stringResource(R.string.storage_age_days, days)
+}
+
+@Composable
+private fun ageChipLabel(age: AgeThreshold): String = when (val days = age.days) {
+    null -> stringResource(R.string.storage_age_any)
+    365 -> stringResource(R.string.storage_age_chip_year)
+    else -> stringResource(R.string.tools_storage_age_chip, days)
+}
+
+/**
+ * Compact filters of the review list (STO-001, 0.11): one row with a Type menu, a Sort menu and
+ * a Filters button (size, age and location in a bottom sheet, with an active-count badge), then
+ * the active filters as removable chips.
+ */
 @Composable
 internal fun ReviewFilters(
     state: StorageUiState,
     actions: StorageActions,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val filters = state.filters
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var customOpen by rememberSaveable { mutableStateOf(false) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(AbleSpacing.md)) {
-        FilterGroup(stringResource(R.string.storage_filter_type)) {
-            AbleFilterChip(
-                selected = filters.kinds.isEmpty(),
-                onClick = actions.onClearKinds,
-                label = { Text(stringResource(R.string.storage_filter_all_types), maxLines = 1) },
-            )
-            FileKind.entries.forEach { kind ->
-                AbleFilterChip(
-                    selected = kind in filters.kinds,
-                    onClick = { actions.onToggleKind(kind) },
-                    leadingIcon = { Icon(kind.icon(), contentDescription = null, modifier = Modifier.size(18.dp)) },
-                    label = { Text(stringResource(kind.labelRes), maxLines = 1) },
-                )
-            }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TypeMenuChip(filters, actions)
+            SortMenuChip(filters, actions)
+            FiltersButtonChip(count = state.sheetFilterCount(), onOpen = { sheetOpen = true })
         }
-        FilterGroup(stringResource(R.string.storage_filter_size)) {
-            SizeThreshold.entries.forEach { size ->
-                val label = when (size) {
-                    SizeThreshold.ANY -> stringResource(R.string.storage_size_any)
-                    SizeThreshold.CUSTOM -> if (filters.size == SizeThreshold.CUSTOM) {
-                        stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(filters.minSizeBytes))
-                    } else {
-                        stringResource(R.string.storage_size_custom)
-                    }
-                    else -> stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(size.bytes))
-                }
-                AbleFilterChip(
-                    selected = filters.size == size,
-                    onClick = { if (size == SizeThreshold.CUSTOM) customOpen = true else actions.onSizeChange(size) },
-                    label = { Text(label, maxLines = 1) },
-                )
-            }
-        }
-        FilterGroup(stringResource(R.string.storage_filter_age)) {
-            AgeThreshold.entries.forEach { age ->
-                AbleFilterChip(
-                    selected = filters.age == age,
-                    onClick = { actions.onAgeChange(age) },
-                    label = {
-                        Text(
-                            when (val days = age.days) {
-                                null -> stringResource(R.string.storage_age_any)
-                                365 -> stringResource(R.string.storage_age_year)
-                                else -> stringResource(R.string.storage_age_days, days)
-                            },
-                            maxLines = 1,
-                        )
-                    },
-                )
-            }
-        }
-        if (state.source == StorageSource.MediaLibrary) {
-            FilterGroup(stringResource(R.string.storage_filter_location)) {
-                FileLocation.entries.forEach { location ->
-                    AbleFilterChip(
-                        selected = filters.location == location,
-                        onClick = { actions.onLocationChange(location) },
-                        label = { Text(stringResource(location.labelRes), maxLines = 1) },
-                    )
-                }
-            }
-        }
-        FilterGroup(stringResource(R.string.storage_filter_sort)) {
-            FileSort.entries.forEach { sort ->
-                AbleFilterChip(
-                    selected = filters.sort == sort,
-                    onClick = { actions.onSortChange(sort) },
-                    label = { Text(stringResource(sort.labelRes), maxLines = 1) },
-                )
-            }
-        }
+        ActiveFilterChips(state, actions)
+    }
+    if (sheetOpen) {
+        ReviewFiltersSheet(
+            state = state,
+            actions = actions,
+            onCustomSize = { customOpen = true },
+            onDismiss = { sheetOpen = false },
+        )
     }
     if (customOpen) {
         CustomSizeDialog(
@@ -164,6 +177,247 @@ internal fun ReviewFilters(
             onConfirm = { mb -> customOpen = false; actions.onCustomSize(mb) },
             onDismiss = { customOpen = false },
         )
+    }
+}
+
+/** Type filter as a menu chip; several types can be checked, so the menu stays open. */
+@Composable
+private fun TypeMenuChip(filters: FileFilters, actions: StorageActions) {
+    var expanded by remember { mutableStateOf(false) }
+    val label = when (filters.kinds.size) {
+        0 -> stringResource(R.string.storage_filter_type)
+        1 -> stringResource(filters.kinds.first().labelRes)
+        else -> stringResource(R.string.storage_type_chip_many, filters.kinds.size)
+    }
+    Box {
+        AbleFilterChip(
+            selected = filters.kinds.isNotEmpty(),
+            onClick = { expanded = true },
+            haptic = AbleHaptic.Click,
+            label = { Text(label, maxLines = 1) },
+            leadingIcon = if (filters.kinds.size == 1) {
+                { Icon(filters.kinds.first().icon(), contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            } else {
+                null
+            },
+            trailingIcon = {
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+            },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            val all = filters.kinds.isEmpty()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.storage_filter_all_types)) },
+                onClick = { expanded = false; actions.onClearKinds() },
+                leadingIcon = if (all) {
+                    { Icon(Icons.Rounded.Check, contentDescription = null) }
+                } else {
+                    { Spacer(Modifier.size(24.dp)) }
+                },
+                modifier = Modifier.semantics { selected = all },
+            )
+            HorizontalDivider()
+            FileKind.entries.forEach { kind ->
+                val checked = kind in filters.kinds
+                DropdownMenuItem(
+                    text = { Text(stringResource(kind.labelRes)) },
+                    onClick = { actions.onToggleKind(kind) },
+                    leadingIcon = { Icon(kind.icon(), contentDescription = null) },
+                    trailingIcon = { Checkbox(checked = checked, onCheckedChange = null) },
+                    modifier = Modifier.semantics {
+                        role = Role.Checkbox
+                        toggleableState = ToggleableState(checked)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortMenuChip(filters: FileFilters, actions: StorageActions) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        AbleFilterChip(
+            selected = false,
+            onClick = { expanded = true },
+            haptic = AbleHaptic.Click,
+            label = { Text(stringResource(R.string.storage_sort_chip, stringResource(filters.sort.labelRes)), maxLines = 1) },
+            leadingIcon = {
+                Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+            },
+            trailingIcon = {
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+            },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            FileSort.entries.forEach { sort ->
+                val isSelected = sort == filters.sort
+                DropdownMenuItem(
+                    text = { Text(stringResource(sort.labelRes)) },
+                    onClick = { expanded = false; actions.onSortChange(sort) },
+                    leadingIcon = if (isSelected) {
+                        { Icon(Icons.Rounded.Check, contentDescription = null) }
+                    } else {
+                        { Spacer(Modifier.size(24.dp)) }
+                    },
+                    modifier = Modifier.semantics { selected = isSelected },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FiltersButtonChip(count: Int, onOpen: () -> Unit) {
+    val description = if (count > 0) {
+        pluralStringResource(R.plurals.storage_filters_active_cd, count, count)
+    } else {
+        stringResource(R.string.storage_filters_chip)
+    }
+    AbleFilterChip(
+        selected = count > 0,
+        onClick = onOpen,
+        haptic = AbleHaptic.Click,
+        label = { Text(stringResource(R.string.storage_filters_chip), maxLines = 1) },
+        leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+        trailingIcon = if (count > 0) {
+            { Badge { Text(count.toString()) } }
+        } else {
+            null
+        },
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = description
+            role = Role.Button
+            onClick { onOpen(); true }
+        },
+    )
+}
+
+/** The narrowing filters as input chips; tapping one removes it. */
+@Composable
+private fun ActiveFilterChips(state: StorageUiState, actions: StorageActions) {
+    val filters = state.filters
+    val chips = buildList {
+        filters.kinds.sortedBy { it.ordinal }.forEach { kind ->
+            add(ActiveChip(stringResource(kind.labelRes), kind.icon()) { actions.onToggleKind(kind) })
+        }
+        if (filters.size != SizeThreshold.ANY) {
+            add(ActiveChip(sizeLabel(filters), null) { actions.onSizeChange(SizeThreshold.ANY) })
+        }
+        if (filters.age != AgeThreshold.ANY) {
+            add(ActiveChip(ageChipLabel(filters.age), null) { actions.onAgeChange(AgeThreshold.ANY) })
+        }
+        if (state.locationFilterable() && filters.location != FileLocation.ALL) {
+            add(ActiveChip(stringResource(filters.location.labelRes), null) { actions.onLocationChange(FileLocation.ALL) })
+        }
+    }
+    if (chips.isEmpty()) return
+    val haptics = rememberAbleHaptics()
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
+    ) {
+        chips.forEach { chip ->
+            val removeDescription = stringResource(R.string.storage_filter_remove_cd, chip.label)
+            InputChip(
+                selected = false,
+                onClick = { haptics.tick(); chip.onRemove() },
+                label = { Text(chip.label, maxLines = 1) },
+                leadingIcon = chip.icon?.let { icon ->
+                    { Icon(icon, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) }
+                },
+                trailingIcon = {
+                    Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize))
+                },
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = removeDescription
+                },
+            )
+        }
+    }
+}
+
+private class ActiveChip(val label: String, val icon: ImageVector?, val onRemove: () -> Unit)
+
+/** Size (with custom), age and location filters (0.11, same pattern as the Apps list). */
+@Composable
+private fun ReviewFiltersSheet(
+    state: StorageUiState,
+    actions: StorageActions,
+    onCustomSize: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val filters = state.filters
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AbleSpacing.lg)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
+        ) {
+            Text(stringResource(R.string.storage_filters_sheet_title), style = MaterialTheme.typography.titleLarge)
+            FilterGroup(stringResource(R.string.storage_filter_size)) {
+                SizeThreshold.entries.forEach { size ->
+                    val label = when (size) {
+                        SizeThreshold.ANY -> stringResource(R.string.storage_size_any)
+                        SizeThreshold.CUSTOM -> if (filters.size == SizeThreshold.CUSTOM) {
+                            stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(filters.minSizeBytes))
+                        } else {
+                            stringResource(R.string.storage_size_custom)
+                        }
+                        else -> stringResource(R.string.tools_storage_size_chip, CapacityMath.formatBytes(size.bytes))
+                    }
+                    AbleFilterChip(
+                        selected = filters.size == size,
+                        onClick = { if (size == SizeThreshold.CUSTOM) onCustomSize() else actions.onSizeChange(size) },
+                        label = { Text(label, maxLines = 1) },
+                    )
+                }
+            }
+            FilterGroup(stringResource(R.string.storage_filter_age)) {
+                AgeThreshold.entries.forEach { age ->
+                    AbleFilterChip(
+                        selected = filters.age == age,
+                        onClick = { actions.onAgeChange(age) },
+                        label = { Text(ageLabel(age), maxLines = 1) },
+                    )
+                }
+            }
+            if (state.locationFilterable()) {
+                FilterGroup(stringResource(R.string.storage_filter_location)) {
+                    FileLocation.entries.forEach { location ->
+                        AbleFilterChip(
+                            selected = filters.location == location,
+                            onClick = { actions.onLocationChange(location) },
+                            label = { Text(stringResource(location.labelRes), maxLines = 1) },
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = AbleSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm, Alignment.End),
+            ) {
+                if (state.sheetFilterCount() > 0) {
+                    AbleTextButton(
+                        onClick = {
+                            actions.onSizeChange(SizeThreshold.ANY)
+                            actions.onAgeChange(AgeThreshold.ANY)
+                            actions.onLocationChange(FileLocation.ALL)
+                        },
+                        modifier = Modifier.focusRing(),
+                    ) { Text(stringResource(R.string.storage_filters_clear)) }
+                }
+                AbleTextButton(onClick = onDismiss, modifier = Modifier.focusRing()) {
+                    Text(stringResource(R.string.storage_filters_done))
+                }
+            }
+        }
     }
 }
 
@@ -205,7 +459,6 @@ private fun CustomSizeDialog(initialMb: Long, onConfirm: (Long) -> Unit, onDismi
 @Composable
 internal fun ReviewResultsHeader(state: StorageUiState, onSelectAll: () -> Unit) {
     if (!state.scanned || state.items.isEmpty()) return
-    val context = LocalContext.current
     val visible = state.visibleItems
     val total = CapacityMath.formatBytes(visible.sumOf { it.sizeBytes })
     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.xs)) {
@@ -219,7 +472,7 @@ internal fun ReviewResultsHeader(state: StorageUiState, onSelectAll: () -> Unit)
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
-            if (visible.isNotEmpty() && state.selected.size < visible.size) {
+            if (state.shownItems.isNotEmpty() && state.selected.size < state.shownItems.size) {
                 AbleTextButton(onClick = onSelectAll, modifier = Modifier.focusRing()) { Text(stringResource(R.string.tools_storage_select_all)) }
             }
         }

@@ -107,10 +107,11 @@ import java.util.Locale
 enum class ToolSection(@StringRes val titleRes: Int) {
     DEVICE(R.string.tools_section_device),
     NETWORK(R.string.tools_section_network),
-    VEHICLE(R.string.tools_section_vehicle),
     FILES_AND_APPS(R.string.tools_section_files_apps),
     MEASURE(R.string.tools_section_measure),
     ADVANCED(R.string.tools_section_advanced),
+    // Last, after Advanced (owner request for 0.11).
+    VEHICLE(R.string.tools_section_vehicle),
 }
 
 /** One hub entry. [unavailableReason] is non-null when the device cannot run the tool. */
@@ -153,6 +154,8 @@ internal fun buildToolEntries(
         ToolEntry(ToolId.GPS, ToolSection.MEASURE, if (hasLocation) null else R.string.tools_reason_no_location, R.string.tools_hint_gps),
         // Fake GPS sits next to the coordinate catalog: both are GPS tools (owner request 2026-11-23).
         ToolEntry(ToolId.FAKE_GPS, ToolSection.MEASURE, hintRes = R.string.tools_hint_fakegps),
+        // Right after Fake GPS (owner request for 0.11).
+        ToolEntry(ToolId.FOUNTAINS, ToolSection.MEASURE, hintRes = R.string.tools_fountains_summary),
         ToolEntry(ToolId.LEVEL, ToolSection.MEASURE, if (device.hasAccelerometer) null else R.string.tools_reason_no_accelerometer, R.string.tools_hint_level),
         ToolEntry(ToolId.RULER, ToolSection.MEASURE, if (device.hasTouchscreen) null else R.string.tools_reason_no_touchscreen, R.string.tools_hint_ruler),
         ToolEntry(
@@ -161,8 +164,6 @@ internal fun buildToolEntries(
             if (device.hasMagnetometer && device.hasAccelerometer) null else R.string.tools_reason_no_magnetometer,
             R.string.tools_hint_compass,
         ),
-        // Last tool of Measure & location (owner request 2026-11-24).
-        ToolEntry(ToolId.FOUNTAINS, ToolSection.MEASURE, hintRes = R.string.tools_fountains_summary),
         // Car diagnostics (OBD-001…012, ADR-057), owner request 2026-12-18.
         ToolEntry(ToolId.OBD, ToolSection.VEHICLE, hintRes = R.string.tools_obd_summary),
     )

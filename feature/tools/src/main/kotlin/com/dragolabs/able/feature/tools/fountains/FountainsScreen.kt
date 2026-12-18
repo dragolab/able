@@ -5,7 +5,6 @@ import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
-import androidx.compose.material.icons.automirrored.rounded.Accessible
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
@@ -70,7 +68,6 @@ import com.dragolabs.able.core.designsystem.component.AbleButton
 import com.dragolabs.able.core.designsystem.component.AbleButtonFlow
 import com.dragolabs.able.core.designsystem.component.AbleCard
 import com.dragolabs.able.core.designsystem.component.ConfirmationDialog
-import com.dragolabs.able.core.designsystem.component.AbleFilterChip
 import com.dragolabs.able.core.designsystem.component.AbleIconButton
 import com.dragolabs.able.core.designsystem.component.AbleOutlinedButton
 import com.dragolabs.able.core.designsystem.component.AbleTextButton
@@ -99,8 +96,6 @@ internal class FountainsEvents(
     val onLocateMe: () -> Unit,
     val onRequestPermission: () -> Unit,
     val onRefresh: () -> Unit,
-    val onBottleOnly: (Boolean) -> Unit,
-    val onWheelchairOnly: (Boolean) -> Unit,
     val onNavigate: (Fountain) -> Unit,
     val onShare: (Fountain) -> Unit,
     val onOpenOsm: (Fountain) -> Unit,
@@ -269,7 +264,6 @@ private fun FountainsSheet(state: FountainsUiState, events: FountainsEvents, bot
                 )
             }
             SheetHeader(state, events)
-            Filters(state.filters, events)
             FetchedAt(state)
             AreaBanner(state, events)
             if (!state.locationPermission) {
@@ -377,35 +371,10 @@ private fun FetchedAt(state: FountainsUiState) {
 private val ErrorStates = setOf(AreaStatus.OFFLINE, AreaStatus.BUSY, AreaStatus.FAILED)
 
 @Composable
-private fun Filters(filters: FountainFilters, events: FountainsEvents) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
-        AbleFilterChip(
-            selected = filters.bottleOnly,
-            onClick = { events.onBottleOnly(!filters.bottleOnly) },
-            label = { Text(stringResource(R.string.fountains_filter_bottle)) },
-            leadingIcon = { Icon(Icons.Rounded.WaterDrop, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
-        AbleFilterChip(
-            selected = filters.wheelchairOnly,
-            onClick = { events.onWheelchairOnly(!filters.wheelchairOnly) },
-            label = { Text(stringResource(R.string.fountains_filter_wheelchair)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Accessible, contentDescription = null, modifier = Modifier.size(18.dp)) },
-        )
-    }
-}
-
-@Composable
 private fun AreaBanner(state: FountainsUiState, events: FountainsEvents) {
     if (state.source == FountainsSource.DATASET) {
         when {
             state.areaUpdating -> Unit
-            state.visibleTotal == 0 && state.filters.active -> StatusBanner(
-                level = StatusLevel.INFO,
-                title = stringResource(R.string.fountains_empty_filtered_title),
-                message = stringResource(R.string.fountains_empty_filtered_text),
-                actionLabel = stringResource(R.string.fountains_filters_clear),
-                onAction = { events.onBottleOnly(false); events.onWheelchairOnly(false) },
-            )
             state.visibleTotal == 0 && state.nearest.isEmpty() -> StatusBanner(
                 level = StatusLevel.INFO,
                 title = stringResource(R.string.fountains_empty_title),
@@ -443,13 +412,6 @@ private fun AreaBanner(state: FountainsUiState, events: FountainsEvents) {
                 level = StatusLevel.INFO,
                 title = stringResource(R.string.fountains_empty_title),
                 message = stringResource(R.string.fountains_empty_text),
-            )
-            state.nearest.isEmpty() && state.filters.active -> StatusBanner(
-                level = StatusLevel.INFO,
-                title = stringResource(R.string.fountains_empty_filtered_title),
-                message = stringResource(R.string.fountains_empty_filtered_text),
-                actionLabel = stringResource(R.string.fountains_filters_clear),
-                onAction = { events.onBottleOnly(false); events.onWheelchairOnly(false) },
             )
             else -> Unit
         }

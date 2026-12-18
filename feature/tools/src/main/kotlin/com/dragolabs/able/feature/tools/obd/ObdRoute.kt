@@ -7,6 +7,14 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -52,12 +60,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,6 +94,7 @@ import com.dragolabs.able.core.designsystem.component.StatusPill
 import com.dragolabs.able.core.designsystem.component.rememberAbleHaptics
 import com.dragolabs.able.core.designsystem.component.screenContentPadding
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
+import com.dragolabs.able.core.designsystem.theme.LocalAbleReducedMotion
 import com.dragolabs.able.feature.tools.R
 import com.dragolabs.able.feature.tools.common.MessageEffect
 import kotlinx.coroutines.launch
@@ -137,57 +148,108 @@ fun ObdRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
         if (conn !is ObdConnState.Connected && section.needsConnection) section = ObdSection.HOME
     }
 
+    // One saved state (scroll position included) per section, so going back to the start
+    // screen returns to where the user left it instead of the top (0.11).
+    val stateHolder = rememberSaveableStateHolder()
+    val reducedMotion = LocalAbleReducedMotion.current
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
     CompositionLocalProvider(LocalObdItalian provides italian) {
-        val help = when (section) {
-            ObdSection.HOME, ObdSection.CONNECT -> R.string.obd_help_text
-            ObdSection.DTC -> R.string.obd_help_dtc
-            ObdSection.READINESS -> R.string.obd_help_readiness
-            ObdSection.LIVE, ObdSection.DASHBOARD -> R.string.obd_help_live
-            ObdSection.TRIP -> R.string.obd_help_trip
-            ObdSection.PERFORMANCE -> R.string.obd_help_performance
-            ObdSection.RECORD -> R.string.obd_help_record
-            ObdSection.INFO, ObdSection.ECUS -> R.string.obd_help_ecus
-            ObdSection.MODE06 -> R.string.obd_help_mode06
-            ObdSection.CUSTOM -> R.string.obd_help_custom
-            ObdSection.GARAGE -> R.string.obd_help_garage
-            ObdSection.TERMINAL -> R.string.obd_help_terminal
-        }
-        val title = stringResource(section.titleRes)
-        if (section == ObdSection.DASHBOARD) {
-            DashboardScreen(viewModel = viewModel, onBack = { section = ObdSection.HOME }, modifier = modifier)
-            return@CompositionLocalProvider
-        }
-        AbleDetailScaffold(
-            title = title,
-            onBack = { if (section == ObdSection.HOME) onBack() else section = ObdSection.HOME },
-            snackbarHostState = snackbar,
+        AnimatedContent(
+            targetState = section,
+            transitionSpec = {
+                val back = targetState == ObdSection.HOME
+                val transform = when {
+                    reducedMotion -> EnterTransition.None togetherWith ExitTransition.None
+                    // Back: the start screen slides in slightly from the left, the section leaves right.
+                    back -> (slideInHorizontally(spatial) { -it / 10 } + fadeIn(effects)) togetherWith
+                        (slideOutHorizontally(spatial) { it / 6 } + fadeOut(effects))
+                    // Forward: shared-axis X like the app's other forward navigation.
+                    else -> (slideInHorizontally(spatial) { it / 6 } + fadeIn(effects)) togetherWith
+                        (slideOutHorizontally(spatial) { -it / 10 } + fadeOut(effects))
+                }
+                transform.apply { targetContentZIndex = if (back) 0f else 1f }
+            },
+            contentKey = { it.name },
+            label = "obdSection",
             modifier = modifier,
-            actions = { HelpButton(title = title, text = stringResource(help)) },
-        ) { padding ->
-            ReadableWidth {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(screenContentPadding(padding)),
-                    verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
-                ) {
-                    when (section) {
-                        ObdSection.HOME -> HomeScreen(viewModel, conn, onOpen = { section = it })
-                        ObdSection.CONNECT -> ConnectScreen(viewModel, ui)
-                        ObdSection.DTC -> DtcScreen(viewModel, ui)
-                        ObdSection.READINESS -> ReadinessScreen(viewModel, ui)
-                        ObdSection.LIVE -> LiveScreen(viewModel)
-                        ObdSection.TRIP -> TripScreen(viewModel)
-                        ObdSection.PERFORMANCE -> PerformanceScreen(viewModel)
-                        ObdSection.RECORD -> RecordScreen(viewModel, ui, conn is ObdConnState.Connected)
-                        ObdSection.INFO -> InfoScreen(viewModel, ui, conn)
-                        ObdSection.ECUS -> EcuScreen(viewModel, ui)
-                        ObdSection.MODE06 -> Mode06Screen(viewModel, ui)
-                        ObdSection.CUSTOM -> CustomPidsScreen(viewModel, conn is ObdConnState.Connected)
-                        ObdSection.GARAGE -> GarageScreen(viewModel)
-                        ObdSection.TERMINAL -> TerminalScreen(viewModel, ui)
-                        ObdSection.DASHBOARD -> Unit
-                    }
+        ) { shown ->
+            stateHolder.SaveableStateProvider(shown.name) {
+                if (shown == ObdSection.DASHBOARD) {
+                    DashboardScreen(viewModel = viewModel, onBack = { section = ObdSection.HOME })
+                } else {
+                    ObdSectionScaffold(
+                        shown = shown,
+                        viewModel = viewModel,
+                        ui = ui,
+                        conn = conn,
+                        snackbar = snackbar,
+                        onBack = { if (shown == ObdSection.HOME) onBack() else section = ObdSection.HOME },
+                        onOpen = { section = it },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ObdSectionScaffold(
+    shown: ObdSection,
+    viewModel: ObdViewModel,
+    ui: ObdUiState,
+    conn: ObdConnState,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+    onOpen: (ObdSection) -> Unit,
+) {
+    val help = when (shown) {
+        ObdSection.HOME, ObdSection.CONNECT -> R.string.obd_help_text
+        ObdSection.DTC -> R.string.obd_help_dtc
+        ObdSection.READINESS -> R.string.obd_help_readiness
+        ObdSection.LIVE, ObdSection.DASHBOARD -> R.string.obd_help_live
+        ObdSection.TRIP -> R.string.obd_help_trip
+        ObdSection.PERFORMANCE -> R.string.obd_help_performance
+        ObdSection.RECORD -> R.string.obd_help_record
+        ObdSection.INFO, ObdSection.ECUS -> R.string.obd_help_ecus
+        ObdSection.MODE06 -> R.string.obd_help_mode06
+        ObdSection.CUSTOM -> R.string.obd_help_custom
+        ObdSection.GARAGE -> R.string.obd_help_garage
+        ObdSection.TERMINAL -> R.string.obd_help_terminal
+    }
+    val title = stringResource(shown.titleRes)
+    // Saved per section by the SaveableStateProvider around this scaffold.
+    val scroll = rememberScrollState()
+    AbleDetailScaffold(
+        title = title,
+        onBack = onBack,
+        snackbarHostState = snackbar,
+        actions = { HelpButton(title = title, text = stringResource(help)) },
+    ) { padding ->
+        ReadableWidth {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(scroll)
+                    .padding(screenContentPadding(padding)),
+                verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
+            ) {
+                when (shown) {
+                    ObdSection.HOME -> HomeScreen(viewModel, conn, onOpen = onOpen)
+                    ObdSection.CONNECT -> ConnectScreen(viewModel, ui)
+                    ObdSection.DTC -> DtcScreen(viewModel, ui)
+                    ObdSection.READINESS -> ReadinessScreen(viewModel, ui)
+                    ObdSection.LIVE -> LiveScreen(viewModel)
+                    ObdSection.TRIP -> TripScreen(viewModel)
+                    ObdSection.PERFORMANCE -> PerformanceScreen(viewModel)
+                    ObdSection.RECORD -> RecordScreen(viewModel, ui, conn is ObdConnState.Connected)
+                    ObdSection.INFO -> InfoScreen(viewModel, ui, conn)
+                    ObdSection.ECUS -> EcuScreen(viewModel, ui)
+                    ObdSection.MODE06 -> Mode06Screen(viewModel, ui)
+                    ObdSection.CUSTOM -> CustomPidsScreen(viewModel, conn is ObdConnState.Connected)
+                    ObdSection.GARAGE -> GarageScreen(viewModel)
+                    ObdSection.TERMINAL -> TerminalScreen(viewModel, ui)
+                    ObdSection.DASHBOARD -> Unit
                 }
             }
         }

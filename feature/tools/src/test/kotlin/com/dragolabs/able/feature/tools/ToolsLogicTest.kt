@@ -89,4 +89,17 @@ class ToolsLogicTest {
         assertEquals(ToolId.FAKE_GPS, entries[gps + 1].id)
         assertEquals(entries[gps].section, entries[gps + 1].section)
     }
+
+    @Test
+    fun fountainsFollowFakeGpsAndVehicleIsTheLastSection() {
+        val device = DeviceCapabilities(
+            hasFlashTorch = true, hasNfc = false, hasAccelerometer = true, hasMagnetometer = true,
+            hasTelephony = false, hasTouchscreen = true, hasBattery = true,
+        )
+        val entries = buildToolEntries(device, hasLocation = true, shizuku = ShizukuConnectionState.NOT_AVAILABLE)
+        val fake = entries.indexOfFirst { it.id == ToolId.FAKE_GPS }
+        assertEquals(ToolId.FOUNTAINS, entries[fake + 1].id)
+        assertEquals(ToolSection.VEHICLE, ToolSection.entries.last())
+        assertEquals(ToolSection.ADVANCED, ToolSection.entries[ToolSection.entries.size - 2])
+    }
 }
