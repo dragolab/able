@@ -106,6 +106,13 @@ internal class GpsPointActions(
     val onOpenMap: (point: GpsPoint, label: String) -> Unit,
 )
 
+internal class GpsRelocateEvents(
+    val onStart: (GpsPoint) -> Unit,
+    val onConfirm: () -> Unit,
+    val onRetry: () -> Unit,
+    val onDismiss: () -> Unit,
+)
+
 internal class GpsEditorEvents(
     val onLabelChange: (String) -> Unit,
     val onNotesChange: (String) -> Unit,
@@ -137,6 +144,7 @@ internal fun GpsContent(
     onConfirmDelete: () -> Unit,
     onDismissDelete: () -> Unit,
     editorEvents: GpsEditorEvents,
+    relocateEvents: GpsRelocateEvents,
     modifier: Modifier = Modifier,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -228,9 +236,12 @@ internal fun GpsContent(
             onDismiss = onCloseSheet,
             onSaveCaptured = onSaveCaptured,
             onEdit = { onEdit(sheetPoint) },
+            onRelocate = { relocateEvents.onStart(sheetPoint) },
             onDelete = { onRequestDelete(sheetPoint) },
         )
     }
+
+    state.relocate?.let { RelocateDialog(it, relocateEvents) }
 
     state.editor?.let { editor -> PointEditorDialog(editor, state.availableTags, editorEvents) }
 
@@ -564,6 +575,7 @@ private fun PointSheet(
     onDismiss: () -> Unit,
     onSaveCaptured: () -> Unit,
     onEdit: () -> Unit,
+    onRelocate: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val title = if (saved) point.label else stringResource(R.string.gps_unsaved_point)
@@ -594,6 +606,17 @@ private fun PointSheet(
                 Text(point.notes, style = MaterialTheme.typography.bodyMedium)
             }
             ListGroup {
+                if (saved) {
+                    item { shape ->
+                        ActionRow(
+                            title = stringResource(R.string.gps_relocate),
+                            supportingText = stringResource(R.string.gps_relocate_hint),
+                            icon = Icons.Rounded.MyLocation,
+                            shape = shape,
+                            onClick = onRelocate,
+                        )
+                    }
+                }
                 item { shape ->
                     ActionRow(
                         title = stringResource(R.string.gps_open_map),
@@ -666,6 +689,51 @@ private fun PointSheet(
             }
         }
     }
+}
+
+/** Fresh fix for a saved point: old and new position, distance, then confirm (GPS-006). */
+@Composable
+private fun RelocateDialog(state: RelocateState, events: GpsRelocateEvents) {
+    AlertDialog(
+        onDismissRequest = events.onDismiss,
+        icon = { Icon(Icons.Rounded.MyLocation, contentDescription = null) },
+        title = { Text(stringResource(R.string.gps_relocate_title, state.point.label)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.md)) {
+                when (state) {
+                    is RelocateState.Acquiring -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AbleSpacing.md)) {
+                            LoadingIndicator()
+                            Text(stringResource(R.string.gps_relocate_acquiring), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    is RelocateState.Ready -> {
+                        MetricGrid(
+                            metrics = listOf(
+                                stringResource(R.string.gps_relocate_old) to GpsFormat.decimal(state.point),
+                                stringResource(R.string.gps_relocate_new) to GpsFormat.decimal(state.fix),
+                                stringResource(R.string.gps_relocate_distance) to GpsFormat.distanceLabel(state.distanceM),
+                                stringResource(R.string.gps_field_accuracy) to "±%.0f m".format(state.fix.accuracyMeters),
+                            ),
+                            columns = 1,
+                        )
+                        Text(stringResource(R.string.gps_relocate_keeps), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    is RelocateState.Failed -> {
+                        Text(stringResource(state.error.messageRes()), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when (state) {
+                is RelocateState.Ready -> AbleButton(onClick = events.onConfirm) { Text(stringResource(R.string.gps_relocate_confirm)) }
+                is RelocateState.Failed -> AbleButton(onClick = events.onRetry) { Text(stringResource(R.string.gps_relocate_retry)) }
+                is RelocateState.Acquiring -> Unit
+            }
+        },
+        dismissButton = { AbleTextButton(onClick = events.onDismiss) { Text(stringResource(R.string.gps_relocate_cancel)) } },
+    )
 }
 
 @Composable

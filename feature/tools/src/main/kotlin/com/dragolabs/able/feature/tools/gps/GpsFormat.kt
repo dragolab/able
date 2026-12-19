@@ -53,6 +53,21 @@ internal object GpsFormat {
     }
 
     /** Standard Android geo URI with a labelled query, understood by most map apps. */
+    /** Great-circle distance in metres (haversine, mean Earth radius). */
+    fun distanceMeters(a: GpsPoint, b: GpsPoint): Double {
+        val r = 6_371_000.0
+        val dLat = Math.toRadians(b.latitude - a.latitude)
+        val dLon = Math.toRadians(b.longitude - a.longitude)
+        val h = kotlin.math.sin(dLat / 2).let { it * it } +
+            kotlin.math.cos(Math.toRadians(a.latitude)) * kotlin.math.cos(Math.toRadians(b.latitude)) *
+            kotlin.math.sin(dLon / 2).let { it * it }
+        return 2 * r * kotlin.math.atan2(kotlin.math.sqrt(h), kotlin.math.sqrt(1 - h))
+    }
+
+    /** "850 m" or "12.4 km". */
+    fun distanceLabel(meters: Double): String =
+        if (meters < 1000) String.format(Locale.getDefault(), "%.0f m", meters) else String.format(Locale.getDefault(), "%.1f km", meters / 1000)
+
     fun geoUri(point: GpsPoint, label: String = point.label): String {
         val lat = coordinate(point.latitude)
         val lon = coordinate(point.longitude)
