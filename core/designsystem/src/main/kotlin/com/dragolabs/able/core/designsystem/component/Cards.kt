@@ -1,5 +1,7 @@
 package com.dragolabs.able.core.designsystem.component
 
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.material3.ColorScheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -128,20 +130,8 @@ fun AbleCard(
     // page background (dark theme): inside the card, remap them so labels, outlined and filled
     // buttons keep contrast against the container.
     val contentScheme = when (style) {
-        AbleCardStyle.Hero -> scheme.copy(
-            primary = scheme.onPrimaryContainer,
-            onPrimary = scheme.primaryContainer,
-            onSurface = scheme.onPrimaryContainer,
-            onSurfaceVariant = scheme.onPrimaryContainer.copy(alpha = 0.82f),
-            outline = scheme.onPrimaryContainer.copy(alpha = 0.7f),
-        )
-        AbleCardStyle.Tonal -> scheme.copy(
-            primary = scheme.onSecondaryContainer,
-            onPrimary = scheme.secondaryContainer,
-            onSurface = scheme.onSecondaryContainer,
-            onSurfaceVariant = scheme.onSecondaryContainer.copy(alpha = 0.82f),
-            outline = scheme.onSecondaryContainer.copy(alpha = 0.7f),
-        )
+        AbleCardStyle.Hero -> scheme.insideContainer(scheme.primaryContainer, scheme.onPrimaryContainer)
+        AbleCardStyle.Tonal -> scheme.insideContainer(scheme.secondaryContainer, scheme.onSecondaryContainer)
         else -> null
     }
     val typography = MaterialTheme.typography
@@ -360,4 +350,38 @@ fun MetricGrid(
             }
         }
     }
+}
+
+/**
+ * Colour roles for content drawn on a Hero/Tonal container. The page scheme's roles are tuned for
+ * the page background (in dark or monochrome themes they can match a light container), so every
+ * role nested content uses is rebuilt from the container pair: text and filled controls use
+ * [onContainer], nested surfaces (metric tiles, list rows, tonal buttons, icon shapes) are tints of
+ * [onContainer] over [container], so they always stand out and keep their text readable.
+ */
+private fun ColorScheme.insideContainer(container: Color, onContainer: Color): ColorScheme {
+    fun tint(alpha: Float) = onContainer.copy(alpha = alpha).compositeOver(container)
+    return copy(
+        primary = onContainer,
+        onPrimary = container,
+        primaryContainer = tint(0.14f),
+        onPrimaryContainer = onContainer,
+        secondary = onContainer,
+        onSecondary = container,
+        secondaryContainer = tint(0.12f),
+        onSecondaryContainer = onContainer,
+        tertiaryContainer = tint(0.14f),
+        onTertiaryContainer = onContainer,
+        surface = container,
+        onSurface = onContainer,
+        surfaceVariant = tint(0.12f),
+        onSurfaceVariant = onContainer.copy(alpha = 0.82f).compositeOver(container),
+        surfaceContainerLowest = tint(0.04f),
+        surfaceContainerLow = tint(0.07f),
+        surfaceContainer = tint(0.09f),
+        surfaceContainerHigh = tint(0.12f),
+        surfaceContainerHighest = tint(0.16f),
+        outline = onContainer.copy(alpha = 0.7f).compositeOver(container),
+        outlineVariant = tint(0.3f),
+    )
 }
