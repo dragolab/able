@@ -79,7 +79,10 @@ class AbleAccessibilityService : AccessibilityService() {
                     buttons?.onScreenOff()
                 }
                 Intent.ACTION_SCREEN_ON -> packages.refresh()
-                Intent.ACTION_USER_PRESENT -> appLock?.onUserPresent()
+                Intent.ACTION_USER_PRESENT -> {
+                    appLock?.onUserPresent()
+                    focus?.onUserPresent()
+                }
             }
             home?.onScreenStateChanged()
         }
@@ -92,7 +95,7 @@ class AbleAccessibilityService : AccessibilityService() {
         overlay = LockGestureOverlay(this, settings, ::onGestureDoubleTap)
         home = HomeDoubleTapController(this, settings, packages, ::onGestureDoubleTap)
         appLock = AppLockController(this, packages).also { it.start() }
-        focus = com.dragolabs.able.focus.FocusController(this).also { it.start() }
+        focus = com.dragolabs.able.focus.FocusController(this, packages).also { it.start() }
         statusBarZones = com.dragolabs.able.buttons.StatusBarZoneController(this).also { it.start() }
         buttons = ButtonShortcutController(this, onActiveChanged = ::updateServiceInfo, haptic = { performHaptic(null) })
             .also { it.start() }
@@ -145,7 +148,7 @@ class AbleAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
                 // Scene animations produce many events; inspect the settled tree only.
                 val pkg = event.packageName?.toString()
-                if (pkg == SystemUiLockState.SYSTEM_UI_PACKAGE) overlay?.scheduleRefresh()
+                if (pkg == SystemUiLockState.SYSTEM_UI_PACKAGE) overlay?.scheduleRefresh() else focus?.onSectionEvent(event)
             }
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
                 home?.onWindowsChanged()
@@ -157,6 +160,7 @@ class AbleAccessibilityService : AccessibilityService() {
                 overlay?.scheduleRefresh()
                 statusBarZones?.refresh()
                 home?.onAccessibilityEvent(event)
+                focus?.onSectionEvent(event)
                 packages.foregroundPackage(event)?.let { pkg ->
                     home?.onForeground(pkg)
                     appLock?.onForeground(pkg)
@@ -257,6 +261,9 @@ class AbleAccessibilityService : AccessibilityService() {
         val isRunning: Boolean get() = activeService != null
 
         fun lockScreen(): Boolean = activeService?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) == true
+
+        /** GEST-001 screenshot action; Android saves the image and shows its own preview. */
+        fun takeScreenshot(): Boolean = activeService?.performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT) == true
 
         /** Lock from a recognised gesture (home-screen widget), with the configured haptic. */
         fun lockFromGesture(): Boolean {

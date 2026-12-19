@@ -31,6 +31,7 @@ object ActionIds {
     const val WIRELESS_DEBUGGING = "wireless_debugging"
     const val PRIVATE_DNS = "private_dns"
     const val SCREEN_LOCK = "screen_lock"
+    const val SCREENSHOT = "screenshot"
     const val RINGER_MODE = "ringer_mode"
     const val GPS_SAVE = "gps_save"
     const val BATTERY_PROFILE = "battery_profile"
@@ -59,6 +60,7 @@ object ActionCatalog {
         WirelessDebuggingAction,
         PrivateDnsAction,
         ScreenLockAction,
+        ScreenshotAction,
         RingerModeAction,
         OpenAbleAction(ActionIds.GPS_SAVE, R.string.action_gps_save_title, R.string.action_gps_save_desc, R.drawable.ic_action_gps_save, ActionCategory.TOOLS, tool = ToolId.GPS),
         OpenAbleAction(ActionIds.BATTERY_PROFILE, R.string.action_battery_profile_title, R.string.action_battery_profile_desc, R.drawable.ic_action_battery, ActionCategory.BATTERY, deepLink = "battery"),
@@ -365,6 +367,34 @@ private object ScreenLockAction : CatalogAction(
     // Android reports whether the global action was accepted; the lock itself cannot be read back.
     override suspend fun execute(context: Context): ActionOutcome =
         if (context.ableContainer.screenLock.lockNow()) ActionOutcome.APPLIED else ActionOutcome.REJECTED
+}
+
+/** Screenshot (GEST-001) through the Accessibility service's global action, setup screen otherwise. */
+private object ScreenshotAction : CatalogAction(
+    id = ActionIds.SCREENSHOT,
+    titleRes = R.string.action_screenshot_title,
+    descriptionRes = R.string.action_screenshot_desc,
+    iconRes = R.drawable.ic_action_screenshot,
+    category = ActionCategory.SYSTEM,
+    type = ActionExecutionType.TRIGGER_AUTOMATION,
+    privilege = ActionPrivilege.ACCESSIBILITY,
+    silentOnSuccess = true,
+) {
+    override suspend fun readState(context: Context): ActionState {
+        val ready = context.ableContainer.screenLock.isServiceEnabled()
+        return ActionState(null, true, iconRes, if (ready) null else R.string.action_state_setup_needed)
+    }
+
+    override fun route(context: Context): ActionRoute =
+        if (context.ableContainer.screenLock.isServiceEnabled()) {
+            ActionRoute.RunInPlace
+        } else {
+            ActionRoute.OpenScreen(DeviceActions.openToolIntent(context, ToolId.SCREEN_LOCK))
+        }
+
+    // Android reports whether the global action was accepted; the saved image cannot be read back.
+    override suspend fun execute(context: Context): ActionOutcome =
+        if (com.dragolabs.able.AbleAccessibilityService.takeScreenshot()) ActionOutcome.APPLIED else ActionOutcome.REJECTED
 }
 
 /**

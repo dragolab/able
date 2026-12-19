@@ -131,4 +131,6 @@
 
     <string name="widget_custom_actions_name">Able custom actions</string>
     <string name="widget_custom_actions_description">Up to 8 Able actions of your choice in a 2×1, 4×1 or 4×2 grid.</string>
+    <string name="action_screenshot_title">Screenshot</string>
+    <string name="action_screenshot_desc">Take a screenshot (needs the Able Accessibility service)</string>
 </resources>

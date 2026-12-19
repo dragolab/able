@@ -148,6 +148,14 @@ class ButtonMapperViewModel(
 
     fun setTestMode(enabled: Boolean) = settings.setTestMode(enabled)
 
+    fun setBarSingleTap(enabled: Boolean) = settings.setBarSingleTap(enabled)
+
+    fun setBarZoneCount(count: Int) = settings.setBarZoneCount(count)
+
+    fun setBarSplit(percent: Int) = settings.setBarSplit(percent)
+
+    fun setBarSwipe(swipe: BarSwipe) = settings.setBarSwipe(swipe)
+
     fun reportSettingsUnavailable() = _uiState.update { it.copy(message = UiMessage(DsR.string.ds_no_handler)) }
 
     fun consumeMessage() = _uiState.update { it.copy(message = null) }
@@ -197,6 +205,12 @@ fun ButtonMapperRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onHapticChange = viewModel::setHaptic,
             onTestModeChange = viewModel::setTestMode,
             onMessageConsumed = viewModel::consumeMessage,
+            bar = StatusBarActions(
+                onSingleTapChange = viewModel::setBarSingleTap,
+                onZoneCountChange = viewModel::setBarZoneCount,
+                onSplitChange = viewModel::setBarSplit,
+                onSwipeChange = viewModel::setBarSwipe,
+            ),
         ),
         modifier = modifier,
     )
@@ -215,6 +229,7 @@ class ButtonMapperActions(
     val onHapticChange: (Boolean) -> Unit,
     val onTestModeChange: (Boolean) -> Unit,
     val onMessageConsumed: () -> Unit,
+    val bar: StatusBarActions,
 )
 
 @Composable
@@ -242,7 +257,7 @@ fun ButtonMapperScreen(
             ) {
                 HeroCard(state, actions)
                 GesturesCard(state, volume = true, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
-                GesturesCard(state, volume = false, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
+                StatusBarCard(state, actions.bar, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
                 TimingCard(state.config, actions)
                 TestCard(state, actions)
                 StatusBanner(

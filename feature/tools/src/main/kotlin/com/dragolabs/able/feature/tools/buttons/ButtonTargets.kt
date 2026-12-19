@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -40,6 +41,7 @@ object ButtonTargets {
     val catalogOptions: List<CatalogOption> = listOf(
         CatalogOption("torch", R.string.buttons_action_torch, Icons.Rounded.FlashlightOn),
         CatalogOption("screen_lock", R.string.buttons_action_screen_lock, Icons.Rounded.Lock),
+        CatalogOption("screenshot", R.string.buttons_action_screenshot, Icons.Rounded.Screenshot),
         CatalogOption("ringer_mode", R.string.buttons_action_ringer, Icons.Rounded.NotificationsActive),
         CatalogOption("nfc", R.string.buttons_action_nfc, Icons.Rounded.Nfc),
         CatalogOption("auto_brightness", R.string.buttons_action_auto_brightness, Icons.Rounded.BrightnessAuto),
@@ -79,6 +81,12 @@ fun ButtonGesture.titleRes(): Int = when (this) {
     ButtonGesture.BAR_LEFT_LONG -> R.string.buttons_bar_left_long
     ButtonGesture.BAR_CENTER_LONG -> R.string.buttons_bar_center_long
     ButtonGesture.BAR_RIGHT_LONG -> R.string.buttons_bar_right_long
+    ButtonGesture.BAR_LEFT_TAP -> R.string.buttons_bar_left_tap
+    ButtonGesture.BAR_CENTER_TAP -> R.string.buttons_bar_center_tap
+    ButtonGesture.BAR_RIGHT_TAP -> R.string.buttons_bar_right_tap
+    ButtonGesture.BAR_LEFT_TRIPLE -> R.string.buttons_bar_left_triple
+    ButtonGesture.BAR_CENTER_TRIPLE -> R.string.buttons_bar_center_triple
+    ButtonGesture.BAR_RIGHT_TRIPLE -> R.string.buttons_bar_right_triple
 }
 
 @StringRes
@@ -88,6 +96,8 @@ fun ButtonGesture.hintRes(): Int = when (this) {
     ButtonGesture.LONG_UP, ButtonGesture.LONG_DOWN -> R.string.buttons_gesture_long_hint
     ButtonGesture.BAR_LEFT_DOUBLE, ButtonGesture.BAR_CENTER_DOUBLE, ButtonGesture.BAR_RIGHT_DOUBLE -> R.string.buttons_bar_double_hint
     ButtonGesture.BAR_LEFT_LONG, ButtonGesture.BAR_CENTER_LONG, ButtonGesture.BAR_RIGHT_LONG -> R.string.buttons_bar_long_hint
+    ButtonGesture.BAR_LEFT_TAP, ButtonGesture.BAR_CENTER_TAP, ButtonGesture.BAR_RIGHT_TAP -> R.string.buttons_bar_tap_hint
+    ButtonGesture.BAR_LEFT_TRIPLE, ButtonGesture.BAR_CENTER_TRIPLE, ButtonGesture.BAR_RIGHT_TRIPLE -> R.string.buttons_bar_triple_hint
 }
 
 /** Human label for an assigned target; package names when an app is no longer installed. */

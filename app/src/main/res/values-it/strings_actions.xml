@@ -131,4 +131,6 @@
 
     <string name="widget_custom_actions_name">Azioni personalizzate Able</string>
     <string name="widget_custom_actions_description">Fino a 8 azioni di Able a tua scelta in una griglia 2×1, 4×1 o 4×2.</string>
+    <string name="action_screenshot_title">Screenshot</string>
+    <string name="action_screenshot_desc">Fai uno screenshot (serve il servizio di Accessibilità di Able)</string>
 </resources>

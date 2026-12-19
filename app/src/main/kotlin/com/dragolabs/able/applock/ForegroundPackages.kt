@@ -39,7 +39,7 @@ class ForegroundPackages(private val context: Context) {
 
     /**
      * The package of a foreground window change, or null for windows that never count as an app
-     * (SystemUI, keyboards, the framework, Able's own lock prompt).
+     * (SystemUI, keyboards, the framework, Able's own lock prompt and Focus pause screen).
      */
     fun foregroundPackage(event: AccessibilityEvent): String? {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return null
@@ -50,7 +50,7 @@ class ForegroundPackages(private val context: Context) {
             // a framework View class name (seen on API 36 emulator, 2026-11-22). Only Able's own
             // activities count as Able in the foreground, and never the lock prompt itself.
             val cls = event.className?.toString() ?: return null
-            if (!cls.startsWith(context.packageName) || cls == AppLockActivity::class.java.name) return null
+            if (!cls.startsWith(context.packageName) || cls in PROMPT_CLASSES) return null
         }
         return pkg
     }
@@ -65,5 +65,8 @@ class ForegroundPackages(private val context: Context) {
     companion object {
         const val SYSTEM_UI = "com.android.systemui"
         const val FRAMEWORK = "android"
+
+        /** Able's own prompts over another app: never an app change (FOC-001 pause screen too). */
+        private val PROMPT_CLASSES = setOf(AppLockActivity::class.java.name, com.dragolabs.able.focus.FocusPauseActivity::class.java.name)
     }
 }
