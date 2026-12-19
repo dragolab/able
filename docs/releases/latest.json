@@ -1,17 +1,17 @@
 [
   {
-    "tag_name": "able-0.11-beta",
-    "name": "able-0.11-beta",
-    "body": "Able 0.11 beta.\n\n- Battery monitor: choose what the card and the notification show, with active and idle drain, screen-on/off time with % used, awake and deep-sleep time. History moves to its own screen; the Monitor tab shows the latest 3 sessions.\n- Home: drag cards to reorder them and pick up to 8 quick actions.\n- Update notifications: Able can tell you when a new version is out (Settings → Updates → Notify me about updates) and shows it at the top of Home.\n- Tidier screens: compact Storage filters with pages of 50 files, one Filters button in Apps → Background, app icons in Battery → Checks, Car diagnostics remembers where you were, animates between screens and has equal-size tiles.\n- Tools: Vehicle is now the last section; Drinking fountains follows Fake GPS; the fountains Bottle/Wheelchair filters are removed (too few places in OpenStreetMap have that data).\n- Fixes: readable text on coloured cards in dark theme, Screen lock options no longer squeezed, battery mode buttons no longer break words, Fake GPS joystick no longer hidden by the panel, per-app rule names in English.\n\nUpdate from Settings → Updates, or install this APK over any earlier beta.",
+    "tag_name": "able-0.12-beta",
+    "name": "able-0.12-beta",
+    "body": "Able 0.12 beta.\n\n- New tools: Cards & passes (loyalty cards with barcode, .pkpass import), Wake-on-LAN, encrypted NFC note, NFC tags (read, write, erase, tags that run an Able action), QR and barcodes (scan and create), GPS tracks (record, stats, GPX import/export), Network tools (IP, ping, DNS, LAN scan).\n- Focus: a mindful pause and daily limits for chosen apps. Tap zones: run Able actions from taps on the status bar. Both are off by default and use the Accessibility service.\n- New widgets: RAM and storage.\n- Car diagnostics: section tiles now grow into their screen like Home quick actions.\n- Fix: readable labels and buttons on coloured cards in dark theme.\n\nThese new tools have not been tested on physical devices yet; please report problems.\n\nUpdate from Settings -> Updates, or install this APK over any earlier beta.",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-12-18T15:45:44Z",
-    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.11-beta",
+    "published_at": "2026-12-19T15:08:34Z",
+    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.12-beta",
     "assets": [
       {
-        "name": "able-0.11-beta.apk",
-        "size": 14390262,
-        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.11-beta/able-0.11-beta.apk",
+        "name": "able-0.12-beta.apk",
+        "size": 15461972,
+        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.12-beta/able-0.12-beta.apk",
         "content_type": "application/vnd.android.package-archive"
       }
     ]
