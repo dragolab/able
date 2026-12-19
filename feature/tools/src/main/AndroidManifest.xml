@@ -59,6 +59,14 @@
             android:name=".obd.ObdRecordingService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+        <!-- Wake-on-LAN launcher shortcuts (NET-004): started by the launcher as Able, no UI. -->
+        <activity
+            android:name=".netdiag.WolShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
     </application>
 
     <!--
