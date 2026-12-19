@@ -1,17 +1,17 @@
 [
   {
-    "tag_name": "able-0.12-beta",
-    "name": "able-0.12-beta",
-    "body": "Able 0.12 beta.\n\n- New tools: Cards & passes (loyalty cards with barcode, .pkpass import), Wake-on-LAN, encrypted NFC note, NFC tags (read, write, erase, tags that run an Able action), QR and barcodes (scan and create), GPS tracks (record, stats, GPX import/export), Network tools (IP, ping, DNS, LAN scan).\n- Focus: a mindful pause and daily limits for chosen apps. Tap zones: run Able actions from taps on the status bar. Both are off by default and use the Accessibility service.\n- New widgets: RAM and storage.\n- Car diagnostics: section tiles now grow into their screen like Home quick actions.\n- Fix: readable labels and buttons on coloured cards in dark theme.\n\nThese new tools have not been tested on physical devices yet; please report problems.\n\nUpdate from Settings -> Updates, or install this APK over any earlier beta.",
+    "tag_name": "able-0.12.1-beta",
+    "name": "able-0.12.1-beta",
+    "body": "Able 0.12.1 beta.\n\nThe 0.12 features are now part of the tools they belong to, with the same look as the rest of the app:\n\n- Codes and cards: Scan, Create and Cards tabs (QR codes, barcodes and loyalty cards together); save a scanned code as a card, share a code as an image.\n- NFC tags: Read, Write and Note tabs (the encrypted note is now part of NFC tags); action tags pick from the Shortcuts action list.\n- Network tools: Test, Devices and Wake tabs (Wake-on-LAN is now here).\n- GPS points and tracks: Points and Tracks tabs.\n- App lock and Focus: Lock and Focus tabs.\n- Shortcuts and gestures: double-tap or hold the left, centre or right of the status bar, next to the volume-key gestures, with the same targets (action, camera, app, activity).\n- One System widget with RAM and storage, in the battery widget style.\n- Car diagnostics: dimmed sections open with the animation too, and sections follow the back gesture as you swipe.\n- The in-app \"What's new\" is updated.\n\nFrom 0.12.0: cards and scan history move automatically. RAM/storage widgets must be added again as the System widget, and status-bar tap zones must be set again in Shortcuts and gestures (single tap was removed).\n\nThese tools have not been tested on physical devices yet; please report problems.\n\nUpdate from Settings -> Updates, or install this APK over any earlier beta.\n",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-12-19T15:08:34Z",
-    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.12-beta",
+    "published_at": "2026-12-19T15:42:48Z",
+    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.12.1-beta",
     "assets": [
       {
-        "name": "able-0.12-beta.apk",
-        "size": 15461972,
-        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.12-beta/able-0.12-beta.apk",
+        "name": "able-0.12.1-beta.apk",
+        "size": 15552248,
+        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.12.1-beta/able-0.12.1-beta.apk",
         "content_type": "application/vnd.android.package-archive"
       }
     ]
