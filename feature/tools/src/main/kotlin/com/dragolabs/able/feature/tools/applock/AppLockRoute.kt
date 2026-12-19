@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Password
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -72,6 +73,8 @@ import com.dragolabs.able.core.designsystem.component.screenContentPadding
 import com.dragolabs.able.core.designsystem.theme.AbleSpacing
 import com.dragolabs.able.feature.tools.R
 import com.dragolabs.able.feature.tools.common.MessageEffect
+import com.dragolabs.able.feature.tools.common.ToolTab
+import com.dragolabs.able.feature.tools.common.ToolTabs
 import com.dragolabs.able.feature.tools.common.ToolsSearchField
 import com.dragolabs.able.feature.tools.common.UiMessage
 import com.dragolabs.able.feature.tools.common.highlightMatches
@@ -209,6 +212,7 @@ fun AppLockScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     MessageEffect(state.message, snackbarHostState, actions.onMessageConsumed)
     var query by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf(0) }
     ClearRestoredFocusOnTouch()
     AbleDetailScaffold(
         title = stringResource(R.string.tools_applock_title),
@@ -222,20 +226,31 @@ fun AppLockScreen(
             val filtered = apps?.filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) || it.packageName.contains(q, ignoreCase = true) }
                 // Locked apps first so the current choice is visible without scrolling.
                 ?.sortedByDescending { it.packageName in state.config.lockedPackages }
+            val focus = rememberFocusUi()
             LazyColumn(
                 contentPadding = screenContentPadding(padding),
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
             ) {
-                item(key = "hero") { HeroCard(state) }
-                item(key = "requirements") { RequirementsCard(state, actions) }
-                item(key = "settings") { SettingsCard(state, actions) }
-                item(key = "apps_header") {
+                item(key = "mode") {
+                    ToolTabs(
+                        tabs = listOf(
+                            ToolTab(stringResource(R.string.applock_tab_lock), Icons.Rounded.Lock),
+                            ToolTab(stringResource(R.string.applock_tab_focus), Icons.Rounded.SelfImprovement),
+                        ),
+                        selected = mode,
+                        onSelect = { mode = it },
+                    )
+                }
+                val appsHeader: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SectionHeader(text = stringResource(R.string.applock_apps_title), modifier = Modifier.weight(1f))
+                            SectionHeader(
+                                text = stringResource(if (mode == 0) R.string.applock_apps_title else R.string.focus_apps),
+                                modifier = Modifier.weight(1f),
+                            )
                             HelpButton(
-                                title = stringResource(R.string.applock_help_apps_title),
-                                text = stringResource(R.string.applock_help_apps_text),
+                                title = stringResource(if (mode == 0) R.string.applock_help_apps_title else R.string.focus_help_title),
+                                text = stringResource(if (mode == 0) R.string.applock_help_apps_text else R.string.focus_help_text),
                             )
                         }
                         ToolsSearchField(
@@ -245,14 +260,35 @@ fun AppLockScreen(
                         )
                     }
                 }
-                when {
-                    filtered == null -> item(key = "loading") {
-                        Row(Modifier.fillMaxWidth().padding(AbleSpacing.lg), horizontalArrangement = Arrangement.Center) { LoadingIndicator() }
+                val loadingOrEmpty: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+                    if (apps == null) {
+                        item(key = "loading") {
+                            Row(Modifier.fillMaxWidth().padding(AbleSpacing.lg), horizontalArrangement = Arrangement.Center) { LoadingIndicator() }
+                        }
+                    } else {
+                        item(key = "empty") { Text(stringResource(R.string.applock_apps_empty), style = MaterialTheme.typography.bodyMedium) }
                     }
-                    filtered.isEmpty() -> item(key = "empty") {
-                        Text(stringResource(R.string.applock_apps_empty), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    else -> itemsIndexed(filtered, key = { _, app -> app.packageName }) { index, app ->
+                }
+                if (mode == 1) {
+                    focusItems(
+                        ui = focus,
+                        serviceEnabled = state.serviceEnabled,
+                        onOpenAccessibility = actions.onOpenAccessibility,
+                        apps = apps?.filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) || it.packageName.contains(q, ignoreCase = true) },
+                        query = q,
+                        header = appsHeader,
+                        loadingOrEmpty = loadingOrEmpty,
+                    )
+                    return@LazyColumn
+                }
+                item(key = "hero") { HeroCard(state) }
+                item(key = "requirements") { RequirementsCard(state, actions) }
+                item(key = "settings") { SettingsCard(state, actions) }
+                item(key = "apps_header") { appsHeader() }
+                if (filtered.isNullOrEmpty()) {
+                    loadingOrEmpty()
+                } else {
+                    itemsIndexed(filtered, key = { _, app -> app.packageName }) { index, app ->
                         AppRow(
                             app = app,
                             query = q,

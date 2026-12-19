@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- GPS coordinate saver and catalog (GPS-001, GPS-002) -->
-    <string name="gps_title">GPS coordinates</string>
+    <string name="gps_title">GPS points and tracks</string>
     <string name="gps_capture_title">Current position</string>
     <string name="gps_capture_hint">Able reads your location once, only when you tap the button. There is no background tracking.</string>
     <string name="gps_capture_action">Get current position</string>

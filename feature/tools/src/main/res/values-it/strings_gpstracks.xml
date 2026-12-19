@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tools_gpstracks_title">Percorsi GPS</string>
-    <string name="tools_gpstracks_summary">Registra percorsi con statistiche, importa ed esporta GPX</string>
     <string name="gpstracks_channel">Registrazione percorso</string>
     <string name="gpstracks_recording">Registrazione percorso</string>
     <string name="gpstracks_record">Registra un percorso</string>
@@ -21,6 +19,20 @@
     <string name="gpstracks_exported">File GPX salvato.</string>
     <string name="gpstracks_gps_off">Attiva la posizione nelle impostazioni di Android per registrare.</string>
     <string name="gpstracks_speed">Velocità</string>
-    <string name="gpstracks_avg">media</string>
+    <string name="gpstracks_avg">Velocità media</string>
     <string name="gpstracks_alt">Altitudine</string>
+    <string name="gpstracks_status_idle">Non in registrazione</string>
+    <string name="gpstracks_status_on">In registrazione</string>
+    <string name="gpstracks_status_paused">In pausa</string>
+    <string name="gpstracks_saved">Percorsi salvati</string>
+    <string name="gpstracks_empty_title">Nessun percorso</string>
+    <string name="gpstracks_empty_message">Qui compaiono i percorsi registrati e importati.</string>
+    <string name="gpstracks_delete">Elimina</string>
+    <string name="gpstracks_delete_title">Eliminare questo percorso?</string>
+    <string name="gpstracks_delete_message">Il percorso del %1$s verrà rimosso da questo dispositivo.</string>
+    <string name="gpstracks_distance">Distanza</string>
+    <string name="gpstracks_time">Tempo</string>
+    <string name="gpstracks_climb">Dislivello</string>
+    <string name="gps_tab_points">Punti</string>
+    <string name="gps_tab_tracks">Percorsi</string>
 </resources>

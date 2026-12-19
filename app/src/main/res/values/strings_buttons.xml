@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Button shortcuts (BTN-002): results shown when a gesture cannot run its action. -->
+<!-- Shortcuts and gestures (BTN-002): results shown when a gesture cannot run its action. -->
 <resources>
     <string name="buttons_result_app_missing">Button shortcut: the app is no longer installed or cannot be opened.</string>
     <string name="buttons_result_action_missing">Button shortcut: this action is no longer available.</string>

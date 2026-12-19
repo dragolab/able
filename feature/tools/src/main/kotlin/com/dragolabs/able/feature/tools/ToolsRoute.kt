@@ -173,15 +173,9 @@ internal fun buildToolEntries(
             R.string.tools_hint_compass,
         ),
         // Car diagnostics (OBD-001…012, ADR-057), owner request 2026-12-18.
-        ToolEntry(ToolId.WALLET, ToolSection.FILES_AND_APPS, unavailableReason = null, hintRes = R.string.tools_wallet_summary),
-        ToolEntry(ToolId.WAKE_ON_LAN, ToolSection.NETWORK, unavailableReason = null, hintRes = R.string.tools_wol_summary),
-        ToolEntry(ToolId.NFC_NOTE, ToolSection.DEVICE, unavailableReason = null, hintRes = R.string.tools_nfcnote_summary),
         ToolEntry(ToolId.NETDIAG, ToolSection.NETWORK, unavailableReason = null, hintRes = R.string.tools_netdiag_summary),
         ToolEntry(ToolId.BARCODE, ToolSection.DEVICE, unavailableReason = null, hintRes = R.string.tools_barcode_summary),
         ToolEntry(ToolId.NFC_TOOLS, ToolSection.DEVICE, unavailableReason = null, hintRes = R.string.tools_nfctools_summary),
-        ToolEntry(ToolId.GPS_TRACKS, ToolSection.MEASURE, unavailableReason = null, hintRes = R.string.tools_gpstracks_summary),
-        ToolEntry(ToolId.FOCUS, ToolSection.ADVANCED, unavailableReason = null, hintRes = R.string.tools_focus_summary),
-        ToolEntry(ToolId.TAP_ZONES, ToolSection.ADVANCED, unavailableReason = null, hintRes = R.string.tools_tapzones_summary),
         ToolEntry(ToolId.OBD, ToolSection.VEHICLE, hintRes = R.string.tools_obd_summary),
     )
 }
@@ -514,15 +508,9 @@ internal fun ToolId.presentation(): ToolPresentation = when (this) {
     ToolId.LEVEL -> ToolPresentation(Icons.Rounded.Balance, R.string.tools_level_title, MaterialShapes.Pentagon)
     ToolId.RULER -> ToolPresentation(Icons.Rounded.Straighten, R.string.tools_ruler_title, MaterialShapes.Slanted)
     ToolId.COMPASS -> ToolPresentation(Icons.Rounded.Explore, R.string.tools_compass_title, MaterialShapes.Cookie12Sided)
-    ToolId.WALLET -> ToolPresentation(Icons.Rounded.CreditCard, R.string.tools_wallet_title, MaterialShapes.Cookie9Sided)
-    ToolId.WAKE_ON_LAN -> ToolPresentation(Icons.Rounded.PowerSettingsNew, R.string.tools_wol_title, MaterialShapes.Sunny)
-    ToolId.NFC_NOTE -> ToolPresentation(Icons.Rounded.Nfc, R.string.tools_nfcnote_title, MaterialShapes.Cookie4Sided)
     ToolId.NETDIAG -> ToolPresentation(Icons.Rounded.Lan, R.string.tools_netdiag_title, MaterialShapes.Cookie6Sided)
     ToolId.BARCODE -> ToolPresentation(Icons.Rounded.QrCodeScanner, R.string.tools_barcode_title, MaterialShapes.Cookie12Sided)
     ToolId.NFC_TOOLS -> ToolPresentation(Icons.Rounded.Nfc, R.string.tools_nfctools_title, MaterialShapes.Clover4Leaf)
-    ToolId.GPS_TRACKS -> ToolPresentation(Icons.Rounded.Route, R.string.tools_gpstracks_title, MaterialShapes.Cookie9Sided)
-    ToolId.FOCUS -> ToolPresentation(Icons.Rounded.SelfImprovement, R.string.tools_focus_title, MaterialShapes.Cookie7Sided)
-    ToolId.TAP_ZONES -> ToolPresentation(Icons.Rounded.TouchApp, R.string.tools_tapzones_title, MaterialShapes.Pentagon)
     ToolId.OBD -> ToolPresentation(Icons.Rounded.DirectionsCar, R.string.tools_obd_title, MaterialShapes.Cookie7Sided)
     ToolId.FOUNTAINS -> ToolPresentation(Icons.Rounded.WaterDrop, R.string.tools_fountains_title, MaterialShapes.Cookie6Sided)
     ToolId.SPEEDTEST -> ToolPresentation(Icons.Rounded.Speed, R.string.tools_speedtest_title, MaterialShapes.Sunny)

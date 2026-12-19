@@ -1,13 +1,17 @@
 package com.dragolabs.able.feature.tools.obd
 
+import kotlin.coroutines.cancellation.CancellationException
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -140,11 +144,24 @@ fun ObdRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val snackbar = remember { SnackbarHostState() }
     MessageEffect(ui.message, snackbar, viewModel::consumeMessage)
 
-    BackHandler(enabled = section != ObdSection.HOME) {
-        section = if (section == ObdSection.RECORD && ui.playback != null) {
-            viewModel.closePlayback(); ObdSection.RECORD
-        } else {
-            ObdSection.HOME
+    // Seekable so the section follows the predictive back gesture (shrinks back into its tile as
+    // the finger moves) and settles or reverts when the gesture commits or is cancelled.
+    val transitionState = remember { SeekableTransitionState(section) }
+    val transition = rememberTransition(transitionState, label = "obdSection")
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(section) {
+        if (transitionState.currentState != section || transitionState.targetState != section) transitionState.animateTo(section)
+    }
+    val playbackOpen = section == ObdSection.RECORD && ui.playback != null
+    BackHandler(enabled = playbackOpen) { viewModel.closePlayback() }
+    PredictiveBackHandler(enabled = section != ObdSection.HOME && !playbackOpen) { progress ->
+        val from = section
+        try {
+            progress.collect { event -> transitionState.seekTo(event.progress, targetState = ObdSection.HOME) }
+            section = ObdSection.HOME
+        } catch (e: CancellationException) {
+            scope.launch { transitionState.animateTo(from) }
+            throw e
         }
     }
     // Leaving a connection-only screen when the link drops brings the user back to the status card.
@@ -159,8 +176,7 @@ fun ObdRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val stateHolder = rememberSaveableStateHolder()
 
     CompositionLocalProvider(LocalObdItalian provides italian) {
-        AnimatedContent(
-            targetState = section,
+        transition.AnimatedContent(
             transitionSpec = {
                 val back = targetState == ObdSection.HOME
                 // Container transform like the quick-action cards: the tile grows into the section
@@ -169,7 +185,6 @@ fun ObdRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     .apply { targetContentZIndex = if (back) -1f else 1f }
             },
             contentKey = { it.name },
-            label = "obdSection",
             modifier = modifier,
         ) { shown ->
             val contentScope = this
@@ -303,9 +318,10 @@ private fun SectionGrid(items: List<ObdSection>, connected: Boolean, onOpen: (Ob
         items.forEach { s ->
             val enabled = connected || !s.needsConnection
             AbleSharedBounds(
-                key = if (enabled) obdSharedKey(s) else null,
+                key = obdSharedKey(s),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, // ActionTile color
+                // ActionTile colors: dimmed tiles open too (the section explains what is missing).
+                containerColor = if (enabled) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 ActionTile(
                     icon = s.icon,

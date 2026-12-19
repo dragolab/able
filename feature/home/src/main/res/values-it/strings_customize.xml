@@ -17,8 +17,8 @@
     <string name="home_tool_activities">Avvio attività</string>
     <string name="home_tool_shortcuts">Crea scorciatoie</string>
     <string name="home_tool_shell">Shell comandi</string>
-    <string name="home_tool_applock">Blocco app</string>
-    <string name="home_tool_buttons">Scorciatoie tasti</string>
+    <string name="home_tool_applock">Blocco app e Focus</string>
+    <string name="home_tool_buttons">Scorciatoie e gesti</string>
     <string name="home_tool_fakegps">Fake GPS</string>
     <string name="home_tool_privatedns">DNS privato</string>
     <string name="home_tool_fountains">Fontanelle</string>
@@ -31,13 +31,7 @@
     <string name="home_update_body_fallback">È pronta una nuova versione. Apri Aggiornamenti per vedere le novità e installarla.</string>
     <string name="home_update_action">Aggiorna</string>
     <string name="home_update_later">Più tardi</string>
-    <string name="home_tool_wallet">Tessere e pass</string>
-    <string name="home_tool_wol">Wake-on-LAN</string>
-    <string name="home_tool_nfcnote">Nota NFC cifrata</string>
     <string name="home_tool_netdiag">Strumenti di rete</string>
-    <string name="home_tool_barcode">QR e codici a barre</string>
+    <string name="home_tool_barcode">Codici e tessere</string>
     <string name="home_tool_nfctools">Tag NFC</string>
-    <string name="home_tool_gpstracks">Percorsi GPS</string>
-    <string name="home_tool_focus">Focus</string>
-    <string name="home_tool_tapzones">Zone di tocco</string>
 </resources>

@@ -3,4 +3,5 @@
     <cache-path name="backup_cache" path="backups/" />
     <files-path name="backup_files" path="backups/" />
     <files-path name="obd_recordings" path="obd/recordings/" />
+    <cache-path name="shared_codes" path="codes/" />
 </paths>

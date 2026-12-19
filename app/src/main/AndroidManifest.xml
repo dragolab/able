@@ -313,27 +313,15 @@
 
         <!-- Glance AppWidgets (MON-004, CUST-002) -->
         <receiver
-            android:name=".widget.AbleRamWidgetReceiver"
+            android:name=".widget.AbleSystemWidgetReceiver"
             android:exported="true"
-            android:label="@string/widget_ram_name">
+            android:label="@string/widget_system_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_ram_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.AbleStorageWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_storage_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_storage_info" />
+                android:resource="@xml/widget_system_info" />
         </receiver>
 
         <receiver

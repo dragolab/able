@@ -1,5 +1,13 @@
 package com.dragolabs.able.feature.tools.gps
 
+import com.dragolabs.able.feature.tools.gpstracks.trackItems
+import com.dragolabs.able.feature.tools.common.ToolTabs
+import com.dragolabs.able.feature.tools.common.ToolTab
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -131,6 +139,7 @@ internal fun GpsContent(
     editorEvents: GpsEditorEvents,
     modifier: Modifier = Modifier,
 ) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     AbleDetailScaffold(
         title = stringResource(R.string.gps_title),
         onBack = onBack,
@@ -150,6 +159,28 @@ internal fun GpsContent(
                 onMore = { onOpenSheet(GpsSheetTarget.Captured) },
             )
         }
+        val tabs: @Composable () -> Unit = {
+            ToolTabs(
+                tabs = listOf(
+                    ToolTab(stringResource(R.string.gps_tab_points), Icons.Rounded.Place),
+                    ToolTab(stringResource(R.string.gps_tab_tracks), Icons.Rounded.Route),
+                ),
+                selected = tab,
+                onSelect = { tab = it },
+            )
+        }
+        if (tab == 1) {
+            ReadableWidth {
+                LazyColumn(
+                    contentPadding = screenContentPadding(padding),
+                    verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
+                ) {
+                    item(key = "tabs") { tabs() }
+                    trackItems()
+                }
+            }
+            return@AbleDetailScaffold
+        }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth >= 840.dp) {
                 // Expanded: capture on the left, catalog on the right (list-detail style).
@@ -161,7 +192,7 @@ internal fun GpsContent(
                             .verticalScroll(rememberScrollState())
                             .padding(contentPadding.withoutEnd()),
                         verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
-                    ) { capturePanel() }
+                    ) { tabs(); capturePanel() }
                     LazyColumn(
                         modifier = Modifier.weight(0.58f),
                         contentPadding = contentPadding.withoutStart(),
@@ -177,7 +208,7 @@ internal fun GpsContent(
                         verticalArrangement = Arrangement.spacedBy(AbleSpacing.sm),
                     ) {
                         item(key = "capture") {
-                            Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg)) { capturePanel() }
+                            Column(verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg)) { tabs(); capturePanel() }
                         }
                         item(key = "spacer") { Spacer(Modifier.size(AbleSpacing.sm)) }
                         catalogItems(state, onQueryChange, onTagFilterChange) { onOpenSheet(GpsSheetTarget.Saved(it.id)) }

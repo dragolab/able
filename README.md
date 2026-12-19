@@ -149,11 +149,16 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 - **Spirit level**, **Screen ruler** (cm or inch, calibrated against a bank card) and **Compass** (magnetic or true north).
 
 ### New in 0.12 (untested on devices, please report issues)
-- **Cards & passes**, **Wake-on-LAN**, **encrypted NFC note**, **NFC tags** (read, write, action tags), **QR and barcodes**, **GPS tracks** with GPX, **Network tools**, **Focus** and **Tap zones**.
+- **Codes and cards:** scan and create QR codes and barcodes; keep loyalty cards to show at the till.
+- **NFC tags:** read, write links, text or Able actions, erase, and keep an encrypted note on a tag.
+- **Network tools:** connection details, ping, DNS lookup, devices on your Wi-Fi and Wake-on-LAN.
+- **GPS points and tracks:** routes with distance, speed and climb, GPX import and export.
+- **App lock and Focus:** a mindful pause and optional daily limits for the apps you choose.
+- **Shortcuts and gestures:** status-bar zones (left, centre, right) next to the volume-key gestures.
 
 ### Everywhere
 - **Quick Settings tiles:** Torch, Screen lock, NFC, Auto-brightness, USB debugging, Wireless debugging, Private DNS, and 4 slots for any Able action.
-- **Widgets:** battery and profile, RAM, storage, quick actions, custom actions (up to 8) and an invisible double-tap-to-lock area.
+- **Widgets:** battery and profile, system (RAM and storage), quick actions, custom actions (up to 8) and an invisible double-tap-to-lock area.
 - **Search** across about 90 tools and settings, in English and Italian.
 - **Settings:** light, dark or system theme, wallpaper colours, haptic strength, English or Italian, a permissions checklist with a Shizuku setup guide.
 - **Backup:** export and import a local `.ablebackup` file (profiles, Home layout, GPS points, DNS profiles, shortcuts), with preview, merge or replace, and undo.

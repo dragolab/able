@@ -48,7 +48,7 @@ internal class ButtonShortcutController(
     }
 
     /** True when key filtering is needed (tool on and at least one gesture mapped, or testing). */
-    val wantsKeyEvents: Boolean get() = config.active || (config.enabled && config.testMode)
+    val wantsKeyEvents: Boolean get() = config.volumeActive || (config.enabled && config.testMode)
 
     fun start() {
         settings.registerListener(prefsListener)
@@ -64,7 +64,7 @@ internal class ButtonShortcutController(
     private fun reload() {
         val wasActive = wantsKeyEvents
         config = settings.read()
-        val gestures = if (config.testMode) ButtonGesture.entries.toSet() else config.mappings.keys
+        val gestures = if (config.testMode) ButtonGesture.entries.filter { it.isVolume }.toSet() else config.mappings.keys.filter { it.isVolume }.toSet()
         machine.config = VolumeKeyGestureMachine.Config(
             gestures = gestures,
             doublePressMs = config.doublePressMs,

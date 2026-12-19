@@ -55,7 +55,7 @@ class AbleAccessibilityService : AccessibilityService() {
     private var home: HomeDoubleTapController? = null
     private var appLock: AppLockController? = null
     private var focus: com.dragolabs.able.focus.FocusController? = null
-    private var tapZones: com.dragolabs.able.tapzones.TapZoneController? = null
+    private var statusBarZones: com.dragolabs.able.buttons.StatusBarZoneController? = null
     private var buttons: ButtonShortcutController? = null
     private var screenReceiverRegistered = false
     private var baseInfo: Triple<Int, Int, Long>? = null
@@ -71,7 +71,7 @@ class AbleAccessibilityService : AccessibilityService() {
         override fun onReceive(context: Context, intent: Intent) {
             overlay?.refresh()
             overlay?.scheduleRefresh(SCREEN_SETTLE_MS)
-            tapZones?.refresh()
+            statusBarZones?.refresh()
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     appLock?.onScreenOff()
@@ -93,7 +93,7 @@ class AbleAccessibilityService : AccessibilityService() {
         home = HomeDoubleTapController(this, settings, packages, ::onGestureDoubleTap)
         appLock = AppLockController(this, packages).also { it.start() }
         focus = com.dragolabs.able.focus.FocusController(this).also { it.start() }
-        tapZones = com.dragolabs.able.tapzones.TapZoneController(this).also { it.start() }
+        statusBarZones = com.dragolabs.able.buttons.StatusBarZoneController(this).also { it.start() }
         buttons = ButtonShortcutController(this, onActiveChanged = ::updateServiceInfo, haptic = { performHaptic(null) })
             .also { it.start() }
         activeService = this
@@ -155,7 +155,7 @@ class AbleAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 overlay?.refresh()
                 overlay?.scheduleRefresh()
-                tapZones?.refresh()
+                statusBarZones?.refresh()
                 home?.onAccessibilityEvent(event)
                 packages.foregroundPackage(event)?.let { pkg ->
                     home?.onForeground(pkg)
@@ -194,8 +194,8 @@ class AbleAccessibilityService : AccessibilityService() {
         appLock = null
         focus?.stop()
         focus = null
-        tapZones?.stop()
-        tapZones = null
+        statusBarZones?.stop()
+        statusBarZones = null
         buttons?.stop()
         buttons = null
         if (::settings.isInitialized) settings.unregisterListener(prefsListener)

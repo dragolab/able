@@ -63,9 +63,9 @@
     <string name="search_kw_tool_shortcuts">shortcuts, home screen, icon, collections, scorciatoie, schermata home, icona, raccolte</string>
     <string name="search_kw_tool_toggles">toggles, NFC, auto brightness, USB debugging, wireless debugging, ADB, interruttori, luminosità automatica, debug</string>
     <string name="search_kw_tool_shell">shell, terminal, command, ADB, terminale, comando, comandi</string>
-    <string name="search_kw_tool_applock">app lock, PIN, fingerprint, biometric, privacy, blocco app, impronta, biometrico</string>
-    <string name="search_kw_tool_buttons">buttons, volume keys, remap, gestures, pulsanti, tasti volume, rimappa, gesti</string>
-    <string name="search_kw_tool_gps">GPS, location, coordinates, position, map, posizione, coordinate, mappa</string>
+    <string name="search_kw_tool_applock">app lock, PIN, fingerprint, biometric, privacy, focus, digital wellbeing, screen time, blocco app, impronta, biometrico, benessere digitale, tempo di utilizzo</string>
+    <string name="search_kw_tool_buttons">buttons, volume keys, remap, gestures, status bar, tap zones, pulsanti, tasti volume, rimappa, gesti, barra di stato, zone</string>
+    <string name="search_kw_tool_gps">GPS, location, coordinates, position, map, track, route, GPX, hiking, posizione, coordinate, mappa, percorso, traccia, escursione</string>
     <string name="search_kw_tool_level">level, spirit level, bubble, inclinometer, livella, bolla, inclinometro</string>
     <string name="search_kw_tool_ruler">ruler, measure, centimeters, inches, righello, misura, centimetri, pollici</string>
     <string name="search_kw_tool_compass">compass, north, direction, heading, bussola, nord, direzione</string>
@@ -103,13 +103,7 @@
     <string name="search_kw_tool_speedtest">speed test, speedtest, internet speed, download, upload, ping, latency, velocità, connessione, banda</string>
     <string name="search_kw_tool_downdetector">Downdetector, outage, down, not working, service status, disservizio, non funziona, guasto, stato servizi</string>
     <string name="search_kw_tool_obd">OBD, OBD2, OBDII, ELM327, car, auto, diagnostics, fault codes, check engine, DTC, diagnosi, codici errore, spia motore, centralina, scanner</string>
-    <string name="search_kw_tool_wallet">wallet, loyalty card, barcode, qr, pkpass, tessera fedeltà, carta, codice a barre</string>
-    <string name="search_kw_tool_wol">wake on lan, wol, magic packet, pc, nas, accendi, rete</string>
-    <string name="search_kw_tool_nfcnote">nfc, tag, note, encrypted, aes, nota cifrata, segreta</string>
-    <string name="search_kw_tool_netdiag">network, ip, ping, dns, lan scan, gateway, wifi, rete, scansione</string>
-    <string name="search_kw_tool_barcode">qr, barcode, scanner, generator, code 128, ean, scan, codice a barre, genera</string>
-    <string name="search_kw_tool_nfctools">nfc, tag, ndef, write, read, automation, tagmacro, scrivi, leggi, automazione</string>
-    <string name="search_kw_tool_gpstracks">gps, track, route, gpx, record, percorso, tracciato, registra</string>
-    <string name="search_kw_tool_focus">focus, mindful, pause, limit, distraction, app limit, concentrazione, limite, pausa</string>
-    <string name="search_kw_tool_tapzones">tap zones, status bar, gesture, double tap, long press, zone di tocco, barra di stato, gesto</string>
+    <string name="search_kw_tool_netdiag">network, ip, ping, dns, lan scan, gateway, wifi, wake on lan, wol, rete, scansione, accendi pc</string>
+    <string name="search_kw_tool_barcode">qr, barcode, scanner, generator, code 128, ean, scan, loyalty card, wallet, pkpass, codice a barre, genera, tessera, carta fedeltà</string>
+    <string name="search_kw_tool_nfctools">nfc, tag, ndef, write, read, automation, encrypted note, scrivi, leggi, automazione, nota cifrata</string>
 </resources>

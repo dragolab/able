@@ -20,7 +20,7 @@
     <string name="tools_hint_storage">Review large files and old downloads</string>
     <string name="tools_hint_activities">Open app screens directly</string>
     <string name="tools_hint_shortcuts">Home-screen shortcuts with custom icons</string>
-    <string name="tools_hint_gps">Save and share coordinates</string>
+    <string name="tools_hint_gps">Save coordinates, record routes, GPX</string>
     <string name="tools_hint_level">Bubble level using the accelerometer</string>
     <string name="tools_hint_ruler">On-screen ruler</string>
     <string name="tools_hint_compass">Magnetic heading</string>
@@ -33,7 +33,7 @@
     <string name="tools_storage_title">Storage</string>
     <string name="tools_shortcuts_title">Shortcut Maker</string>
     <string name="tools_activities_title">Activity Launcher</string>
-    <string name="tools_gps_title">GPS coordinates</string>
+    <string name="tools_gps_title">GPS points and tracks</string>
     <string name="tools_level_title">Spirit level</string>
     <string name="tools_ruler_title">Ruler</string>
     <string name="tools_compass_title">Compass</string>
@@ -252,11 +252,11 @@
     <string name="tools_dns_deleted">Removed \"%1$s\".</string>
     <string name="tools_dns_delete">Delete %1$s</string>
     <string name="tools_shell_title">Command shell</string>
-    <string name="tools_applock_title">App lock</string>
-    <string name="tools_buttons_title">Button shortcuts</string>
+    <string name="tools_applock_title">App lock and Focus</string>
+    <string name="tools_buttons_title">Shortcuts and gestures</string>
     <string name="tools_section_advanced">Advanced</string>
-    <string name="tools_hint_buttons">Volume key gestures for actions and apps</string>
-    <string name="tools_hint_applock">Ask fingerprint, face or PIN to open apps</string>
+    <string name="tools_hint_buttons">Volume keys and status-bar taps for actions and apps</string>
+    <string name="tools_hint_applock">Fingerprint before opening apps, mindful pause, daily limits</string>
     <string name="tools_hint_shell">Run shell commands via Shizuku</string>
     <string name="tools_memory_title">RAM and processes</string>
     <string name="tools_hint_memory">RAM use and running apps</string>

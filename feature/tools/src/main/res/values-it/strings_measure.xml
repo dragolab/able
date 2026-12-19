@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Salvataggio e catalogo coordinate GPS (GPS-001, GPS-002) -->
-    <string name="gps_title">Coordinate GPS</string>
+    <string name="gps_title">Punti e percorsi GPS</string>
     <string name="gps_capture_title">Posizione attuale</string>
     <string name="gps_capture_hint">Able legge la posizione una sola volta, solo quando tocchi il pulsante. Nessun tracciamento in background.</string>
     <string name="gps_capture_action">Rileva posizione attuale</string>

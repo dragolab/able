@@ -19,13 +19,22 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/** Volume key gestures Able can recognise (BTN-001). Keys are persisted: never rename. */
-enum class ButtonGesture(val key: String) {
+/**
+ * Gestures Able can recognise: volume keys (BTN-001) and taps on the status bar split in three
+ * zones (GEST-001). Keys are persisted: never rename.
+ */
+enum class ButtonGesture(val key: String, val isVolume: Boolean = true) {
     VOLUME_BOTH("volume_both"),
     DOUBLE_UP("double_volume_up"),
     DOUBLE_DOWN("double_volume_down"),
     LONG_UP("long_volume_up"),
     LONG_DOWN("long_volume_down"),
+    BAR_LEFT_DOUBLE("bar_left_double", false),
+    BAR_CENTER_DOUBLE("bar_center_double", false),
+    BAR_RIGHT_DOUBLE("bar_right_double", false),
+    BAR_LEFT_LONG("bar_left_long", false),
+    BAR_CENTER_LONG("bar_center_long", false),
+    BAR_RIGHT_LONG("bar_right_long", false),
     ;
 
     companion object {
@@ -62,6 +71,12 @@ data class ButtonMapperConfig(
 ) {
     /** The service only filters key events when this is true. */
     val active: Boolean get() = enabled && mappings.isNotEmpty()
+
+    /** Volume-key gestures are set: only then does Able filter key events. */
+    val volumeActive: Boolean get() = enabled && mappings.keys.any { it.isVolume }
+
+    /** Status-bar gestures are set: only then is the status-bar strip added. */
+    val barActive: Boolean get() = enabled && mappings.keys.any { !it.isVolume }
 }
 
 /** Last gesture the service recognised, written for the tool's test area. */

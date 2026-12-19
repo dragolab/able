@@ -412,3 +412,10 @@ The `onAccessibilityEvent` of "Double Tap Screen Off" v1.22, lost in the first d
 - **Privacy:** no account, cloud or telemetry; recordings and logs stay in app storage until the user exports or shares them.
 - **Consequences:** every acceptance criterion needs a real adapter and car; the emulator only exercises the demo car and a Wi-Fi ELM327 simulator.
 
+### ADR-058 — Group the 0.12 candidate features into existing tools
+
+- **Status:** Accepted (owner review, 2026-12-19: the 0.12 features were added as separate, unrelated tools with an inconsistent look)
+- **Decision:** No standalone tool for a function that belongs to an existing one. Codes and cards (Scan, Create, Cards tabs) replaces "QR and barcodes" and "Cards & passes"; NFC tags gains a Note tab and drops "Encrypted NFC note"; Network tools gains a Wake tab and drops "Wake-on-LAN"; the GPS tool gets Points and Tracks tabs and drops "GPS tracks"; App lock gets Lock and Focus tabs and drops "Focus"; Shortcuts and gestures (formerly Button shortcuts) adds status-bar gestures as new `ButtonGesture` keys, executed by the same `ButtonActionExecutor`, and drops "Tap zones" (single tap removed: too easy to trigger by accident). RAM and storage widgets become one System widget. Tool ids `wallet`, `wol`, `nfcnote`, `gpstracks`, `focus`, `tapzones` were removed; old deep links to them open nothing.
+- **UI rule:** every tool screen follows the shared pattern: hero card (expressive icon, title, status pill), outlined cards with list groups, segmented tabs for the parts of a tool, `EmptyState` for empty lists, help in the top bar or card header, `ConfirmationDialog` for deletions.
+- **Consequences:** 0.12.0 data is kept: tracks, Wake-on-LAN devices and Focus rules use the same storage, and loyalty cards and scan history are moved once into the Codes and cards store. RAM/storage widgets placed in 0.12.0 must be added again as the System widget, and tap zones set in 0.12.0 must be assigned again under Shortcuts and gestures (single tap is gone). 0.12.0 was a beta published the same day.
+

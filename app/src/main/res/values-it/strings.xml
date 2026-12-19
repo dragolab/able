@@ -26,11 +26,10 @@
     <string name="widget_battery_discharging">A batteria</string>
     <string name="widget_battery_profile">Profilo: %1$s</string>
     <string name="widget_updated_at">Aggiornato alle %1$s</string>
-    <string name="widget_ram_name">Able RAM</string>
-    <string name="widget_ram_description">Memoria in uso, con RAM usata e totale. Si aggiorna di rado.</string>
+    <string name="widget_system_name">Able sistema</string>
+    <string name="widget_system_description">RAM e archiviazione in uso. Si aggiorna di rado.</string>
+    <string name="widget_system_title">Sistema</string>
     <string name="widget_ram_title">RAM</string>
-    <string name="widget_storage_name">Able archiviazione</string>
-    <string name="widget_storage_description">Archiviazione interna in uso. Si aggiorna di rado.</string>
     <string name="widget_storage_title">Archiviazione</string>
     <string name="widget_usage_detail">%1$s di %2$s</string>
     <string name="nfc_action_title">Tag NFC</string>

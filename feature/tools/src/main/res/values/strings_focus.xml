@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tools_focus_title">Focus</string>
-    <string name="tools_focus_summary">Mindful pause and daily limits for chosen apps</string>
-    <string name="focus_disclosure_title">Uses the Accessibility service</string>
-    <string name="focus_disclosure">Able only reads which app comes to the front to show the pause screen. Nothing is stored or sent, and the feature is off until you turn it on.</string>
-    <string name="focus_needs_service">Turn on the Able accessibility service.</string>
-    <string name="focus_open_accessibility">Accessibility settings</string>
-    <string name="focus_needs_usage">Daily limits need Usage access.</string>
-    <string name="focus_open_usage">Usage access</string>
+    <string name="applock_tab_lock">Lock</string>
+    <string name="applock_tab_focus">Focus</string>
+    <string name="focus_hero_title">A pause before the apps that distract you</string>
+    <string name="focus_hero_none">No app chosen yet.</string>
+    <string name="focus_help_title">How Focus works</string>
+    <string name="focus_help_text">When you open an app you chose, Able first shows a short pause screen with a countdown; then you can go on or close it. With a daily limit, after that many minutes of use in the day Able shows a reminder instead. It uses the same Accessibility service as App lock, reading only the package name of the app that comes to the front. Daily limits also need Usage access to count the minutes. Nothing is stored or sent.</string>
+    <string name="focus_usage_on">Usage access granted</string>
+    <string name="focus_usage_needed">Daily limits need Usage access</string>
+    <string name="focus_usage_optional">Usage access: only for daily limits</string>
+    <string name="focus_open_usage">Open Usage access</string>
     <string name="focus_enable">Pause before opening</string>
+    <string name="focus_enable_summary">Show a pause screen before the chosen apps</string>
     <string name="focus_delay">Pause length</string>
-    <string name="focus_apps">Apps (tap to add or remove)</string>
+    <string name="focus_apps">Apps with a pause</string>
     <string name="focus_limit">Daily limit</string>
-    <string name="focus_no_limit">None</string>
+    <string name="focus_no_limit">No limit, pause only</string>
+    <string name="focus_minutes">%1$d minutes a day</string>
+    <string name="focus_row_pause">Pause only</string>
+    <string name="focus_row_limit">Pause · limit %1$d min a day</string>
+    <string name="focus_limit_explain">After this much use in a day, Able shows a reminder when you open the app.</string>
+    <plurals name="focus_hero_count">
+        <item quantity="one">%d app with a pause</item>
+        <item quantity="other">%d apps with a pause</item>
+    </plurals>
+    <plurals name="focus_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>

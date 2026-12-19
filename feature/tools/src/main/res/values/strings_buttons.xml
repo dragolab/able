@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Button shortcuts tool (BTN-001..BTN-003). -->
+<!-- Shortcuts and gestures tool (BTN-001..BTN-003). -->
 <resources>
-    <string name="buttons_hero_title">Run actions with the volume keys</string>
+    <string name="buttons_hero_title">Run actions with the volume keys and the status bar</string>
     <string name="buttons_status_service_off">Accessibility service off</string>
     <string name="buttons_status_off">Off</string>
     <string name="buttons_status_no_mapping">On, no gesture assigned yet</string>
     <string name="buttons_status_on">Active</string>
     <string name="buttons_open_accessibility">Open Accessibility settings</string>
     <string name="buttons_help_service_title">How button shortcuts work</string>
-    <string name="buttons_help_service_text">Able\'s Accessibility service watches volume key presses only while this tool is on and at least one gesture is assigned; otherwise Android does not pass any key to Able. Other keys are never touched. Nothing is stored or sent.\n\nIt is the same service used by Screen lock and App lock.\n\nHow to turn it off: switch \"Button shortcuts\" off, or turn off the service in Android Settings › Accessibility › Able.</string>
-    <string name="buttons_enable_title">Button shortcuts</string>
-    <string name="buttons_enable_summary">Recognise the volume key gestures below. Off by default.</string>
+    <string name="buttons_help_service_text">Able\'s Accessibility service watches volume key presses only while this tool is on and at least one gesture is assigned; otherwise Android does not pass any key to Able. Other keys are never touched. Nothing is stored or sent.\n\nIt is the same service used by Screen lock and App lock.\n\nHow to turn it off: switch \"Shortcuts and gestures\" off, or turn off the service in Android Settings › Accessibility › Able.</string>
+    <string name="buttons_enable_title">Shortcuts and gestures</string>
+    <string name="buttons_enable_summary">Recognise the gestures below. Off by default.</string>
 
-    <string name="buttons_gestures_title">Gestures</string>
+    <string name="buttons_gestures_title">Volume keys</string>
     <string name="buttons_help_gestures_title">Gestures and the volume</string>
     <string name="buttons_help_gestures_text">Double press: the first press changes the volume as usual; if the second press comes quickly, Able runs the action instead and (optionally) puts the volume back. Single presses are never delayed.\n\nLong press: when assigned, Able holds back that key\'s press. A short press still changes the volume by one step when you release it, but holding the key to change the volume continuously no longer works for that key.\n\nBoth keys together: press volume up and down at the same time and release quickly. Holding both for a few seconds stays Android\'s Accessibility shortcut and does not run Able\'s action.\n\nDuring calls and while the phone rings, keys always work normally.</string>
     <string name="buttons_gesture_both">Volume up + down together</string>
@@ -25,7 +25,7 @@
     <string name="buttons_gesture_long_hint">holding to change volume is lost for this key</string>
     <string name="buttons_unassigned">Not assigned</string>
     <string name="buttons_clear_cd">Remove the action of %1$s</string>
-    <string name="buttons_enable_first">Turn on Button shortcuts to assign gestures.</string>
+    <string name="buttons_enable_first">Turn on Shortcuts and gestures to assign gestures.</string>
     <string name="buttons_long_press_note">Long press assigned: a short press still changes the volume when you release the key.</string>
 
     <string name="buttons_timing_title">Timing and feedback</string>
@@ -49,7 +49,7 @@
     <string name="buttons_test_detected">Recognised: %1$s (%2$s)</string>
     <string name="buttons_test_start">Start test</string>
     <string name="buttons_test_stop">Stop test</string>
-    <string name="buttons_test_needs_setup">Turn on the Accessibility service and Button shortcuts to test.</string>
+    <string name="buttons_test_needs_setup">Turn on the Accessibility service and Shortcuts and gestures to test.</string>
 
     <string name="buttons_picker_title">Action for: %1$s</string>
     <string name="buttons_picker_tab_actions">Able actions</string>
@@ -80,4 +80,14 @@
 
     <string name="buttons_limits_title">What Android allows</string>
     <string name="buttons_limits_body">Only the volume keys can be used. Android does not pass the power key to apps, so it cannot be remapped (Able can only notice the screen turning on or off). With the screen off Android sends volume keys straight to the audio system, so shortcuts work only with the screen on, lock screen included. Actions that change system settings (NFC, Private DNS) need the phone unlocked and may open a settings panel if Able lacks access. Apps that use the volume keys themselves (camera shutter, readers) still receive presses that are not part of a gesture. If Android blocks Accessibility services, shortcuts do not work.</string>
+    <string name="buttons_bar_title">Status bar</string>
+    <string name="buttons_bar_help">Split the status bar at the top of the screen in three zones: left, centre and right. Double-tap or hold a zone to run its action. Swiping down still opens the notifications. The zones work only while the phone is unlocked and the status bar is visible, so they never get in the way of full-screen videos and games.</string>
+    <string name="buttons_bar_left_double">Double tap, left</string>
+    <string name="buttons_bar_center_double">Double tap, centre</string>
+    <string name="buttons_bar_right_double">Double tap, right</string>
+    <string name="buttons_bar_left_long">Hold, left</string>
+    <string name="buttons_bar_center_long">Hold, centre</string>
+    <string name="buttons_bar_right_long">Hold, right</string>
+    <string name="buttons_bar_double_hint">tap the status bar twice</string>
+    <string name="buttons_bar_long_hint">hold a finger on the status bar</string>
 </resources>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Strumento Scorciatoie tasti (BTN-001..BTN-003). -->
+<!-- Strumento Scorciatoie e gesti (BTN-001..BTN-003). -->
 <resources>
-    <string name="buttons_hero_title">Esegui azioni con i tasti del volume</string>
+    <string name="buttons_hero_title">Esegui azioni con i tasti del volume e la barra di stato</string>
     <string name="buttons_status_service_off">Servizio di Accessibilità disattivato</string>
     <string name="buttons_status_off">Disattivato</string>
     <string name="buttons_status_no_mapping">Attivo, nessun gesto assegnato</string>
     <string name="buttons_status_on">Attivo</string>
     <string name="buttons_open_accessibility">Apri le impostazioni di Accessibilità</string>
     <string name="buttons_help_service_title">Come funzionano le scorciatoie tasti</string>
-    <string name="buttons_help_service_text">Il servizio di Accessibilità di Able osserva i tasti del volume solo mentre questo strumento è attivo e almeno un gesto è assegnato; altrimenti Android non passa alcun tasto ad Able. Gli altri tasti non vengono mai toccati. Non salva né invia nulla.\n\nÈ lo stesso servizio usato da Blocco schermo e Blocco app.\n\nCome disattivarlo: spegni \"Scorciatoie tasti\" oppure il servizio in Impostazioni Android › Accessibilità › Able.</string>
-    <string name="buttons_enable_title">Scorciatoie tasti</string>
-    <string name="buttons_enable_summary">Riconosci i gesti dei tasti del volume qui sotto. Disattivato all\'inizio.</string>
+    <string name="buttons_help_service_text">Il servizio di Accessibilità di Able osserva i tasti del volume solo mentre questo strumento è attivo e almeno un gesto è assegnato; altrimenti Android non passa alcun tasto ad Able. Gli altri tasti non vengono mai toccati. Non salva né invia nulla.\n\nÈ lo stesso servizio usato da Blocco schermo e Blocco app.\n\nCome disattivarlo: spegni \"Scorciatoie e gesti\" oppure il servizio in Impostazioni Android › Accessibilità › Able.</string>
+    <string name="buttons_enable_title">Scorciatoie e gesti</string>
+    <string name="buttons_enable_summary">Riconosci i gesti qui sotto. Disattivato all\'inizio.</string>
 
-    <string name="buttons_gestures_title">Gesti</string>
+    <string name="buttons_gestures_title">Tasti volume</string>
     <string name="buttons_help_gestures_title">Gesti e volume</string>
     <string name="buttons_help_gestures_text">Doppia pressione: la prima pressione cambia il volume come sempre; se la seconda arriva subito, Able esegue l\'azione e (se vuoi) rimette il volume com\'era. Le pressioni singole non vengono mai ritardate.\n\nPressione prolungata: se assegnata, Able trattiene la pressione di quel tasto. Una pressione breve cambia comunque il volume di un passo quando rilasci, ma tenere premuto il tasto per cambiare il volume in modo continuo non funziona più per quel tasto.\n\nEntrambi i tasti: premi volume su e giù insieme e rilascia subito. Tenerli premuti per qualche secondo resta la scorciatoia Accessibilità di Android e non esegue l\'azione di Able.\n\nDurante le chiamate e mentre il telefono squilla i tasti funzionano sempre normalmente.</string>
     <string name="buttons_gesture_both">Volume su + giù insieme</string>
@@ -25,7 +25,7 @@
     <string name="buttons_gesture_long_hint">per questo tasto non puoi più tenere premuto per il volume</string>
     <string name="buttons_unassigned">Non assegnato</string>
     <string name="buttons_clear_cd">Rimuovi l\'azione di %1$s</string>
-    <string name="buttons_enable_first">Attiva Scorciatoie tasti per assegnare i gesti.</string>
+    <string name="buttons_enable_first">Attiva Scorciatoie e gesti per assegnare i gesti.</string>
     <string name="buttons_long_press_note">Pressione prolungata assegnata: una pressione breve cambia comunque il volume quando rilasci il tasto.</string>
 
     <string name="buttons_timing_title">Tempi e feedback</string>
@@ -49,7 +49,7 @@
     <string name="buttons_test_detected">Riconosciuto: %1$s (%2$s)</string>
     <string name="buttons_test_start">Avvia prova</string>
     <string name="buttons_test_stop">Ferma prova</string>
-    <string name="buttons_test_needs_setup">Attiva il servizio di Accessibilità e Scorciatoie tasti per provare.</string>
+    <string name="buttons_test_needs_setup">Attiva il servizio di Accessibilità e Scorciatoie e gesti per provare.</string>
 
     <string name="buttons_picker_title">Azione per: %1$s</string>
     <string name="buttons_picker_tab_actions">Azioni di Able</string>
@@ -80,4 +80,14 @@
 
     <string name="buttons_limits_title">Cosa permette Android</string>
     <string name="buttons_limits_body">Si possono usare solo i tasti del volume. Android non passa il tasto di accensione alle app, quindi non si può riprogrammare (Able può solo accorgersi che lo schermo si accende o si spegne). Con lo schermo spento Android manda i tasti del volume direttamente al sistema audio, quindi le scorciatoie funzionano solo a schermo acceso, schermata di blocco compresa. Le azioni che cambiano impostazioni di sistema (NFC, DNS privato) richiedono il telefono sbloccato e possono aprire un pannello delle impostazioni se Able non ha l\'accesso. Le app che usano i tasti del volume (scatto della fotocamera, lettori) ricevono comunque le pressioni che non fanno parte di un gesto. Se Android blocca i servizi di Accessibilità, le scorciatoie non funzionano.</string>
+    <string name="buttons_bar_title">Barra di stato</string>
+    <string name="buttons_bar_help">Divide la barra di stato in alto in tre zone: sinistra, centro e destra. Tocca due volte o tieni premuta una zona per eseguire la sua azione. Scorrere verso il basso apre comunque le notifiche. Le zone funzionano solo con il telefono sbloccato e la barra di stato visibile, quindi non disturbano video e giochi a schermo intero.</string>
+    <string name="buttons_bar_left_double">Doppio tocco, sinistra</string>
+    <string name="buttons_bar_center_double">Doppio tocco, centro</string>
+    <string name="buttons_bar_right_double">Doppio tocco, destra</string>
+    <string name="buttons_bar_left_long">Pressione lunga, sinistra</string>
+    <string name="buttons_bar_center_long">Pressione lunga, centro</string>
+    <string name="buttons_bar_right_long">Pressione lunga, destra</string>
+    <string name="buttons_bar_double_hint">tocca due volte la barra di stato</string>
+    <string name="buttons_bar_long_hint">tieni il dito sulla barra di stato</string>
 </resources>

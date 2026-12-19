@@ -73,6 +73,12 @@ fun ButtonGesture.titleRes(): Int = when (this) {
     ButtonGesture.DOUBLE_DOWN -> R.string.buttons_gesture_double_down
     ButtonGesture.LONG_UP -> R.string.buttons_gesture_long_up
     ButtonGesture.LONG_DOWN -> R.string.buttons_gesture_long_down
+    ButtonGesture.BAR_LEFT_DOUBLE -> R.string.buttons_bar_left_double
+    ButtonGesture.BAR_CENTER_DOUBLE -> R.string.buttons_bar_center_double
+    ButtonGesture.BAR_RIGHT_DOUBLE -> R.string.buttons_bar_right_double
+    ButtonGesture.BAR_LEFT_LONG -> R.string.buttons_bar_left_long
+    ButtonGesture.BAR_CENTER_LONG -> R.string.buttons_bar_center_long
+    ButtonGesture.BAR_RIGHT_LONG -> R.string.buttons_bar_right_long
 }
 
 @StringRes
@@ -80,6 +86,8 @@ fun ButtonGesture.hintRes(): Int = when (this) {
     ButtonGesture.VOLUME_BOTH -> R.string.buttons_gesture_both_hint
     ButtonGesture.DOUBLE_UP, ButtonGesture.DOUBLE_DOWN -> R.string.buttons_gesture_double_hint
     ButtonGesture.LONG_UP, ButtonGesture.LONG_DOWN -> R.string.buttons_gesture_long_hint
+    ButtonGesture.BAR_LEFT_DOUBLE, ButtonGesture.BAR_CENTER_DOUBLE, ButtonGesture.BAR_RIGHT_DOUBLE -> R.string.buttons_bar_double_hint
+    ButtonGesture.BAR_LEFT_LONG, ButtonGesture.BAR_CENTER_LONG, ButtonGesture.BAR_RIGHT_LONG -> R.string.buttons_bar_long_hint
 }
 
 /** Human label for an assigned target; package names when an app is no longer installed. */

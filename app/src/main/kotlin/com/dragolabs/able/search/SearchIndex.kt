@@ -164,15 +164,9 @@ object SearchIndex {
         ToolId.SPEEDTEST -> ToolsR.string.tools_speedtest_title to Icons.Rounded.Speed
         ToolId.DOWNDETECTOR -> ToolsR.string.tools_downdetector_title to Icons.Rounded.CloudOff
         ToolId.FOUNTAINS -> ToolsR.string.tools_fountains_title to Icons.Rounded.WaterDrop
-        ToolId.WALLET -> ToolsR.string.tools_wallet_title to Icons.Rounded.CreditCard
-        ToolId.WAKE_ON_LAN -> ToolsR.string.tools_wol_title to Icons.Rounded.PowerSettingsNew
-        ToolId.NFC_NOTE -> ToolsR.string.tools_nfcnote_title to Icons.Rounded.Nfc
         ToolId.NETDIAG -> ToolsR.string.tools_netdiag_title to Icons.Rounded.Lan
         ToolId.BARCODE -> ToolsR.string.tools_barcode_title to Icons.Rounded.QrCodeScanner
         ToolId.NFC_TOOLS -> ToolsR.string.tools_nfctools_title to Icons.Rounded.Nfc
-        ToolId.GPS_TRACKS -> ToolsR.string.tools_gpstracks_title to Icons.Rounded.Route
-        ToolId.FOCUS -> ToolsR.string.tools_focus_title to Icons.Rounded.SelfImprovement
-        ToolId.TAP_ZONES -> ToolsR.string.tools_tapzones_title to Icons.Rounded.TouchApp
         ToolId.OBD -> ToolsR.string.tools_obd_title to Icons.Rounded.DirectionsCar
     }
 
@@ -197,15 +191,9 @@ object SearchIndex {
         ToolId.SPEEDTEST -> R.string.search_kw_tool_speedtest
         ToolId.DOWNDETECTOR -> R.string.search_kw_tool_downdetector
         ToolId.FOUNTAINS -> R.string.search_kw_tool_fountains
-        ToolId.WALLET -> R.string.search_kw_tool_wallet
-        ToolId.WAKE_ON_LAN -> R.string.search_kw_tool_wol
-        ToolId.NFC_NOTE -> R.string.search_kw_tool_nfcnote
         ToolId.NETDIAG -> R.string.search_kw_tool_netdiag
         ToolId.BARCODE -> R.string.search_kw_tool_barcode
         ToolId.NFC_TOOLS -> R.string.search_kw_tool_nfctools
-        ToolId.GPS_TRACKS -> R.string.search_kw_tool_gpstracks
-        ToolId.FOCUS -> R.string.search_kw_tool_focus
-        ToolId.TAP_ZONES -> R.string.search_kw_tool_tapzones
         ToolId.OBD -> R.string.search_kw_tool_obd
     }
 

@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tools_focus_title">Focus</string>
-    <string name="tools_focus_summary">Pausa consapevole e limiti giornalieri per le app scelte</string>
-    <string name="focus_disclosure_title">Usa il servizio di accessibilità</string>
-    <string name="focus_disclosure">Able legge soltanto quale app passa in primo piano per mostrare la schermata di pausa. Nulla viene salvato o inviato e la funzione resta spenta finché non la attivi.</string>
-    <string name="focus_needs_service">Attiva il servizio di accessibilità di Able.</string>
-    <string name="focus_open_accessibility">Impostazioni accessibilità</string>
-    <string name="focus_needs_usage">I limiti giornalieri richiedono l accesso all utilizzo.</string>
-    <string name="focus_open_usage">Accesso all utilizzo</string>
+    <string name="applock_tab_lock">Blocco</string>
+    <string name="applock_tab_focus">Focus</string>
+    <string name="focus_hero_title">Una pausa prima delle app che ti distraggono</string>
+    <string name="focus_hero_none">Nessuna app scelta.</string>
+    <string name="focus_help_title">Come funziona Focus</string>
+    <string name="focus_help_text">Quando apri un\'app che hai scelto, Able mostra prima una breve schermata di pausa con un conto alla rovescia; poi puoi proseguire o chiuderla. Con un limite giornaliero, superati quei minuti di uso nella giornata Able mostra invece un promemoria. Usa lo stesso servizio di Accessibilità di Blocco app e legge solo il nome del pacchetto dell\'app in primo piano. I limiti giornalieri richiedono anche l\'accesso ai dati di utilizzo per contare i minuti. Nulla viene salvato o inviato.</string>
+    <string name="focus_usage_on">Accesso ai dati di utilizzo concesso</string>
+    <string name="focus_usage_needed">I limiti giornalieri richiedono l\'accesso ai dati di utilizzo</string>
+    <string name="focus_usage_optional">Dati di utilizzo: solo per i limiti giornalieri</string>
+    <string name="focus_open_usage">Apri accesso ai dati di utilizzo</string>
     <string name="focus_enable">Pausa prima di aprire</string>
+    <string name="focus_enable_summary">Mostra una schermata di pausa prima delle app scelte</string>
     <string name="focus_delay">Durata della pausa</string>
-    <string name="focus_apps">App (tocca per aggiungere o togliere)</string>
+    <string name="focus_apps">App con pausa</string>
     <string name="focus_limit">Limite giornaliero</string>
-    <string name="focus_no_limit">Nessuno</string>
+    <string name="focus_no_limit">Nessun limite, solo pausa</string>
+    <string name="focus_minutes">%1$d minuti al giorno</string>
+    <string name="focus_row_pause">Solo pausa</string>
+    <string name="focus_row_limit">Pausa · limite %1$d min al giorno</string>
+    <string name="focus_limit_explain">Superato questo uso nella giornata, Able mostra un promemoria quando apri l\'app.</string>
+    <plurals name="focus_hero_count">
+        <item quantity="one">%d app con pausa</item>
+        <item quantity="other">%d app con pausa</item>
+    </plurals>
+    <plurals name="focus_seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
 </resources>

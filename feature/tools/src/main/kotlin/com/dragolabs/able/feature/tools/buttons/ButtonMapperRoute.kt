@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.SmartButton
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Vibration
@@ -240,7 +241,8 @@ fun ButtonMapperScreen(
                 verticalArrangement = Arrangement.spacedBy(AbleSpacing.lg),
             ) {
                 HeroCard(state, actions)
-                GesturesCard(state, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
+                GesturesCard(state, volume = true, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
+                GesturesCard(state, volume = false, onPick = { picking = it }, onClear = { actions.onAssign(it, null) })
                 TimingCard(state.config, actions)
                 TestCard(state, actions)
                 StatusBanner(
@@ -318,21 +320,26 @@ private fun HeroCard(state: ButtonMapperUiState, actions: ButtonMapperActions) {
 }
 
 @Composable
-private fun GesturesCard(state: ButtonMapperUiState, onPick: (ButtonGesture) -> Unit, onClear: (ButtonGesture) -> Unit) {
+private fun GesturesCard(
+    state: ButtonMapperUiState,
+    volume: Boolean,
+    onPick: (ButtonGesture) -> Unit,
+    onClear: (ButtonGesture) -> Unit,
+) {
     val haptics = rememberAbleHaptics()
     AbleCard(
-        title = stringResource(R.string.buttons_gestures_title),
-        icon = Icons.Rounded.SmartButton,
+        title = stringResource(if (volume) R.string.buttons_gestures_title else R.string.buttons_bar_title),
+        icon = if (volume) Icons.Rounded.SmartButton else Icons.Rounded.TouchApp,
         style = AbleCardStyle.Outlined,
         trailing = {
             HelpButton(
-                title = stringResource(R.string.buttons_help_gestures_title),
-                text = stringResource(R.string.buttons_help_gestures_text),
+                title = stringResource(if (volume) R.string.buttons_help_gestures_title else R.string.buttons_bar_title),
+                text = stringResource(if (volume) R.string.buttons_help_gestures_text else R.string.buttons_bar_help),
             )
         },
     ) {
         ListGroup {
-            ButtonGesture.entries.forEach { gesture ->
+            ButtonGesture.entries.filter { it.isVolume == volume }.forEach { gesture ->
                 item { shape ->
                     val target = state.config.mappings[gesture]
                     ActionRow(

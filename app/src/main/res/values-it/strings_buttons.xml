@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scorciatoie tasti (BTN-002): esiti quando un gesto non può eseguire la sua azione. -->
+<!-- Scorciatoie e gesti (BTN-002): esiti quando un gesto non può eseguire la sua azione. -->
 <resources>
     <string name="buttons_result_app_missing">Scorciatoia tasti: l\'app non è più installata o non si può aprire.</string>
     <string name="buttons_result_action_missing">Scorciatoia tasti: questa azione non è più disponibile.</string>

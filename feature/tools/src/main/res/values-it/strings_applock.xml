@@ -16,7 +16,7 @@
     <string name="applock_service_off">Servizio di Accessibilità disattivato</string>
     <string name="applock_open_accessibility">Apri le impostazioni di Accessibilità</string>
     <string name="applock_help_service_title">Perché il servizio di Accessibilità</string>
-    <string name="applock_help_service_text">Per sapere quando un\'app bloccata passa in primo piano, il servizio di Accessibilità di Able legge il nome del pacchetto dell\'app la cui finestra si è appena aperta. Non legge il contenuto dell\'app né ciò che digiti, e non salva né invia nulla.\n\nÈ lo stesso servizio usato da Blocco schermo e Scorciatoie tasti; ogni funzione agisce solo quando la attivi.\n\nCome disattivarlo: Impostazioni Android › Accessibilità › Able.</string>
+    <string name="applock_help_service_text">Per sapere quando un\'app bloccata passa in primo piano, il servizio di Accessibilità di Able legge il nome del pacchetto dell\'app la cui finestra si è appena aperta. Non legge il contenuto dell\'app né ciò che digiti, e non salva né invia nulla.\n\nÈ lo stesso servizio usato da Blocco schermo e Scorciatoie e gesti; ogni funzione agisce solo quando la attivi.\n\nCome disattivarlo: Impostazioni Android › Accessibilità › Able.</string>
     <string name="applock_secure_off">Nessun blocco schermo impostato</string>
     <string name="applock_secure_biometric">Blocco schermo e impronta/volto pronti</string>
     <string name="applock_secure_credential">Blocco schermo pronto (PIN, sequenza o password)</string>

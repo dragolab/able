@@ -809,19 +809,19 @@ Use case IDs are stable. Android, the launcher, and Shizuku are external actors:
 
 ## Candidate features use cases (added 2026-12-19)
 
-- UC-WALLET-001 (Cards & passes): the user opens the tool: Cards & passes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-NET-004 (Wake-on-LAN): the user opens the tool: Wake-on-LAN, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-NFC-003 (Encrypted NFC note): the user opens the tool: Encrypted NFC note, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-WALLET-001 (Cards & passes): the user opens the tool: Codes and cards › Cards, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NET-004 (Wake-on-LAN): the user opens the tool: Network tools › Wake, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NFC-003 (Encrypted NFC note): the user opens the tool: NFC tags › Note, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-NFC-001 (NFC tags): the user opens the tool: NFC tags, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-NFC-002 (NFC action tags): the user opens the tool: NFC tags + NfcActionActivity, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-QR-001 (QR scanner): the user opens the tool: QR and barcodes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-QR-002 (QR generator): the user opens the tool: QR and barcodes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-GPS-004 (GPS track recording): the user opens the tool: GPS tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-GPS-005 (GPX import/export): the user opens the tool: GPS tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-QR-001 (QR scanner): the user opens the tool: Codes and cards › Scan / Create, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-QR-002 (QR generator): the user opens the tool: Codes and cards › Scan / Create, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GPS-004 (GPS track recording): the user opens the tool: GPS points and tracks › Tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GPS-005 (GPX import/export): the user opens the tool: GPS points and tracks › Tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-NET-001 (Network info): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-NET-002 (Ping and DNS lookup): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-NET-003 (LAN scan): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-FOC-001 (Mindful pause): the user opens the tool: Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-FOC-002 (Daily app limit): the user opens the tool: Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-GEST-001 (Tap zones): the user opens the tool: Tap zones, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
-- UC-WIDGET-002 (RAM and storage widgets): the user opens the widgets, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-FOC-001 (Mindful pause): the user opens the tool: App lock and Focus › Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-FOC-002 (Daily app limit): the user opens the tool: App lock and Focus › Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GEST-001 (Status-bar gestures): the user opens the tool: Shortcuts and gestures › Status bar, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-WIDGET-002 (System widget): the user opens the widgets, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.

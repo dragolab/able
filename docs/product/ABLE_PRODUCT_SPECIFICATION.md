@@ -989,23 +989,25 @@ Verification: unit tests (BackgroundParityTest, PackageCommandsTest). Command ou
 
 Source: docs/research/candidate-features-analysis.md (sections 2 and 3.1, 3.3, 3.4 partial). Acceptance criteria below are proposals until tested on named devices; none is marked passed.
 
+Revised 2026-12-19 (0.12.1, owner review): the features are grouped into existing tools instead of nine separate ones (ADR-058). Codes and cards = QR scan/create + loyalty cards; NFC tags = read/write/action tags + encrypted note; Network tools = info, ping/DNS, LAN scan + Wake-on-LAN; GPS points and tracks = saved points + track recording; App lock and Focus = app lock + mindful pause/limits; Shortcuts and gestures = volume keys + status-bar zones; one System widget replaces the RAM and storage widgets.
+
 | ID | Name | Scope and limits | Surface |
 | --- | --- | --- | --- |
-| WALLET-001 | Cards & passes | Loyalty cards with barcode/QR stored locally, max brightness when shown, light .pkpass import (no OCR/OpenCV) | tool: Cards & passes |
-| NET-004 | Wake-on-LAN | Saved devices, UDP magic packet on port 9; Quick SSH commands deferred to v2 | tool: Wake-on-LAN |
-| NFC-003 | Encrypted NFC note | AES-256-GCM note (PBKDF2-SHA256) on a single tag; no multi-tag, no photos | tool: Encrypted NFC note |
+| WALLET-001 | Cards & passes | Loyalty cards with barcode/QR stored locally, max brightness when shown, light .pkpass import (no OCR/OpenCV) | tool: Codes and cards › Cards |
+| NET-004 | Wake-on-LAN | Saved devices, UDP magic packet on port 9; Quick SSH commands deferred to v2 | tool: Network tools › Wake |
+| NFC-003 | Encrypted NFC note | AES-256-GCM note (PBKDF2-SHA256) on a single tag; no multi-tag, no photos | tool: NFC tags › Note |
 | NFC-001 | NFC tags | Read UID/tech/NDEF, write link/text, erase | tool: NFC tags |
 | NFC-002 | NFC action tags | Tag written by Able runs a catalog action or opens a tool after user confirmation (`able://action/<id>`) | tool: NFC tags + NfcActionActivity |
-| QR-001 | QR scanner | Camera and image scan with ZXing, local history; CAMERA asked only when opening the scanner | tool: QR and barcodes |
-| QR-002 | QR generator | QR, Code 128, EAN-13, PDF417, Data Matrix; share/save image not yet implemented | tool: QR and barcodes |
-| GPS-004 | GPS track recording | Explicit start/pause/stop, foreground service type location, 2/5/15 s interval, stats, waypoints | tool: GPS tracks |
-| GPS-005 | GPX import/export | GPX 1.1 via Storage Access Framework; tracks stored on device | tool: GPS tracks |
+| QR-001 | QR scanner | Camera and image scan with ZXing, local history; CAMERA asked only when opening the scanner | tool: Codes and cards › Scan / Create |
+| QR-002 | QR generator | QR, Code 128, EAN-13, PDF417, Data Matrix; share as PNG image | tool: Codes and cards › Scan / Create |
+| GPS-004 | GPS track recording | Explicit start/pause/stop, foreground service type location, 2/5/15 s interval, stats, waypoints | tool: GPS points and tracks › Tracks |
+| GPS-005 | GPX import/export | GPX 1.1 via Storage Access Framework; tracks stored on device | tool: GPS points and tracks › Tracks |
 | NET-001 | Network info | IP, gateway, DNS, Private DNS, Wi-Fi signal | tool: Network tools |
 | NET-002 | Ping and DNS lookup | TCP ping and DNS lookup (no ICMP) | tool: Network tools |
 | NET-003 | LAN scan | Concurrent TCP/reachability scan of the local subnet; mDNS not yet implemented | tool: Network tools |
-| FOC-001 | Mindful pause | Pause screen before chosen apps via Accessibility; off by default | tool: Focus |
-| FOC-002 | Daily app limit | Per-app daily limit via Usage access; in-app section blocking not implemented | tool: Focus |
-| GEST-001 | Tap zones | Three status-bar zones, tap/double/long mapped to catalog actions; off by default; swipe down still opens the shade | tool: Tap zones |
-| WIDGET-002 | RAM and storage widgets | Glance widgets showing RAM and internal storage usage | widgets |
+| FOC-001 | Mindful pause | Pause screen before chosen apps via Accessibility; off by default | tool: App lock and Focus › Focus |
+| FOC-002 | Daily app limit | Per-app daily limit via Usage access; in-app section blocking not implemented | tool: App lock and Focus › Focus |
+| GEST-001 | Status-bar gestures | Three status-bar zones (left, centre, right), double tap and hold mapped to any Shortcuts-and-gestures target (action, camera, app, activity); off by default; only while unlocked and the bar is visible; swipe down still opens the shade | tool: Shortcuts and gestures › Status bar |
+| WIDGET-002 | System widget | One Glance widget with RAM and internal storage in use, styled like the battery widget, each row opening its tool | widgets |
 
-Unsupported/error states: no NFC hardware or NFC off (banner with settings link); no camera permission (scanner stays closed); GPS off (recording refuses to start); Accessibility service off (Focus and Tap zones show a banner); Usage access missing (limits not enforced, banner shown); wrong password or non-Able tag (NFC note). Deferred: Quick SSH commands, NFC multi-tag archive, mDNS discovery, barcode image share/save, OCR.
+Unsupported/error states: no NFC hardware or NFC off (banner with settings link); no camera permission (scanner stays closed); GPS off (recording refuses to start); Accessibility service off (App lock and Focus show the requirement and a settings button); Usage access missing (limits not enforced, banner shown); wrong password or non-Able tag (NFC note). Deferred: Quick SSH commands, NFC multi-tag archive, mDNS discovery, OCR.

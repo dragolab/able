@@ -4,10 +4,12 @@
     <string name="whats_new_ok">Ho capito</string>
     <string name="whats_new_full_notes">Note complete</string>
     <string-array name="whats_new_items">
-        <item>Monitor batteria: scegli cosa mostrano la card e la notifica, con consumo attivo e a riposo, tempo da sveglio e in sospensione profonda; lo storico ha una pagina sua.</item>
-        <item>Home: trascina le card per riordinarle e scegli fino a 8 azioni rapide.</item>
-        <item>Notifiche di aggiornamento: Able ti avvisa quando esce una nuova versione (attivale in Impostazioni → Aggiornamenti) e la mostra in cima alla Home.</item>
-        <item>Schermate più ordinate: filtri compatti in Spazio di archiviazione, un solo pulsante Filtri in App → Background, icone delle app nell\'uso della batteria, Diagnosi auto ricorda dove eri.</item>
-        <item>Correzioni: testi leggibili sulle card colorate, opzioni del Blocco schermo, pulsanti della modalità batteria e joystick del Fake GPS; tolti i filtri delle Fontanelle.</item>
+        <item>Codici e tessere: scansiona e crea QR e codici a barre, e conserva le tessere fedeltà (scansionate, inserite a mano o importate da .pkpass) da mostrare in cassa.</item>
+        <item>Tag NFC: leggi un tag, scrivi un link, un testo o un\'azione Able (confermata a ogni lettura), cancellalo o salvaci una nota cifrata.</item>
+        <item>Strumenti di rete: dettagli della connessione, ping, ricerca DNS, dispositivi sulla tua Wi-Fi e Wake-on-LAN.</item>
+        <item>Punti e percorsi GPS: registra un percorso con distanza, velocità e dislivello, e importa o esporta GPX.</item>
+        <item>Blocco app e Focus: una pausa consapevole prima delle app che scegli, con limiti giornalieri facoltativi.</item>
+        <item>Scorciatoie e gesti: tocca due volte o tieni premuto a sinistra, al centro o a destra della barra di stato per eseguire un\'azione.</item>
+        <item>Nuovo widget Sistema con RAM e archiviazione. Le sezioni di Diagnosi auto seguono il gesto indietro mentre scorri, anche quelle scurite.</item>
     </string-array>
 </resources>

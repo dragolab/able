@@ -20,7 +20,7 @@
     <string name="tools_hint_storage">Rivedi file grandi e download vecchi</string>
     <string name="tools_hint_activities">Apri direttamente le schermate delle app</string>
     <string name="tools_hint_shortcuts">Scorciatoie nella Home con icone personalizzate</string>
-    <string name="tools_hint_gps">Salva e condividi coordinate</string>
+    <string name="tools_hint_gps">Salva coordinate, registra percorsi, GPX</string>
     <string name="tools_hint_level">Livella a bolla con l\'accelerometro</string>
     <string name="tools_hint_ruler">Righello sullo schermo</string>
     <string name="tools_hint_compass">Direzione magnetica</string>
@@ -33,7 +33,7 @@
     <string name="tools_storage_title">Spazio di archiviazione</string>
     <string name="tools_shortcuts_title">Crea scorciatoie</string>
     <string name="tools_activities_title">Avvio attività</string>
-    <string name="tools_gps_title">Coordinate GPS</string>
+    <string name="tools_gps_title">Punti e percorsi GPS</string>
     <string name="tools_level_title">Livella</string>
     <string name="tools_ruler_title">Righello</string>
     <string name="tools_compass_title">Bussola</string>
@@ -253,11 +253,11 @@
     <string name="tools_dns_deleted">\"%1$s\" rimosso.</string>
     <string name="tools_dns_delete">Elimina %1$s</string>
     <string name="tools_shell_title">Shell comandi</string>
-    <string name="tools_applock_title">Blocco app</string>
-    <string name="tools_buttons_title">Scorciatoie tasti</string>
+    <string name="tools_applock_title">Blocco app e Focus</string>
+    <string name="tools_buttons_title">Scorciatoie e gesti</string>
     <string name="tools_section_advanced">Avanzati</string>
-    <string name="tools_hint_buttons">Gesti dei tasti volume per azioni e app</string>
-    <string name="tools_hint_applock">Chiedi impronta, volto o PIN per aprire app</string>
+    <string name="tools_hint_buttons">Tasti volume e tocchi sulla barra di stato per azioni e app</string>
+    <string name="tools_hint_applock">Impronta prima di aprire le app, pausa consapevole, limiti giornalieri</string>
     <string name="tools_hint_shell">Esegui comandi shell tramite Shizuku</string>
     <string name="tools_memory_title">RAM e processi</string>
     <string name="tools_hint_memory">Uso della RAM e app in esecuzione</string>

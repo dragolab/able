@@ -16,7 +16,7 @@
     <string name="applock_service_off">Accessibility service off</string>
     <string name="applock_open_accessibility">Open Accessibility settings</string>
     <string name="applock_help_service_title">Why the Accessibility service</string>
-    <string name="applock_help_service_text">To know when a locked app comes to the front, Able\'s Accessibility service reads the package name of the app whose window just opened. It does not read the app\'s content or what you type, and nothing is stored or sent.\n\nIt is the same service used by Screen lock and Button shortcuts; each feature works only when you turn it on.\n\nHow to turn it off: Android Settings › Accessibility › Able.</string>
+    <string name="applock_help_service_text">To know when a locked app comes to the front, Able\'s Accessibility service reads the package name of the app whose window just opened. It does not read the app\'s content or what you type, and nothing is stored or sent.\n\nIt is the same service used by Screen lock and Shortcuts and gestures; each feature works only when you turn it on.\n\nHow to turn it off: Android Settings › Accessibility › Able.</string>
     <string name="applock_secure_off">No screen lock set</string>
     <string name="applock_secure_biometric">Screen lock and fingerprint/face ready</string>
     <string name="applock_secure_credential">Screen lock ready (PIN, pattern or password)</string>

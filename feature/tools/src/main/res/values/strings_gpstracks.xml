@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tools_gpstracks_title">GPS tracks</string>
-    <string name="tools_gpstracks_summary">Record routes with stats, import and export GPX</string>
     <string name="gpstracks_channel">Track recording</string>
     <string name="gpstracks_recording">Recording track</string>
     <string name="gpstracks_record">Record a track</string>
@@ -21,6 +19,20 @@
     <string name="gpstracks_exported">GPX file saved.</string>
     <string name="gpstracks_gps_off">Turn on location in Android settings to record.</string>
     <string name="gpstracks_speed">Speed</string>
-    <string name="gpstracks_avg">average</string>
+    <string name="gpstracks_avg">Average speed</string>
     <string name="gpstracks_alt">Altitude</string>
+    <string name="gpstracks_status_idle">Not recording</string>
+    <string name="gpstracks_status_on">Recording</string>
+    <string name="gpstracks_status_paused">Paused</string>
+    <string name="gpstracks_saved">Saved tracks</string>
+    <string name="gpstracks_empty_title">No tracks yet</string>
+    <string name="gpstracks_empty_message">Recorded and imported tracks appear here.</string>
+    <string name="gpstracks_delete">Delete</string>
+    <string name="gpstracks_delete_title">Delete this track?</string>
+    <string name="gpstracks_delete_message">The track of %1$s will be removed from this device.</string>
+    <string name="gpstracks_distance">Distance</string>
+    <string name="gpstracks_time">Time</string>
+    <string name="gpstracks_climb">Climb</string>
+    <string name="gps_tab_points">Points</string>
+    <string name="gps_tab_tracks">Tracks</string>
 </resources>
