@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_netdiag_title">Strumenti di rete</string>
+    <string name="tools_netdiag_summary">IP, ping, DNS lookup e scansione LAN</string>
+    <string name="netdiag_timeout">timeout</string>
+    <string name="netdiag_dns_none">Nessun risultato</string>
+    <string name="netdiag_info">Connessione</string>
+    <string name="netdiag_offline">Nessuna rete attiva.</string>
+    <string name="netdiag_refresh">Aggiorna</string>
+    <string name="netdiag_ping_dns">Ping e DNS</string>
+    <string name="netdiag_host">Host o IP</string>
+    <string name="netdiag_scan">Scansione LAN</string>
+    <string name="netdiag_scan_note">Cerca dispositivi nella tua sottorete provando alcune porte comuni. Scansiona solo reti tue o che gestisci.</string>
+    <string name="netdiag_scan_start">Scansiona la rete</string>
+    <string name="netdiag_stop">Ferma</string>
+</resources>

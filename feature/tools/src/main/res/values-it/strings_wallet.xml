@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_wallet_title">Tessere e pass</string>
+    <string name="tools_wallet_summary">Tessere fedeltà e pass con codice a barre, offline</string>
+    <string name="wallet_local_title">Salvate solo su questo dispositivo</string>
+    <string name="wallet_local_message">Le tessere non vengono mai caricate online. Lo schermo va alla massima luminosità mentre il codice è visibile.</string>
+    <string name="wallet_add">Aggiungi una tessera</string>
+    <string name="wallet_name">Nome negozio</string>
+    <string name="wallet_code">Numero o testo del codice</string>
+    <string name="wallet_save">Salva tessera</string>
+    <string name="wallet_import_pkpass">Importa .pkpass</string>
+    <string name="wallet_empty">Nessuna tessera salvata.</string>
+    <string name="wallet_delete">Elimina</string>
+    <string name="wallet_close">Chiudi</string>
+    <string name="wallet_invalid_code">Nome o codice mancante, oppure codice non valido per questo formato.</string>
+    <string name="wallet_import_failed">Questo file non contiene un codice a barre leggibile.</string>
+</resources>

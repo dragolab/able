@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_barcode_title">QR e codici a barre</string>
+    <string name="tools_barcode_summary">Scansiona e crea QR e codici a barre, offline</string>
+    <string name="barcode_scan">Scansiona</string>
+    <string name="barcode_generate">Crea</string>
+    <string name="barcode_camera">Apri fotocamera</string>
+    <string name="barcode_stop">Ferma</string>
+    <string name="barcode_image">Da immagine</string>
+    <string name="barcode_none">Nessun codice trovato nell immagine.</string>
+    <string name="barcode_result">Risultato</string>
+    <string name="barcode_copy">Copia</string>
+    <string name="barcode_open">Apri</string>
+    <string name="barcode_url_warning">Controlla l indirizzo prima di aprire un link da un codice.</string>
+    <string name="barcode_history">Cronologia</string>
+    <string name="barcode_clear">Cancella cronologia</string>
+    <string name="barcode_content">Contenuto</string>
+</resources>

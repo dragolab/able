@@ -151,3 +151,7 @@ Record exact model, Android build, Able build, Shizuku version/state, launcher, 
 - TV-specific flows pass D-pad and Play TV usability review before TV distribution is claimed.
 - Monitor power impact is measured and published internally; continuous monitoring remains opt-in.
 - Public sharing decision taken 2026-11-22 (ADR-011 revised): `LICENSE` (GPLv3) and `NOTICE.md` are present and T-REPO-01 passes before each push; third-party notices (UAD-ng, ACRA, and any reused code) are complete before a GitHub release with binaries.
+
+## Candidate features added 2026-12-19
+
+Plans (all NOT yet run): T-WALLET-01 (add card, show code at full brightness, import a real .pkpass), T-WOL-01 (wake a PC on the same Wi-Fi), T-NFC-01 (write/read/erase NTAG, encrypted note round trip, wrong password), T-NFC-02 (action tag asks for confirmation then runs), T-QR-01 (scan QR/EAN from camera and image, generate and re-scan), T-GPS-04 (30 min walk with screen off, battery and notification Stop), T-GPS-05 (GPX round trip with another app), T-NET-01 (LAN scan on a known /24), T-FOC-01 (pause screen, limit enforced with Usage access), T-GEST-01 (zones do not block the notification shade; behaviour in fullscreen apps), T-WIDGET-02 (RAM/storage widgets). Device and Android version must be recorded with each result.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_focus_title">Focus</string>
+    <string name="tools_focus_summary">Pausa consapevole e limiti giornalieri per le app scelte</string>
+    <string name="focus_disclosure_title">Usa il servizio di accessibilità</string>
+    <string name="focus_disclosure">Able legge soltanto quale app passa in primo piano per mostrare la schermata di pausa. Nulla viene salvato o inviato e la funzione resta spenta finché non la attivi.</string>
+    <string name="focus_needs_service">Attiva il servizio di accessibilità di Able.</string>
+    <string name="focus_open_accessibility">Impostazioni accessibilità</string>
+    <string name="focus_needs_usage">I limiti giornalieri richiedono l accesso all utilizzo.</string>
+    <string name="focus_open_usage">Accesso all utilizzo</string>
+    <string name="focus_enable">Pausa prima di aprire</string>
+    <string name="focus_delay">Durata della pausa</string>
+    <string name="focus_apps">App (tocca per aggiungere o togliere)</string>
+    <string name="focus_limit">Limite giornaliero</string>
+    <string name="focus_no_limit">Nessuno</string>
+</resources>

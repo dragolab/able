@@ -287,7 +287,55 @@
             </intent-filter>
         </activity>
 
+        <!-- FOC-001/002: pause screen, started only by the Accessibility service -->
+        <activity
+            android:name=".focus.FocusPauseActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.dragolabs.able.focus"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- NFC-002: tags written by Able (not BROWSABLE: only NFC dispatch reaches it) -->
+        <activity
+            android:name=".nfc.NfcActionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="able" />
+            </intent-filter>
+        </activity>
+
         <!-- Glance AppWidgets (MON-004, CUST-002) -->
+        <receiver
+            android:name=".widget.AbleRamWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_ram_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ram_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.AbleStorageWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_storage_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_storage_info" />
+        </receiver>
+
         <receiver
             android:name=".widget.AbleBatteryWidgetReceiver"
             android:exported="true"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tapzones_title">Tap zones</string>
+    <string name="tools_tapzones_summary">Run Able actions from taps on the status bar</string>
+    <string name="tapzones_disclosure_title">Uses the Accessibility service</string>
+    <string name="tapzones_disclosure">Able places an invisible strip over the status bar to detect your taps. It reads no content, stores nothing and is off until you turn it on. Swiping down still opens notifications.</string>
+    <string name="tapzones_enable">Enable tap zones</string>
+    <string name="tapzones_hint">Set at least one gesture below. Active only while the screen is unlocked and the status bar is visible.</string>
+    <string name="tapzones_left">Left zone</string>
+    <string name="tapzones_center">Center zone</string>
+    <string name="tapzones_right">Right zone</string>
+    <string name="tapzones_tap">Tap</string>
+    <string name="tapzones_double">Double tap</string>
+    <string name="tapzones_long">Long press</string>
+</resources>

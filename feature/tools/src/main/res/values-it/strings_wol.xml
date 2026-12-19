@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_wol_title">Wake-on-LAN</string>
+    <string name="tools_wol_summary">Accendi PC e NAS della tua rete</string>
+    <string name="wol_info_title">Accende un dispositivo della rete locale</string>
+    <string name="wol_info_message">Invia un magic packet via Wi-Fi. Il dispositivo deve avere il Wake-on-LAN attivo ed essere sulla stessa rete.</string>
+    <string name="wol_add">Aggiungi un dispositivo</string>
+    <string name="wol_name">Nome dispositivo</string>
+    <string name="wol_broadcast">Indirizzo broadcast</string>
+    <string name="wol_save">Salva dispositivo</string>
+    <string name="wol_wake">Accendi</string>
+    <string name="wol_empty">Nessun dispositivo salvato.</string>
+    <string name="wol_bad_mac">Inserisci un nome e un indirizzo MAC valido.</string>
+    <string name="wol_sent">Magic packet inviato a %s</string>
+    <string name="wol_failed">Impossibile inviare il pacchetto. Controlla di essere connesso al Wi-Fi.</string>
+</resources>

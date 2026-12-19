@@ -779,3 +779,22 @@ As a user, I want a notification when a new version is out, so that I don't have
 - Unsupported/error states: notifications denied → no prompt again unless I turn the option on; offline → no notification.
 
 **Links:** UC-57; UPD-003, UPD-004.
+
+## Candidate features user stories (added 2026-12-19)
+
+- US-WALLET-001: As a user I want cards & passes (Loyalty cards with barcode/QR stored locally, max brightness when shown, light .pkpass import (no OCR/OpenCV)), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for WALLET-001; unverified.
+- US-NET-004: As a user I want wake-on-lan (Saved devices, UDP magic packet on port 9; Quick SSH commands deferred to v2), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NET-004; unverified.
+- US-NFC-003: As a user I want encrypted nfc note (AES-256-GCM note (PBKDF2-SHA256) on a single tag; no multi-tag, no photos), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NFC-003; unverified.
+- US-NFC-001: As a user I want nfc tags (Read UID/tech/NDEF, write link/text, erase), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NFC-001; unverified.
+- US-NFC-002: As a user I want nfc action tags (Tag written by Able runs a catalog action or opens a tool after user confirmation (`able://action/<id>`)), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NFC-002; unverified.
+- US-QR-001: As a user I want qr scanner (Camera and image scan with ZXing, local history; CAMERA asked only when opening the scanner), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for QR-001; unverified.
+- US-QR-002: As a user I want qr generator (QR, Code 128, EAN-13, PDF417, Data Matrix; share/save image not yet implemented), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for QR-002; unverified.
+- US-GPS-004: As a user I want gps track recording (Explicit start/pause/stop, foreground service type location, 2/5/15 s interval, stats, waypoints), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for GPS-004; unverified.
+- US-GPS-005: As a user I want gpx import/export (GPX 1.1 via Storage Access Framework; tracks stored on device), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for GPS-005; unverified.
+- US-NET-001: As a user I want network info (IP, gateway, DNS, Private DNS, Wi-Fi signal), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NET-001; unverified.
+- US-NET-002: As a user I want ping and dns lookup (TCP ping and DNS lookup (no ICMP)), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NET-002; unverified.
+- US-NET-003: As a user I want lan scan (Concurrent TCP/reachability scan of the local subnet; mDNS not yet implemented), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for NET-003; unverified.
+- US-FOC-001: As a user I want mindful pause (Pause screen before chosen apps via Accessibility; off by default), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for FOC-001; unverified.
+- US-FOC-002: As a user I want daily app limit (Per-app daily limit via Usage access; in-app section blocking not implemented), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for FOC-002; unverified.
+- US-GEST-001: As a user I want tap zones (Three status-bar zones, tap/double/long mapped to catalog actions; off by default; swipe down still opens the shade), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for GEST-001; unverified.
+- US-WIDGET-002: As a user I want ram and storage widgets (Glance widgets showing RAM and internal storage usage), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for WIDGET-002; unverified.

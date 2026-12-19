@@ -27,4 +27,19 @@
     <string name="widget_battery_discharging">On battery</string>
     <string name="widget_battery_profile">Profile: %1$s</string>
     <string name="widget_updated_at">Updated %1$s</string>
+    <string name="widget_ram_name">Able RAM</string>
+    <string name="widget_ram_description">Memory in use, with used and total RAM. Refreshes infrequently.</string>
+    <string name="widget_ram_title">RAM</string>
+    <string name="widget_storage_name">Able storage</string>
+    <string name="widget_storage_description">Internal storage in use. Refreshes infrequently.</string>
+    <string name="widget_storage_title">Storage</string>
+    <string name="widget_usage_detail">%1$s of %2$s</string>
+    <string name="nfc_action_title">NFC tag</string>
+    <string name="nfc_action_message">This tag asks Able to run: %1$s. Run it?</string>
+    <string name="nfc_action_run">Run</string>
+    <string name="focus_pause_title">Take a breath before opening %1$s</string>
+    <string name="focus_limit_title">Daily limit reached for %1$s</string>
+    <string name="focus_breathe">Breathe… %1$d</string>
+    <string name="focus_continue">Continue</string>
+    <string name="focus_not_now">Not now</string>
 </resources>

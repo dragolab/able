@@ -806,3 +806,22 @@ Use case IDs are stable. Android, the launcher, and Shizuku are external actors:
 
 **Alternatives:** Permission denied → the option stays off with an explanation. Offline or rate-limited → retry next day, no notification. "Later" → card hidden until a newer version.
 **Postconditions:** Only GitHub contacted; nothing installed without the Android confirmation (UC-53).
+
+## Candidate features use cases (added 2026-12-19)
+
+- UC-WALLET-001 (Cards & passes): the user opens the tool: Cards & passes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NET-004 (Wake-on-LAN): the user opens the tool: Wake-on-LAN, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NFC-003 (Encrypted NFC note): the user opens the tool: Encrypted NFC note, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NFC-001 (NFC tags): the user opens the tool: NFC tags, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NFC-002 (NFC action tags): the user opens the tool: NFC tags + NfcActionActivity, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-QR-001 (QR scanner): the user opens the tool: QR and barcodes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-QR-002 (QR generator): the user opens the tool: QR and barcodes, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GPS-004 (GPS track recording): the user opens the tool: GPS tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GPS-005 (GPX import/export): the user opens the tool: GPS tracks, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NET-001 (Network info): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NET-002 (Ping and DNS lookup): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-NET-003 (LAN scan): the user opens the tool: Network tools, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-FOC-001 (Mindful pause): the user opens the tool: Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-FOC-002 (Daily app limit): the user opens the tool: Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-GEST-001 (Tap zones): the user opens the tool: Tap zones, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+- UC-WIDGET-002 (RAM and storage widgets): the user opens the widgets, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.

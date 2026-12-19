@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -123,8 +124,37 @@ fun AbleCard(
         else -> scheme.onPrimaryContainer
     }
 
+    // Hero/Tonal containers can be light while the scheme's primary/outline roles are tuned for the
+    // page background (dark theme): inside the card, remap them so labels, outlined and filled
+    // buttons keep contrast against the container.
+    val contentScheme = when (style) {
+        AbleCardStyle.Hero -> scheme.copy(
+            primary = scheme.onPrimaryContainer,
+            onPrimary = scheme.primaryContainer,
+            onSurface = scheme.onPrimaryContainer,
+            onSurfaceVariant = scheme.onPrimaryContainer.copy(alpha = 0.82f),
+            outline = scheme.onPrimaryContainer.copy(alpha = 0.7f),
+        )
+        AbleCardStyle.Tonal -> scheme.copy(
+            primary = scheme.onSecondaryContainer,
+            onPrimary = scheme.secondaryContainer,
+            onSurface = scheme.onSecondaryContainer,
+            onSurfaceVariant = scheme.onSecondaryContainer.copy(alpha = 0.82f),
+            outline = scheme.onSecondaryContainer.copy(alpha = 0.7f),
+        )
+        else -> null
+    }
+    val typography = MaterialTheme.typography
+    val shapes = MaterialTheme.shapes
+    val motion = MaterialTheme.motionScheme
+
     val body: @Composable ColumnScope.() -> Unit = {
-        Column(
+        @Composable
+        fun Inner(content: @Composable () -> Unit) {
+            if (contentScheme == null) content()
+            else MaterialExpressiveTheme(colorScheme = contentScheme, motionScheme = motion, shapes = shapes, typography = typography, content = content)
+        }
+        Inner { Column(
             modifier = Modifier.padding(AbleSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(AbleSpacing.md),
         ) {
@@ -186,7 +216,7 @@ fun AbleCard(
                 ) { status() }
             }
             content()
-        }
+        } }
     }
 
     if (onClick != null) {

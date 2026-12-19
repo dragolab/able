@@ -20,7 +20,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import com.dragolabs.able.core.designsystem.component.AbleSharedBounds
+import com.dragolabs.able.core.designsystem.component.LocalAbleAnimatedVisibilityScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -99,6 +103,8 @@ import com.dragolabs.able.feature.tools.R
 import com.dragolabs.able.feature.tools.common.MessageEffect
 import kotlinx.coroutines.launch
 
+private fun obdSharedKey(section: ObdSection) = "obd/section/${section.name}"
+
 /** True when the UI language is Italian (resource `obd_lang`), used for [Txt] texts. */
 val LocalObdItalian = compositionLocalOf { false }
 
@@ -151,43 +157,44 @@ fun ObdRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // One saved state (scroll position included) per section, so going back to the start
     // screen returns to where the user left it instead of the top (0.11).
     val stateHolder = rememberSaveableStateHolder()
-    val reducedMotion = LocalAbleReducedMotion.current
-    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     CompositionLocalProvider(LocalObdItalian provides italian) {
         AnimatedContent(
             targetState = section,
             transitionSpec = {
                 val back = targetState == ObdSection.HOME
-                val transform = when {
-                    reducedMotion -> EnterTransition.None togetherWith ExitTransition.None
-                    // Back: the start screen slides in slightly from the left, the section leaves right.
-                    back -> (slideInHorizontally(spatial) { -it / 10 } + fadeIn(effects)) togetherWith
-                        (slideOutHorizontally(spatial) { it / 6 } + fadeOut(effects))
-                    // Forward: shared-axis X like the app's other forward navigation.
-                    else -> (slideInHorizontally(spatial) { it / 6 } + fadeIn(effects)) togetherWith
-                        (slideOutHorizontally(spatial) { -it / 10 } + fadeOut(effects))
-                }
-                transform.apply { targetContentZIndex = if (back) 0f else 1f }
+                // Container transform like the quick-action cards: the tile grows into the section
+                // (and shrinks back on back); the start screen stays put underneath.
+                (EnterTransition.None togetherWith ExitTransition.None)
+                    .apply { targetContentZIndex = if (back) -1f else 1f }
             },
             contentKey = { it.name },
             label = "obdSection",
             modifier = modifier,
         ) { shown ->
-            stateHolder.SaveableStateProvider(shown.name) {
-                if (shown == ObdSection.DASHBOARD) {
-                    DashboardScreen(viewModel = viewModel, onBack = { section = ObdSection.HOME })
-                } else {
-                    ObdSectionScaffold(
-                        shown = shown,
-                        viewModel = viewModel,
-                        ui = ui,
-                        conn = conn,
-                        snackbar = snackbar,
-                        onBack = { if (shown == ObdSection.HOME) onBack() else section = ObdSection.HOME },
-                        onOpen = { section = it },
-                    )
+            val contentScope = this
+            CompositionLocalProvider(LocalAbleAnimatedVisibilityScope provides contentScope) {
+                stateHolder.SaveableStateProvider(shown.name) {
+                    AbleSharedBounds(
+                        key = if (shown == ObdSection.HOME) null else obdSharedKey(shown),
+                        modifier = Modifier.fillMaxSize(),
+                        isContainer = true,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ) {
+                        if (shown == ObdSection.DASHBOARD) {
+                            DashboardScreen(viewModel = viewModel, onBack = { section = ObdSection.HOME })
+                        } else {
+                            ObdSectionScaffold(
+                                shown = shown,
+                                viewModel = viewModel,
+                                ui = ui,
+                                conn = conn,
+                                snackbar = snackbar,
+                                onBack = { if (shown == ObdSection.HOME) onBack() else section = ObdSection.HOME },
+                                onOpen = { section = it },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -294,14 +301,21 @@ private fun SectionGrid(items: List<ObdSection>, connected: Boolean, onOpen: (Ob
         modifier = Modifier.fillMaxWidth(),
     ) {
         items.forEach { s ->
-            ActionTile(
-                icon = s.icon,
-                label = stringResource(s.titleRes),
-                onClick = { onOpen(s) },
-                enabled = connected || !s.needsConnection,
-                reserveTwoLabelLines = true,
-                modifier = Modifier.weight(1f),
-            )
+            val enabled = connected || !s.needsConnection
+            AbleSharedBounds(
+                key = if (enabled) obdSharedKey(s) else null,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, // ActionTile color
+            ) {
+                ActionTile(
+                    icon = s.icon,
+                    label = stringResource(s.titleRes),
+                    onClick = { onOpen(s) },
+                    enabled = enabled,
+                    reserveTwoLabelLines = true,
+                    modifier = Modifier.fillMaxHeight(),
+                )
+            }
         }
         repeat((3 - items.size % 3) % 3) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
     }

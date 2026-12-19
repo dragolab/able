@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_gpstracks_title">GPS tracks</string>
+    <string name="tools_gpstracks_summary">Record routes with stats, import and export GPX</string>
+    <string name="gpstracks_channel">Track recording</string>
+    <string name="gpstracks_recording">Recording track</string>
+    <string name="gpstracks_record">Record a track</string>
+    <string name="gpstracks_interval">Sampling interval</string>
+    <string name="gpstracks_hi">High (2 s)</string>
+    <string name="gpstracks_bal">Balanced (5 s)</string>
+    <string name="gpstracks_save">Battery saver (15 s)</string>
+    <string name="gpstracks_notice">Recording only runs while you see the notification and stops when you tap Stop. Location is never uploaded.</string>
+    <string name="gpstracks_start">Start recording</string>
+    <string name="gpstracks_pause">Pause</string>
+    <string name="gpstracks_resume">Resume</string>
+    <string name="gpstracks_stop">Stop</string>
+    <string name="gpstracks_waypoint">Waypoint</string>
+    <string name="gpstracks_import">Import GPX</string>
+    <string name="gpstracks_export">Export GPX</string>
+    <string name="gpstracks_import_failed">The file could not be read or written.</string>
+    <string name="gpstracks_exported">GPX file saved.</string>
+    <string name="gpstracks_gps_off">Turn on location in Android settings to record.</string>
+    <string name="gpstracks_speed">Speed</string>
+    <string name="gpstracks_avg">average</string>
+    <string name="gpstracks_alt">Altitude</string>
+</resources>

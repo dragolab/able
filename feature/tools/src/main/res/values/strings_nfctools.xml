@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_nfctools_title">NFC tags</string>
+    <string name="tools_nfctools_summary">Read, write and erase tags; tags that run an Able action</string>
+    <string name="nfctools_read">Read</string>
+    <string name="nfctools_url">Link</string>
+    <string name="nfctools_text">Text</string>
+    <string name="nfctools_action">Able action</string>
+    <string name="nfctools_erase">Erase</string>
+    <string name="nfctools_done">Tag written.</string>
+    <string name="nfctools_failed">Tag access failed. Keep it still and try again.</string>
+    <string name="nfctools_too_big">Content too large for this tag.</string>
+    <string name="nfctools_empty_tag">Empty tag</string>
+    <string name="nfctools_action_note">Writes a tag that, when scanned, asks you to confirm and then runs the action.</string>
+    <string name="nfctools_erase_note">Erases the content of the next tag you hold to the phone.</string>
+    <string name="nfctools_act_torch">Torch</string>
+    <string name="nfctools_act_lock">Lock screen</string>
+    <string name="nfctools_act_ringer">Ringer mode</string>
+    <string name="nfctools_act_brightness">Auto brightness</string>
+    <string name="nfctools_act_dns">Private DNS</string>
+    <string name="nfctools_act_gps">Save GPS point</string>
+    <string name="nfctools_act_open">Open Able</string>
+</resources>

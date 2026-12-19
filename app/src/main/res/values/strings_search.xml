@@ -107,4 +107,13 @@
     <string name="search_kw_tool_speedtest">speed test, speedtest, internet speed, download, upload, ping, latency, velocità, connessione, banda</string>
     <string name="search_kw_tool_downdetector">Downdetector, outage, down, not working, service status, disservizio, non funziona, guasto, stato servizi</string>
     <string name="search_kw_tool_obd">OBD, OBD2, OBDII, ELM327, car, auto, diagnostics, fault codes, check engine, DTC, diagnosi, codici errore, spia motore, centralina, scanner</string>
+    <string name="search_kw_tool_wallet">wallet, loyalty card, barcode, qr, pkpass, tessera fedeltà, carta, codice a barre</string>
+    <string name="search_kw_tool_wol">wake on lan, wol, magic packet, pc, nas, accendi, rete</string>
+    <string name="search_kw_tool_nfcnote">nfc, tag, note, encrypted, aes, nota cifrata, segreta</string>
+    <string name="search_kw_tool_netdiag">network, ip, ping, dns, lan scan, gateway, wifi, rete, scansione</string>
+    <string name="search_kw_tool_barcode">qr, barcode, scanner, generator, code 128, ean, scan, codice a barre, genera</string>
+    <string name="search_kw_tool_nfctools">nfc, tag, ndef, write, read, automation, tagmacro, scrivi, leggi, automazione</string>
+    <string name="search_kw_tool_gpstracks">gps, track, route, gpx, record, percorso, tracciato, registra</string>
+    <string name="search_kw_tool_focus">focus, mindful, pause, limit, distraction, app limit, concentrazione, limite, pausa</string>
+    <string name="search_kw_tool_tapzones">tap zones, status bar, gesture, double tap, long press, zone di tocco, barra di stato, gesto</string>
 </resources>

@@ -10,6 +10,7 @@
 
     <!-- Wi-Fi address shown next to wireless debugging (SYS-003). Normal permission. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
     <!--
         Fake GPS (FGPS): Able feeds Android test providers only after the user selects it as
@@ -48,6 +49,10 @@
     <application>
         <service
             android:name=".fakegps.FakeGpsService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <service
+            android:name=".gpstracks.GpsTrackService"
             android:exported="false"
             android:foregroundServiceType="location" />
         <service

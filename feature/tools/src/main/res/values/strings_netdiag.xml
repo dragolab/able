@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_netdiag_title">Network tools</string>
+    <string name="tools_netdiag_summary">IP, ping, DNS lookup and LAN scan</string>
+    <string name="netdiag_timeout">timeout</string>
+    <string name="netdiag_dns_none">No result</string>
+    <string name="netdiag_info">Connection</string>
+    <string name="netdiag_offline">No active network.</string>
+    <string name="netdiag_refresh">Refresh</string>
+    <string name="netdiag_ping_dns">Ping and DNS</string>
+    <string name="netdiag_host">Host or IP</string>
+    <string name="netdiag_scan">LAN scan</string>
+    <string name="netdiag_scan_note">Looks for devices on your subnet by trying a few common ports. Scan only networks you own or manage.</string>
+    <string name="netdiag_scan_start">Scan network</string>
+    <string name="netdiag_stop">Stop</string>
+</resources>

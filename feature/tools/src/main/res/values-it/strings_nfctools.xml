@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_nfctools_title">Tag NFC</string>
+    <string name="tools_nfctools_summary">Leggi, scrivi e cancella tag; tag che eseguono un azione Able</string>
+    <string name="nfctools_read">Leggi</string>
+    <string name="nfctools_url">Link</string>
+    <string name="nfctools_text">Testo</string>
+    <string name="nfctools_action">Azione Able</string>
+    <string name="nfctools_erase">Cancella</string>
+    <string name="nfctools_done">Tag scritto.</string>
+    <string name="nfctools_failed">Accesso al tag non riuscito. Tienilo fermo e riprova.</string>
+    <string name="nfctools_too_big">Contenuto troppo grande per questo tag.</string>
+    <string name="nfctools_empty_tag">Tag vuoto</string>
+    <string name="nfctools_action_note">Scrive un tag che, quando letto, chiede conferma e poi esegue l azione.</string>
+    <string name="nfctools_erase_note">Cancella il contenuto del prossimo tag che avvicini al telefono.</string>
+    <string name="nfctools_act_torch">Torcia</string>
+    <string name="nfctools_act_lock">Blocca schermo</string>
+    <string name="nfctools_act_ringer">Modalità suoneria</string>
+    <string name="nfctools_act_brightness">Luminosità automatica</string>
+    <string name="nfctools_act_dns">DNS privato</string>
+    <string name="nfctools_act_gps">Salva punto GPS</string>
+    <string name="nfctools_act_open">Apri Able</string>
+</resources>

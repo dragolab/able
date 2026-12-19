@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_wallet_title">Cards &amp; passes</string>
+    <string name="tools_wallet_summary">Loyalty cards and passes with barcode, offline</string>
+    <string name="wallet_local_title">Stored only on this device</string>
+    <string name="wallet_local_message">Cards are never uploaded. The screen goes to full brightness while a code is shown.</string>
+    <string name="wallet_add">Add a card</string>
+    <string name="wallet_name">Store name</string>
+    <string name="wallet_code">Code number or text</string>
+    <string name="wallet_save">Save card</string>
+    <string name="wallet_import_pkpass">Import .pkpass</string>
+    <string name="wallet_empty">No cards yet.</string>
+    <string name="wallet_delete">Delete</string>
+    <string name="wallet_close">Close</string>
+    <string name="wallet_invalid_code">Name or code is missing, or the code is not valid for this format.</string>
+    <string name="wallet_import_failed">This file has no readable barcode.</string>
+</resources>

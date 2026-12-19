@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_tapzones_title">Zone di tocco</string>
+    <string name="tools_tapzones_summary">Esegui azioni Able con tocchi sulla barra di stato</string>
+    <string name="tapzones_disclosure_title">Usa il servizio di accessibilità</string>
+    <string name="tapzones_disclosure">Able posiziona una striscia invisibile sulla barra di stato per rilevare i tuoi tocchi. Non legge contenuti, non salva nulla ed è spenta finché non la attivi. Scorrere verso il basso apre ancora le notifiche.</string>
+    <string name="tapzones_enable">Attiva le zone di tocco</string>
+    <string name="tapzones_hint">Imposta almeno un gesto qui sotto. Attive solo con lo schermo sbloccato e la barra di stato visibile.</string>
+    <string name="tapzones_left">Zona sinistra</string>
+    <string name="tapzones_center">Zona centrale</string>
+    <string name="tapzones_right">Zona destra</string>
+    <string name="tapzones_tap">Tocco</string>
+    <string name="tapzones_double">Doppio tocco</string>
+    <string name="tapzones_long">Pressione prolungata</string>
+</resources>

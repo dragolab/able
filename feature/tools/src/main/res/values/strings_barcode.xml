@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_barcode_title">QR and barcodes</string>
+    <string name="tools_barcode_summary">Scan and create QR codes and barcodes, offline</string>
+    <string name="barcode_scan">Scan</string>
+    <string name="barcode_generate">Create</string>
+    <string name="barcode_camera">Open camera</string>
+    <string name="barcode_stop">Stop</string>
+    <string name="barcode_image">From image</string>
+    <string name="barcode_none">No code found in the image.</string>
+    <string name="barcode_result">Result</string>
+    <string name="barcode_copy">Copy</string>
+    <string name="barcode_open">Open</string>
+    <string name="barcode_url_warning">Check the address before opening a link from a code.</string>
+    <string name="barcode_history">History</string>
+    <string name="barcode_clear">Clear history</string>
+    <string name="barcode_content">Content</string>
+</resources>
