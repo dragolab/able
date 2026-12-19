@@ -36,6 +36,9 @@
     <string name="nfc_action_title">NFC tag</string>
     <string name="nfc_action_message">This tag asks Able to run: %1$s. Run it?</string>
     <string name="nfc_action_run">Run</string>
+    <string name="nfc_action_bound_message">The tag “%1$s” is bound to: %2$s. Run it?</string>
+    <string name="nfc_action_camera">Camera</string>
+    <string name="nfc_action_activity">%1$s in %2$s</string>
     <string name="focus_pause_title">Take a breath before opening %1$s</string>
     <string name="focus_limit_title">Daily limit reached for %1$s</string>
     <string name="focus_breathe">Breathe… %1$d</string>

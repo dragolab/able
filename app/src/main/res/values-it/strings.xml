@@ -35,6 +35,9 @@
     <string name="nfc_action_title">Tag NFC</string>
     <string name="nfc_action_message">Questo tag chiede ad Able di eseguire: %1$s. Eseguire?</string>
     <string name="nfc_action_run">Esegui</string>
+    <string name="nfc_action_bound_message">Il tag “%1$s” è associato a: %2$s. Eseguire?</string>
+    <string name="nfc_action_camera">Fotocamera</string>
+    <string name="nfc_action_activity">%1$s in %2$s</string>
     <string name="focus_pause_title">Fai un respiro prima di aprire %1$s</string>
     <string name="focus_limit_title">Limite giornaliero raggiunto per %1$s</string>
     <string name="focus_breathe">Respira… %1$d</string>
