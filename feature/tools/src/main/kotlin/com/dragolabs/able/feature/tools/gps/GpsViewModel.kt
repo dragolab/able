@@ -53,12 +53,21 @@ data class PointEditorState(
     val isNew: Boolean get() = base.id == 0L
 }
 
+/** "Update position" of a saved point: a fresh one-shot fix replaces its coordinates on confirm. */
+sealed interface RelocateState {
+    val point: GpsPoint
+
+    data class Acquiring(override val point: GpsPoint) : RelocateState
+    data class Ready(override val point: GpsPoint, val fix: GpsPoint, val distanceM: Double) : RelocateState
+    data class Failed(override val point: GpsPoint, val error: CaptureError) : RelocateState
+}
+
 sealed interface GpsSheetTarget {
     data object Captured : GpsSheetTarget
     data class Saved(val id: Long) : GpsSheetTarget
 }
 
-enum class GpsMessage { Saved, Updated, Deleted, SaveFailed }
+enum class GpsMessage { Saved, Updated, Deleted, SaveFailed, Relocated }
 
 data class GpsUiState(
     val permission: LocationPermissionStatus = LocationPermissionStatus.NotRequested,
@@ -75,6 +84,7 @@ data class GpsUiState(
     val pendingDelete: GpsPoint? = null,
     val sheetTarget: GpsSheetTarget? = null,
     val sheetPoint: GpsPoint? = null,
+    val relocate: RelocateState? = null,
     val message: GpsMessage? = null,
 )
 
@@ -87,6 +97,7 @@ private data class LocalState(
     val editor: PointEditorState? = null,
     val pendingDelete: GpsPoint? = null,
     val sheetTarget: GpsSheetTarget? = null,
+    val relocate: RelocateState? = null,
     val message: GpsMessage? = null,
 )
 
@@ -105,6 +116,13 @@ internal class GpsViewModel(
 
     private var permissionDenied = false
     private var captureJob: Job? = null
+    private var relocateJob: Job? = null
+
+    /** Point to relocate once the permission dialog returns (the request came from "Update position"). */
+    private var pendingRelocate: GpsPoint? = null
+
+    /** Point as it was before the last relocation, for the snackbar's Undo. */
+    private var undoPoint: GpsPoint? = null
 
     private val local = MutableStateFlow(
         LocalState(permission = readPermission(), locationEnabled = isLocationEnabled()),
@@ -141,6 +159,7 @@ internal class GpsViewModel(
             pendingDelete = s.pendingDelete,
             sheetTarget = if (sheetPoint == null) null else s.sheetTarget,
             sheetPoint = sheetPoint,
+            relocate = s.relocate,
             message = s.message,
         )
     }.stateIn(
@@ -157,7 +176,86 @@ internal class GpsViewModel(
     fun onPermissionResult(fineGranted: Boolean, coarseGranted: Boolean) {
         permissionDenied = !fineGranted && !coarseGranted
         refreshEnvironment()
-        if (fineGranted) capture()
+        val relocate = pendingRelocate
+        pendingRelocate = null
+        when {
+            !fineGranted && relocate != null -> local.update { it.copy(relocate = RelocateState.Failed(relocate, CaptureError.Permission)) }
+            relocate != null -> startRelocate(relocate)
+            fineGranted -> capture()
+        }
+    }
+
+    /** Remembers which point to relocate while the route asks for the location permission. */
+    fun requestRelocateAfterPermission(point: GpsPoint) {
+        pendingRelocate = point
+    }
+
+    fun startRelocate(point: GpsPoint) {
+        relocateJob?.cancel()
+        refreshEnvironment()
+        val state = local.value
+        val error = when {
+            state.permission != LocationPermissionStatus.Granted -> CaptureError.Permission
+            !state.locationEnabled -> CaptureError.LocationOff
+            else -> null
+        }
+        if (error != null) {
+            local.update { it.copy(sheetTarget = null, relocate = RelocateState.Failed(point, error)) }
+            return
+        }
+        local.update { it.copy(sheetTarget = null, relocate = RelocateState.Acquiring(point)) }
+        relocateJob = viewModelScope.launch {
+            val next = when (val result = withTimeoutOrNull(CAPTURE_TIMEOUT_MS) { location.getCurrentGpsPoint(label = "") }) {
+                null -> RelocateState.Failed(point, CaptureError.Timeout)
+                is AbleResult.Success -> RelocateState.Ready(point, result.data, GpsFormat.distanceMeters(point, result.data))
+                is AbleResult.Failure -> RelocateState.Failed(
+                    point,
+                    when (result.error) {
+                        is AbleError.PermissionMissing -> CaptureError.Permission
+                        is AbleError.Storage -> CaptureError.NoFix
+                        else -> CaptureError.Generic
+                    },
+                )
+                AbleResult.Loading -> RelocateState.Failed(point, CaptureError.Generic)
+            }
+            local.update { if (it.relocate?.point?.id == point.id) it.copy(relocate = next) else it }
+        }
+    }
+
+    fun retryRelocate() {
+        local.value.relocate?.point?.let(::startRelocate)
+    }
+
+    fun dismissRelocate() {
+        relocateJob?.cancel()
+        relocateJob = null
+        local.update { it.copy(relocate = null) }
+    }
+
+    /** Replaces only the position fields; name, tags and notes stay. The address no longer applies. */
+    fun confirmRelocate() {
+        val ready = local.value.relocate as? RelocateState.Ready ?: return
+        val updated = relocated(ready.point, ready.fix)
+        viewModelScope.launch {
+            val ok = runCatching { dao.insertPoint(GpsPointEntity.fromDomain(updated)) }.isSuccess
+            if (ok) undoPoint = ready.point
+            local.update {
+                it.copy(
+                    relocate = null,
+                    sheetTarget = if (ok) GpsSheetTarget.Saved(updated.id) else it.sheetTarget,
+                    message = if (ok) GpsMessage.Relocated else GpsMessage.SaveFailed,
+                )
+            }
+        }
+    }
+
+    fun undoRelocate() {
+        val previous = undoPoint ?: return
+        undoPoint = null
+        viewModelScope.launch {
+            val ok = runCatching { dao.insertPoint(GpsPointEntity.fromDomain(previous)) }.isSuccess
+            if (!ok) local.update { it.copy(message = GpsMessage.SaveFailed) }
+        }
     }
 
     fun capture() {
@@ -322,7 +420,17 @@ internal class GpsViewModel(
             .withZone(ZoneId.systemDefault())
             .format(Instant.ofEpochMilli(epochMs))
 
-    private companion object {
+    internal companion object {
         const val CAPTURE_TIMEOUT_MS = 30_000L
+
+        /** The saved point with the position of [fix]; identity, name, tags and notes are kept. */
+        fun relocated(point: GpsPoint, fix: GpsPoint): GpsPoint = point.copy(
+            latitude = fix.latitude,
+            longitude = fix.longitude,
+            altitudeMeters = fix.altitudeMeters,
+            accuracyMeters = fix.accuracyMeters,
+            timestampEpochMs = fix.timestampEpochMs,
+            reverseGeocodedAddress = null,
+        )
     }
 }

@@ -1,5 +1,7 @@
 package com.dragolabs.able.feature.tools.gps
 
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -72,9 +74,16 @@ fun GpsToolScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     val messageText = state.message?.let { stringResource(it.labelRes()) }
+    val undoLabel = stringResource(R.string.gps_relocate_undo)
     LaunchedEffect(state.message) {
         if (messageText != null) {
-            snackbarHostState.showSnackbar(messageText)
+            val relocated = state.message == GpsMessage.Relocated
+            val result = snackbarHostState.showSnackbar(
+                message = messageText,
+                actionLabel = if (relocated) undoLabel else null,
+                duration = if (relocated) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+            if (relocated && result == SnackbarResult.ActionPerformed) viewModel.undoRelocate()
             viewModel.consumeMessage()
         }
     }
@@ -140,6 +149,21 @@ fun GpsToolScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onSave = viewModel::saveEditor,
             onDismiss = viewModel::dismissEditor,
         ),
+        relocateEvents = GpsRelocateEvents(
+            onStart = { point ->
+                if (state.permission == LocationPermissionStatus.Granted) {
+                    viewModel.startRelocate(point)
+                } else {
+                    viewModel.requestRelocateAfterPermission(point)
+                    permissionLauncher.launch(
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    )
+                }
+            },
+            onConfirm = viewModel::confirmRelocate,
+            onRetry = viewModel::retryRelocate,
+            onDismiss = viewModel::dismissRelocate,
+        ),
         modifier = modifier,
     )
 }
@@ -154,4 +178,5 @@ private fun GpsMessage.labelRes(): Int = when (this) {
     GpsMessage.Updated -> R.string.gps_updated
     GpsMessage.Deleted -> R.string.gps_deleted
     GpsMessage.SaveFailed -> R.string.gps_save_failed
+    GpsMessage.Relocated -> R.string.gps_relocated
 }
