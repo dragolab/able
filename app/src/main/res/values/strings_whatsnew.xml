@@ -5,12 +5,12 @@
     <string name="whats_new_ok">Got it</string>
     <string name="whats_new_full_notes">Full notes</string>
     <string-array name="whats_new_items">
-        <item>Codes and cards: scan and create QR codes and barcodes, and keep loyalty cards (scanned, typed or imported from .pkpass) to show at the till.</item>
-        <item>NFC tags: read a tag, write a link, text or an Able action (confirmed every time it is scanned), erase it, or keep an encrypted note on it.</item>
-        <item>Network tools: connection details, ping, DNS lookup, devices on your Wi-Fi and Wake-on-LAN.</item>
-        <item>GPS points and tracks: record a route with distance, speed and climb, and import or export GPX.</item>
-        <item>App lock and Focus: a mindful pause before the apps you choose, with optional daily limits.</item>
-        <item>Shortcuts and gestures: double-tap or hold the left, centre or right of the status bar to run an action.</item>
-        <item>New System widget with RAM and storage. Car diagnostics sections now follow the back gesture as you swipe, dimmed ones included.</item>
+        <item>Readable text and tiles on coloured cards with every palette, including monochrome.</item>
+        <item>NFC tags: writing fixed and checked by reading the tag back; links, text, calls, SMS, email, places, Wi-Fi, contacts, apps and Able actions; copy, erase, format and lock tags; bind any tag to an action without writing it; encrypted archives across several tags; NFC turns on with Able when Shizuku is active.</item>
+        <item>Codes and cards: every format, torch, zoom and continuous scan; smart actions for links, Wi-Fi, contacts, places and events; history with search and favourites; a generator with 9 content types, colours, shapes, error correction and logo.</item>
+        <item>Network tools: the network scan keeps going in the background and keeps its results; full ping, traceroute, DNS records, port scan; Wake-on-LAN with home-screen shortcuts.</item>
+        <item>GPS: update a saved point\'s position without recreating it; tracks with pause, live notification, noise filter, named waypoints, elevation and speed charts, GPX share.</item>
+        <item>Focus: the pause screen now appears; daily budgets, scheduled blocks, Shorts and Reels blocking, breathing animation and a today summary.</item>
+        <item>Status bar: 1 to 3 zones, single, double, triple tap and hold, swipe for brightness or volume, new Take screenshot action.</item>
     </string-array>
 </resources>

@@ -4,12 +4,12 @@
     <string name="whats_new_ok">Ho capito</string>
     <string name="whats_new_full_notes">Note complete</string>
     <string-array name="whats_new_items">
-        <item>Codici e tessere: scansiona e crea QR e codici a barre, e conserva le tessere fedeltà (scansionate, inserite a mano o importate da .pkpass) da mostrare in cassa.</item>
-        <item>Tag NFC: leggi un tag, scrivi un link, un testo o un\'azione Able (confermata a ogni lettura), cancellalo o salvaci una nota cifrata.</item>
-        <item>Strumenti di rete: dettagli della connessione, ping, ricerca DNS, dispositivi sulla tua Wi-Fi e Wake-on-LAN.</item>
-        <item>Punti e percorsi GPS: registra un percorso con distanza, velocità e dislivello, e importa o esporta GPX.</item>
-        <item>Blocco app e Focus: una pausa consapevole prima delle app che scegli, con limiti giornalieri facoltativi.</item>
-        <item>Scorciatoie e gesti: tocca due volte o tieni premuto a sinistra, al centro o a destra della barra di stato per eseguire un\'azione.</item>
-        <item>Nuovo widget Sistema con RAM e archiviazione. Le sezioni di Diagnosi auto seguono il gesto indietro mentre scorri, anche quelle scurite.</item>
+        <item>Testi e riquadri leggibili sulle card colorate con ogni tavolozza, anche monocromatica.</item>
+        <item>Tag NFC: scrittura corretta e verificata rileggendo il tag; link, testi, chiamate, SMS, email, luoghi, Wi-Fi, contatti, app e azioni Able; copia, cancella, formatta e blocca i tag; associa qualsiasi tag a un\'azione senza scriverci; archivi cifrati su più tag; l\'NFC si attiva da Able quando Shizuku è attivo.</item>
+        <item>Codici e tessere: tutti i formati, torcia, zoom e scansione continua; azioni intelligenti per link, Wi-Fi, contatti, luoghi ed eventi; cronologia con ricerca e preferiti; generatore con 9 tipi di contenuto, colori, forme, correzione errori e logo.</item>
+        <item>Strumenti di rete: la scansione della rete continua in background e conserva i risultati; ping completo, traceroute, record DNS, scansione porte; Wake-on-LAN con scorciatoie nella Home.</item>
+        <item>GPS: aggiorna la posizione di un punto salvato senza ricrearlo; percorsi con pausa, notifica in diretta, filtro del rumore, waypoint con nome, grafici di altitudine e velocità, condivisione GPX.</item>
+        <item>Focus: la schermata di pausa ora compare; budget giornalieri, blocchi a orario, blocco di Shorts e Reels, animazione di respirazione e riepilogo di oggi.</item>
+        <item>Barra di stato: da 1 a 3 zone, tocco singolo, doppio, triplo e pressione lunga, scorrimento per luminosità o volume, nuova azione Screenshot.</item>
     </string-array>
 </resources>

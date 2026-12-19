@@ -825,3 +825,7 @@ Use case IDs are stable. Android, the launcher, and Shizuku are external actors:
 - UC-FOC-002 (Daily app limit): the user opens the tool: App lock and Focus › Focus, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-GEST-001 (Status-bar gestures): the user opens the tool: Shortcuts and gestures › Status bar, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
 - UC-WIDGET-002 (System widget): the user opens the widgets, grants only the permission this feature needs when first used, completes the main flow, and sees an explicit unsupported or error state otherwise.
+
+## 0.12.2 additions (2026-12-19)
+
+See the 0.12.2 revision table in docs/product/ABLE_PRODUCT_SPECIFICATION.md for NFC-004, NFC-005, QR-003..QR-005, NET-005, NET-006, GPS-006, GPS-007, FOC-004..FOC-006 and GEST-002. Main flow for each: the user opens the named tab, grants only the permission that function needs when first used, completes the action and sees an explicit result or one of the listed error states.

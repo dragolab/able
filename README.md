@@ -154,7 +154,8 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 - **Network tools:** connection details, ping, DNS lookup, devices on your Wi-Fi and Wake-on-LAN.
 - **GPS points and tracks:** routes with distance, speed and climb, GPX import and export.
 - **App lock and Focus:** a mindful pause and optional daily limits for the apps you choose.
-- **Shortcuts and gestures:** status-bar zones (left, centre, right) next to the volume-key gestures.
+- **Shortcuts and gestures:** status-bar zones (1 to 3) with tap, double, triple tap, hold and swipe for brightness or volume, next to the volume-key gestures.
+- 0.12.2 completes these tools: NFC copy/lock/UID automations and encrypted multi-tag archives, a fully styled code generator, traceroute and port scans, a background network scan, GPS point relocation, Focus budgets, schedules and Shorts/Reels blocking.
 
 ### Everywhere
 - **Quick Settings tiles:** Torch, Screen lock, NFC, Auto-brightness, USB debugging, Wireless debugging, Private DNS, and 4 slots for any Able action.

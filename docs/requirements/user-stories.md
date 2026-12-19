@@ -798,3 +798,7 @@ As a user, I want a notification when a new version is out, so that I don't have
 - US-FOC-002: As a user I want daily app limit (Per-app daily limit via Usage access; in-app section blocking not implemented), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for FOC-002; unverified.
 - US-GEST-001: As a user I want status-bar gestures (three zones, double tap and hold mapped to any Shortcuts-and-gestures target; off by default; swipe down still opens the shade), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for GEST-001; unverified.
 - US-WIDGET-002: As a user I want ram and storage widgets (Glance widgets showing RAM and internal storage usage), so that I can use it offline without an account. Acceptance: see the traceability matrix entry for WIDGET-002; unverified.
+
+## 0.12.2 additions (2026-12-19)
+
+See the 0.12.2 revision table in docs/product/ABLE_PRODUCT_SPECIFICATION.md for NFC-004, NFC-005, QR-003..QR-005, NET-005, NET-006, GPS-006, GPS-007, FOC-004..FOC-006 and GEST-002. Main flow for each: the user opens the named tab, grants only the permission that function needs when first used, completes the action and sees an explicit result or one of the listed error states.

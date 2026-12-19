@@ -155,3 +155,40 @@ Record exact model, Android build, Able build, Shizuku version/state, launcher, 
 ## Candidate features added 2026-12-19
 
 Plans (all NOT yet run): T-WALLET-01 (add card, show code at full brightness, import a real .pkpass), T-WOL-01 (wake a PC on the same Wi-Fi), T-NFC-01 (write/read/erase NTAG, encrypted note round trip, wrong password), T-NFC-02 (action tag asks for confirmation then runs), T-QR-01 (scan QR/EAN from camera and image, generate and re-scan), T-GPS-04 (30 min walk with screen off, battery and notification Stop), T-GPS-05 (GPX round trip with another app), T-NET-01 (LAN scan on a known /24), T-FOC-01 (pause screen, limit enforced with Usage access), T-GEST-01 (zones do not block the notification shade; behaviour in fullscreen apps), T-WIDGET-02 (RAM/storage widgets). Device and Android version must be recorded with each result.
+
+## 0.12.2 revision (2026-12-19, owner review; status: implemented, NOT verified on device)
+
+Every function of the reference apps chosen in docs/research/candidate-features-analysis.md (TagMacro, NFC Archiver, Atharok Barcode Scanner, OSS Card Wallet light, NetLens + Android IP Scanner, Shellwave Wake-on-LAN, Nudge, Tapbar) is now covered, except: Chameleon Ultra hardware, multi-step NFC macros, NTAG passwords and UID cloning (no standard Android API), OCR/OpenCV for cards, map tiles for tracks, Quick SSH commands (v2). Rows below supersede the same IDs in the table above.
+
+| ID | Name | Scope and limits | Surface |
+| --- | --- | --- | --- |
+| NFC-001 | Read tags | UID, chip (NTAG213/215/216, MIFARE, ISO-DEP), techs, ATQA/SAK, NDEF type, capacity, writable, lockable, every record decoded; history of the last 20 reads | NFC tags › Read |
+| NFC-002 | Write and bind | Write URL, text, call, SMS, email, place, Wi-Fi (WSC), vCard, app (AAR), any Able target; read back after write. Bind any tag by UID to a target without writing (alias enabled only while bindings exist); always confirmed before running | NFC tags › Write, Automations |
+| NFC-003 | Encrypted archive | Text or file ≤32 KB, GZIP + AES-256-GCM, split across up to 64 NTAG tags, reassembled in any order; 0.12 notes readable | NFC tags › Archive |
+| NFC-004 | Tag operations | Copy tag to tag, erase, format, permanent read-only behind confirmation | NFC tags |
+| NFC-005 | Turn NFC on | With Able's own switch (WRITE_SECURE_SETTINGS / Shizuku) with read-back, else NFC settings | NFC tags |
+| QR-001 | Scanner | Every ZXing format, camera (torch, tap-to-focus, zoom) or image; content recognition with system-confirmed actions (URL, Wi-Fi, vCard/MeCard, geo, email, SMS, tel, VEVENT, product) | Codes and cards › Scan |
+| QR-002 | Generator | 9 content types, 13 formats with validation; colours with contrast warning, module/corner shape, error correction, margin, size, Able logo; share/save PNG, copy, history | Codes and cards › Create |
+| QR-003 | History | Search, filters, favourites, details, delete one/all with confirmation; 500 entries + favourites | Codes and cards |
+| QR-004 | Scanner options | Continuous scan, beep, vibration | Codes and cards › Scan |
+| QR-005 | geo: to GPS | Save a scanned location as a GPS point | Codes and cards |
+| WALLET-001 | Cards | Name, code, format, colour, note; scan, type or .pkpass; search, sort, edit, delete; full-screen at max brightness | Codes and cards › Cards |
+| NET-001 | Connection details | IPv4/IPv6, mask, gateway, DNS, Private DNS, metered/validated/VPN/captive; Wi-Fi SSID/BSSID (location asked in context), standard, band/channel, speeds, signal; copy; public IP only on tap (speed.cloudflare.com) | Network tools |
+| NET-002 | Test a host | ICMP ping via system ping (TCP fallback), jitter/loss; DNS A/AAAA/MX/TXT/CNAME/NS via system or typed resolver; host history | Network tools › Test |
+| NET-003 | LAN scan | Concurrent probes, reverse DNS + mDNS names, ports, sort/filter, host details; keeps running after leaving the screen, results kept until the process ends | Network tools › Devices |
+| NET-004 | Wake-on-LAN | Saved devices with edit, SecureOn, port 7/9, confirmation, pinned launcher shortcut per device | Network tools › Wake |
+| NET-005 | Traceroute | Increasing TTL up to 30 hops with IP, name, RTT (unsupported banner when ping -t is refused) | Network tools › Test |
+| NET-006 | Port tools | TCP port check and per-host port scan (top 100 or range) | Network tools |
+| GPS-004 | Track recording | Start/pause/stop, notification with live distance/time and actions, noise filter, full live stats | GPS › Tracks |
+| GPS-005 | Saved tracks | Details, elevation and speed charts, waypoints, rename, delete, GPX import/export/share; 0.12.0 tracks readable | GPS › Tracks |
+| GPS-006 | Update a point's position | Fresh fix, old/new and distance shown, confirm, Undo; name/tags/notes kept | GPS › Points |
+| GPS-007 | Waypoints as points | Named track waypoints saved to the points catalog | GPS › Tracks |
+| FOC-001 | Mindful pause | 5–60 s countdown, optional breathing; Continue lasts the visit; off by default | App lock and Focus › Focus |
+| FOC-002 | Daily budget | Per app via Usage access; reminder with Close or Open 5 minutes after 15 s | App lock and Focus › Focus |
+| FOC-004 | Scheduled block | Days + time window (may cross midnight) | App lock and Focus › Focus |
+| FOC-005 | Short-video blocking | YouTube Shorts, Instagram/Facebook Reels, TikTok feed by view IDs; best effort | App lock and Focus › Focus |
+| FOC-006 | Today summary | Opens and time per chosen app | App lock and Focus › Focus |
+| GEST-001 | Status-bar gestures | 1–3 zones with widths; single (opt-in), double, triple tap, hold; any target incl. Take screenshot | Shortcuts and gestures |
+| GEST-002 | Status-bar swipe | Swipe along the bar for brightness (Modify system settings) or media volume | Shortcuts and gestures |
+
+Unsupported/error states: no NFC hardware; NFC off without advanced access (settings fallback); invalid fields; tag too small, read-only, not NDEF, lost; random-UID tags warned for bindings; archive too big, missing parts, wrong password. Camera denied (image fallback); no app for an action; low-contrast code warning. ICMP refused (TCP fallback, traceroute unsupported); SSID hidden without location; MAC of other devices not readable on Android 10+; Wake-on-LAN cannot confirm power-on. Location off, approximate-only location, no fix; GPX unreadable. Accessibility off (Focus and bar inactive); no Usage access (budgets skipped); short-video IDs changed by app updates; brightness without permission.
