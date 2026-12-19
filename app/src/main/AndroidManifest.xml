@@ -313,6 +313,25 @@
             </intent-filter>
         </activity>
 
+        <!-- NFC-002: tags bound by UID in the NFC tool. Disabled until the first binding exists
+             (NfcStore toggles it), so Able never claims unrelated tags. -->
+        <activity-alias
+            android:name=".nfc.NfcTagAlias"
+            android:targetActivity=".nfc.NfcActionActivity"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.nfc.action.TECH_DISCOVERED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.nfc.action.TAG_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.action.TECH_DISCOVERED"
+                android:resource="@xml/nfc_tech_filter" />
+        </activity-alias>
+
         <!-- Glance AppWidgets (MON-004, CUST-002) -->
         <receiver
             android:name=".widget.AbleSystemWidgetReceiver"
