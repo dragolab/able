@@ -1,17 +1,17 @@
 [
   {
-    "tag_name": "able-0.12.1-beta",
-    "name": "able-0.12.1-beta",
-    "body": "Able 0.12.1 beta.\n\nThe 0.12 features are now part of the tools they belong to, with the same look as the rest of the app:\n\n- Codes and cards: Scan, Create and Cards tabs (QR codes, barcodes and loyalty cards together); save a scanned code as a card, share a code as an image.\n- NFC tags: Read, Write and Note tabs (the encrypted note is now part of NFC tags); action tags pick from the Shortcuts action list.\n- Network tools: Test, Devices and Wake tabs (Wake-on-LAN is now here).\n- GPS points and tracks: Points and Tracks tabs.\n- App lock and Focus: Lock and Focus tabs.\n- Shortcuts and gestures: double-tap or hold the left, centre or right of the status bar, next to the volume-key gestures, with the same targets (action, camera, app, activity).\n- One System widget with RAM and storage, in the battery widget style.\n- Car diagnostics: dimmed sections open with the animation too, and sections follow the back gesture as you swipe.\n- The in-app \"What's new\" is updated.\n\nFrom 0.12.0: cards and scan history move automatically. RAM/storage widgets must be added again as the System widget, and status-bar tap zones must be set again in Shortcuts and gestures (single tap was removed).\n\nThese tools have not been tested on physical devices yet; please report problems.\n\nUpdate from Settings -> Updates, or install this APK over any earlier beta.\n",
+    "tag_name": "able-0.12.2-beta",
+    "name": "able-0.12.2-beta",
+    "body": "Able 0.12.2 beta.\n\n- Readable text and tiles on coloured cards with every palette, including monochrome.\n- NFC tags: writing fixed and verified by reading the tag back; write links, text, calls, SMS, email, places, Wi-Fi, contacts, apps and Able actions; copy, erase, format and lock tags; bind any tag to an action without writing it; encrypted archives split across several tags; NFC turns on with Able's own switch when Shizuku is active.\n- Codes and cards: every barcode format, torch, tap-to-focus, zoom and continuous scan; smart actions for links, Wi-Fi, contacts, places, email, SMS, calls, events and products; history with search and favourites; generator with 9 content types, every format, colours, module and corner shapes, error correction and logo; cards with colour, notes, search and sorting.\n- Network tools: the network scan keeps going when you leave and keeps its results until Able is closed, with mDNS names, sorting and filters; full ping, traceroute, DNS lookup of every record type, port check and port scan; full connection details with copy; Wake-on-LAN with edit, SecureOn and home-screen shortcuts.\n- GPS: update a saved point's position without recreating it (with Undo); tracks with pause, live notification, noise filter, named waypoints saved to your points, elevation and speed charts, rename, GPX import/export/share.\n- Focus: fixed the pause screen not appearing; daily budgets, scheduled blocks, Shorts and Reels blocking, breathing animation and a today summary.\n- Status bar: 1 to 3 adjustable zones, single, double, triple tap and hold, swipe for brightness or volume, new Take screenshot action.\n\nThese tools have not been tested on physical devices yet; please report problems.\n\nUpdate from Settings -> Updates, or install this APK over any earlier beta.\n",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-12-19T15:42:48Z",
-    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.12.1-beta",
+    "published_at": "2026-12-19T16:24:57Z",
+    "html_url": "https://github.com/dragolab/able/releases/tag/able-0.12.2-beta",
     "assets": [
       {
-        "name": "able-0.12.1-beta.apk",
-        "size": 15552248,
-        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.12.1-beta/able-0.12.1-beta.apk",
+        "name": "able-0.12.2-beta.apk",
+        "size": 16431166,
+        "browser_download_url": "https://github.com/dragolab/able/releases/download/able-0.12.2-beta/able-0.12.2-beta.apk",
         "content_type": "application/vnd.android.package-archive"
       }
     ]
