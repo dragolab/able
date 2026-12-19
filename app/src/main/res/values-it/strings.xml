@@ -37,7 +37,20 @@
     <string name="nfc_action_run">Esegui</string>
     <string name="focus_pause_title">Fai un respiro prima di aprire %1$s</string>
     <string name="focus_limit_title">Limite giornaliero raggiunto per %1$s</string>
-    <string name="focus_breathe">Respira… %1$d</string>
+    <string name="focus_breathe">%1$d</string>
     <string name="focus_continue">Continua</string>
     <string name="focus_not_now">Non ora</string>
+    <string name="focus_schedule_title">%1$s è in pausa adesso</string>
+    <string name="focus_limit_body">Oggi l\'hai usata per %1$d min. Il tuo budget giornaliero è di %2$d min.</string>
+    <string name="focus_schedule_body">La tua programmazione Focus la blocca fino alle %1$s.</string>
+    <string name="focus_schedule_body_plain">La tua programmazione Focus la blocca in questo momento.</string>
+    <string name="focus_continue_to">Apri %1$s</string>
+    <string name="focus_close">Chiudi</string>
+    <string name="focus_open_anyway">Apri per 5 minuti</string>
+    <string name="focus_breathe_in">Inspira</string>
+    <string name="focus_breathe_out">Espira</string>
+    <plurals name="focus_bypass_wait">
+        <item quantity="one">Puoi aprirla comunque tra %1$d secondo</item>
+        <item quantity="other">Puoi aprirla comunque tra %1$d secondi</item>
+    </plurals>
 </resources>

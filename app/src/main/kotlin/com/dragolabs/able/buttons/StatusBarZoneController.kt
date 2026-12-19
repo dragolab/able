@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -15,15 +16,19 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
+import com.dragolabs.able.feature.tools.buttons.BarSwipe
+import com.dragolabs.able.feature.tools.buttons.BarTapMachine
 import com.dragolabs.able.feature.tools.buttons.ButtonGesture
 import com.dragolabs.able.feature.tools.buttons.ButtonMapperConfig
 import com.dragolabs.able.feature.tools.buttons.ButtonMapperSettings
+import com.dragolabs.able.feature.tools.buttons.barZoneAt
 
 /**
- * GEST-001, part of Shortcuts and gestures: a transparent `TYPE_ACCESSIBILITY_OVERLAY` strip over
- * the status bar split in three zones, recognising a double tap or a hold per zone and running the
- * target assigned in [ButtonMapperSettings] through the same [ButtonActionExecutor] as the volume
- * keys. The strip exists only while a status-bar gesture is assigned, the screen is on, the device
+ * GEST-001/GEST-002, part of Shortcuts and gestures: a transparent `TYPE_ACCESSIBILITY_OVERLAY`
+ * strip over the status bar split in one to three zones, recognising single (opt-in), double and
+ * triple taps and a hold per zone ([BarTapMachine]) and running the target assigned in
+ * [ButtonMapperSettings] through the same [ButtonActionExecutor] as the volume keys. A horizontal
+ * swipe can adjust brightness or media volume ([StatusBarSwipe]). The strip exists only while a status-bar gesture is assigned, the screen is on, the device
  * is unlocked and the status bar is visible; a swipe down still opens the notification shade.
  */
 internal class StatusBarZoneController(private val service: AccessibilityService) {
@@ -35,11 +40,19 @@ internal class StatusBarZoneController(private val service: AccessibilityService
     private val handler = Handler(Looper.getMainLooper())
     private val slop = ViewConfiguration.get(service).scaledTouchSlop
     private val longMs = ViewConfiguration.getLongPressTimeout().toLong()
-    private val doubleMs = ViewConfiguration.getDoubleTapTimeout().toLong() + 100
+    private val tapWindowMs = ViewConfiguration.getDoubleTapTimeout().toLong() + 100
+    private val taps = BarTapMachine(tapWindowMs, ::maxTaps)
+    private val swipe = StatusBarSwipe(service)
+    private var tapTimeout: Runnable = Runnable { }
     private var config = ButtonMapperConfig()
     private var view: View? = null
     private var statusBarVisible = true
-    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> config = settings.read(); refresh() }
+    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == ButtonMapperSettings.KEY_LAST_DETECTED) return@OnSharedPreferenceChangeListener
+        config = settings.read()
+        taps.reset()
+        refresh()
+    }
 
     fun start() {
         config = settings.read()
@@ -82,41 +95,52 @@ internal class StatusBarZoneController(private val service: AccessibilityService
         var downX = 0f
         var downY = 0f
         var swiped = false
+        var adjusting = false
         var held = false
-        var lastTapAt = 0L
-        var lastTapZone = -1
+        var startLevel = 0f
         val longPress = Runnable {
             held = true
-            fire(v, zoneOf(downX, v.width), double = false)
+            fire(v, barZoneAt(downX, v.width, config.barZoneCount, config.barSplit), 0)
         }
         v.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = e.x; downY = e.y; swiped = false; held = false
-                    handler.postDelayed(longPress, longMs)
+                    downX = e.x; downY = e.y; swiped = false; adjusting = false; held = false
+                    val zone = barZoneAt(downX, v.width, config.barZoneCount, config.barSplit)
+                    if (wants(zone, 0)) handler.postDelayed(longPress, longMs)
                 }
-                MotionEvent.ACTION_MOVE -> if (!swiped && (e.y - downY > slop * 2 || kotlin.math.abs(e.x - downX) > slop * 2)) {
-                    swiped = true
-                    handler.removeCallbacks(longPress)
-                    if (e.y - downY > slop * 2) service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = e.x - downX
+                    val dy = e.y - downY
+                    if (adjusting) {
+                        swipe.adjust(config.barSwipe, startLevel, dx / v.width.coerceAtLeast(1))
+                    } else if (!swiped && !held && (dy > slop * 2 || kotlin.math.abs(dx) > slop * 2)) {
+                        swiped = true
+                        handler.removeCallbacks(longPress)
+                        if (dy > slop * 2 && dy >= kotlin.math.abs(dx)) {
+                            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                        } else if (config.barSwipe != BarSwipe.NONE && kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                            taps.reset()
+                            startLevel = swipe.begin(config.barSwipe) ?: return@setOnTouchListener true
+                            adjusting = true
+                        }
+                    }
                 }
                 MotionEvent.ACTION_UP -> {
                     handler.removeCallbacks(longPress)
                     if (!swiped && !held) {
-                        val zone = zoneOf(downX, v.width)
-                        if (zone == lastTapZone && e.eventTime - lastTapAt <= doubleMs) {
-                            lastTapAt = 0L
-                            fire(v, zone, double = true)
-                        } else {
-                            lastTapAt = e.eventTime
-                            lastTapZone = zone
-                        }
+                        val zone = barZoneAt(downX, v.width, config.barZoneCount, config.barSplit)
+                        val result = taps.onTap(zone, e.eventTime)
+                        result.fire.forEach { (z, n) -> fire(v, z, n) }
+                        handler.removeCallbacks(tapTimeout)
+                        result.waitUntil?.let { handler.postAtTime(tapTimeout, it + 1) }
                     }
                 }
                 MotionEvent.ACTION_CANCEL -> handler.removeCallbacks(longPress)
             }
             true
         }
+        tapTimeout = Runnable { taps.onTimeout(SystemClock.uptimeMillis())?.let { (z, n) -> fire(v, z, n) } }
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             height,
@@ -127,20 +151,30 @@ internal class StatusBarZoneController(private val service: AccessibilityService
         if (runCatching { wm.addView(v, lp) }.isSuccess) view = v
     }
 
-    private fun zoneOf(x: Float, width: Int) = when {
-        x < width / 3f -> 0
-        x < width * 2f / 3f -> 1
-        else -> 2
+    /** In test mode every gesture of a zone in use is reported; otherwise only assigned ones run. */
+    private fun wants(zone: Int, count: Int): Boolean {
+        val gesture = ButtonGesture.bar(zone, count) ?: return false
+        if (config.testMode) return zone in config.barZones && (count != 1 || config.barSingleTap)
+        return gesture in config.barMappings
     }
 
-    private fun fire(v: View, zone: Int, double: Boolean) {
-        val gesture = if (double) DOUBLES[zone] else LONGS[zone]
-        val target = config.mappings[gesture] ?: return
+    private fun maxTaps(zone: Int): Int = (3 downTo 1).firstOrNull { wants(zone, it) } ?: 0
+
+    private fun fire(v: View, zone: Int, count: Int) {
+        if (!wants(zone, count)) return
+        val gesture = ButtonGesture.bar(zone, count) ?: return
         if (config.haptic) v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-        executor.run(target)
+        if (config.testMode) {
+            settings.reportDetected(gesture, System.currentTimeMillis(), true)
+            return
+        }
+        settings.reportDetected(gesture, System.currentTimeMillis(), false)
+        config.barMappings[gesture]?.let(executor::run)
     }
 
     private fun remove() {
+        handler.removeCallbacks(tapTimeout)
+        taps.reset()
         view?.let { runCatching { wm.removeView(it) } }
         view = null
     }
@@ -149,7 +183,5 @@ internal class StatusBarZoneController(private val service: AccessibilityService
         const val BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-        val DOUBLES = listOf(ButtonGesture.BAR_LEFT_DOUBLE, ButtonGesture.BAR_CENTER_DOUBLE, ButtonGesture.BAR_RIGHT_DOUBLE)
-        val LONGS = listOf(ButtonGesture.BAR_LEFT_LONG, ButtonGesture.BAR_CENTER_LONG, ButtonGesture.BAR_RIGHT_LONG)
     }
 }

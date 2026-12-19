@@ -287,14 +287,16 @@
             </intent-filter>
         </activity>
 
-        <!-- FOC-001/002: pause screen, started only by the Accessibility service -->
+        <!-- FOC-001..FOC-004: pause / block screen, started only by the Accessibility service.
+             Not noHistory: when the app's own launch covers it, the service brings it back. -->
         <activity
             android:name=".focus.FocusPauseActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:noHistory="true"
             android:launchMode="singleTask"
             android:taskAffinity="com.dragolabs.able.focus"
+            android:showWhenLocked="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <!-- NFC-002: tags written by Able (not BROWSABLE: only NFC dispatch reaches it) -->

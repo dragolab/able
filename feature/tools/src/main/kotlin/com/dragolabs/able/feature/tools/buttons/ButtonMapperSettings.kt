@@ -20,25 +20,47 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /**
- * Gestures Able can recognise: volume keys (BTN-001) and taps on the status bar split in three
- * zones (GEST-001). Keys are persisted: never rename.
+ * Gestures Able can recognise: volume keys (BTN-001) and the status bar split in up to three
+ * zones (GEST-001). [zone] is 0 left, 1 centre, 2 right (-1 for volume keys); [taps] is the tap
+ * count, 0 for a long press. Keys are persisted: never rename.
  */
-enum class ButtonGesture(val key: String, val isVolume: Boolean = true) {
+enum class ButtonGesture(val key: String, val isVolume: Boolean = true, val zone: Int = -1, val taps: Int = 0) {
     VOLUME_BOTH("volume_both"),
     DOUBLE_UP("double_volume_up"),
     DOUBLE_DOWN("double_volume_down"),
     LONG_UP("long_volume_up"),
     LONG_DOWN("long_volume_down"),
-    BAR_LEFT_DOUBLE("bar_left_double", false),
-    BAR_CENTER_DOUBLE("bar_center_double", false),
-    BAR_RIGHT_DOUBLE("bar_right_double", false),
-    BAR_LEFT_LONG("bar_left_long", false),
-    BAR_CENTER_LONG("bar_center_long", false),
-    BAR_RIGHT_LONG("bar_right_long", false),
+    BAR_LEFT_DOUBLE("bar_left_double", false, 0, 2),
+    BAR_CENTER_DOUBLE("bar_center_double", false, 1, 2),
+    BAR_RIGHT_DOUBLE("bar_right_double", false, 2, 2),
+    BAR_LEFT_LONG("bar_left_long", false, 0, 0),
+    BAR_CENTER_LONG("bar_center_long", false, 1, 0),
+    BAR_RIGHT_LONG("bar_right_long", false, 2, 0),
+    BAR_LEFT_TAP("bar_left_tap", false, 0, 1),
+    BAR_CENTER_TAP("bar_center_tap", false, 1, 1),
+    BAR_RIGHT_TAP("bar_right_tap", false, 2, 1),
+    BAR_LEFT_TRIPLE("bar_left_triple", false, 0, 3),
+    BAR_CENTER_TRIPLE("bar_center_triple", false, 1, 3),
+    BAR_RIGHT_TRIPLE("bar_right_triple", false, 2, 3),
     ;
 
     companion object {
         fun fromKey(key: String?): ButtonGesture? = entries.firstOrNull { it.key == key }
+
+        /** The status-bar gesture for [zone] and [taps] (0 = long press), if any. */
+        fun bar(zone: Int, taps: Int): ButtonGesture? = entries.firstOrNull { !it.isVolume && it.zone == zone && it.taps == taps }
+    }
+}
+
+/** What a horizontal swipe along the status bar adjusts (GEST-002). Keys are persisted. */
+enum class BarSwipe(val key: String) {
+    NONE("none"),
+    BRIGHTNESS("brightness"),
+    VOLUME("volume"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): BarSwipe = entries.firstOrNull { it.key == key } ?: NONE
     }
 }
 
@@ -68,6 +90,13 @@ data class ButtonMapperConfig(
     val haptic: Boolean = true,
     val testMode: Boolean = false,
     val lastDetected: DetectedGesture? = null,
+    /** Single taps on the status bar are opt-in: they are easy to trigger by accident. */
+    val barSingleTap: Boolean = false,
+    /** 1 (whole bar), 2 (left, right) or 3 (left, centre, right). */
+    val barZoneCount: Int = 3,
+    /** Width in percent of the centre zone (3 zones) or of the left zone (2 zones). */
+    val barSplit: Int = ButtonMapperSettings.DEFAULT_BAR_SPLIT,
+    val barSwipe: BarSwipe = BarSwipe.NONE,
 ) {
     /** The service only filters key events when this is true. */
     val active: Boolean get() = enabled && mappings.isNotEmpty()
@@ -76,7 +105,14 @@ data class ButtonMapperConfig(
     val volumeActive: Boolean get() = enabled && mappings.keys.any { it.isVolume }
 
     /** Status-bar gestures are set: only then is the status-bar strip added. */
-    val barActive: Boolean get() = enabled && mappings.keys.any { !it.isVolume }
+    val barActive: Boolean get() = enabled && (barSwipe != BarSwipe.NONE || barMappings.isNotEmpty())
+
+    /** Zones in use for the current [barZoneCount]. */
+    val barZones: List<Int> get() = barZonesFor(barZoneCount)
+
+    /** Status-bar mappings that can fire now: zone in use, single taps only when allowed. */
+    val barMappings: Map<ButtonGesture, ButtonTarget>
+        get() = mappings.filterKeys { !it.isVolume && it.zone in barZones && (it.taps != 1 || barSingleTap) }
 }
 
 /** Last gesture the service recognised, written for the tool's test area. */
@@ -101,6 +137,9 @@ data class DetectedGesture(val gesture: ButtonGesture, val wallTimeMs: Long, val
  * - [KEY_TEST_MODE] `test_mode` Boolean, default false: set by the tool while its test area is
  *   active; the service then only reports gestures and does not run actions.
  * - [KEY_LAST_DETECTED] `last_detected` String "gestureKey|wallTimeMs|test", written by the service.
+ * - [KEY_BAR_SINGLE_TAP] `bar_single_tap` Boolean, default false; [KEY_BAR_ZONES] `bar_zone_count`
+ *   Int 1..3, default 3; [KEY_BAR_SPLIT] `bar_split` Int percent 20..80; [KEY_BAR_SWIPE]
+ *   `bar_swipe` String none/brightness/volume (GEST-001/GEST-002).
  */
 class ButtonMapperSettings(context: Context) {
     private val prefs: SharedPreferences =
@@ -115,7 +154,20 @@ class ButtonMapperSettings(context: Context) {
         haptic = prefs.getBoolean(KEY_HAPTIC, true),
         testMode = prefs.getBoolean(KEY_TEST_MODE, false),
         lastDetected = parseDetected(prefs.getString(KEY_LAST_DETECTED, null)),
+        barSingleTap = prefs.getBoolean(KEY_BAR_SINGLE_TAP, false),
+        barZoneCount = prefs.getInt(KEY_BAR_ZONES, 3).coerceIn(1, 3),
+        barSplit = prefs.getInt(KEY_BAR_SPLIT, DEFAULT_BAR_SPLIT).coerceIn(MIN_BAR_SPLIT, MAX_BAR_SPLIT),
+        barSwipe = BarSwipe.fromKey(prefs.getString(KEY_BAR_SWIPE, null)),
     )
+
+    fun setBarSingleTap(enabled: Boolean) = prefs.edit().putBoolean(KEY_BAR_SINGLE_TAP, enabled).apply()
+
+    fun setBarZoneCount(count: Int) = prefs.edit().putInt(KEY_BAR_ZONES, count.coerceIn(1, 3))
+        .putInt(KEY_BAR_SPLIT, if (count == 2) 50 else DEFAULT_BAR_SPLIT).apply()
+
+    fun setBarSplit(percent: Int) = prefs.edit().putInt(KEY_BAR_SPLIT, percent.coerceIn(MIN_BAR_SPLIT, MAX_BAR_SPLIT)).apply()
+
+    fun setBarSwipe(swipe: BarSwipe) = prefs.edit().putString(KEY_BAR_SWIPE, swipe.key).apply()
 
     fun setEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
 
@@ -175,6 +227,13 @@ class ButtonMapperSettings(context: Context) {
         const val KEY_HAPTIC = "haptic"
         const val KEY_TEST_MODE = "test_mode"
         const val KEY_LAST_DETECTED = "last_detected"
+        const val KEY_BAR_SINGLE_TAP = "bar_single_tap"
+        const val KEY_BAR_ZONES = "bar_zone_count"
+        const val KEY_BAR_SPLIT = "bar_split"
+        const val KEY_BAR_SWIPE = "bar_swipe"
+        const val DEFAULT_BAR_SPLIT = 34
+        const val MIN_BAR_SPLIT = 20
+        const val MAX_BAR_SPLIT = 80
 
         const val DEFAULT_DOUBLE_PRESS_MS = 350
         const val MIN_DOUBLE_PRESS_MS = 200
