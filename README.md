@@ -148,9 +148,12 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 - **Drinking fountains** 🌐: nearest fountains on an OpenStreetMap map, and an offline map of Italy (1.1 MB, refreshed weekly).
 - **Spirit level**, **Screen ruler** (cm or inch, calibrated against a bank card) and **Compass** (magnetic or true north).
 
+### New in 0.12 (untested on devices, please report issues)
+- **Cards & passes**, **Wake-on-LAN**, **encrypted NFC note**, **NFC tags** (read, write, action tags), **QR and barcodes**, **GPS tracks** with GPX, **Network tools**, **Focus** and **Tap zones**.
+
 ### Everywhere
 - **Quick Settings tiles:** Torch, Screen lock, NFC, Auto-brightness, USB debugging, Wireless debugging, Private DNS, and 4 slots for any Able action.
-- **Widgets:** battery and profile, quick actions, custom actions (up to 8) and an invisible double-tap-to-lock area.
+- **Widgets:** battery and profile, RAM, storage, quick actions, custom actions (up to 8) and an invisible double-tap-to-lock area.
 - **Search** across about 90 tools and settings, in English and Italian.
 - **Settings:** light, dark or system theme, wallpaper colours, haptic strength, English or Italian, a permissions checklist with a Shizuku setup guide.
 - **Backup:** export and import a local `.ablebackup` file (profiles, Home layout, GPS points, DNS profiles, shortcuts), with preview, merge or replace, and undo.
@@ -160,7 +163,7 @@ Legend: 🔧 needs [Shizuku](https://shizuku.rikka.app/) · ♿ needs Able's Acc
 
 ## Download
 
-Get the latest APK from **[Releases](https://github.com/dragolab/able/releases)**. Able is in **beta** (current: 0.11) — expect rough edges and please report issues. From 0.9, Able can update itself from Settings → Updates.
+Get the latest APK from **[Releases](https://github.com/dragolab/able/releases)**. Able is in **beta** (current: 0.12) — expect rough edges and please report issues. From 0.9, Able can update itself from Settings → Updates.
 
 ---
 
